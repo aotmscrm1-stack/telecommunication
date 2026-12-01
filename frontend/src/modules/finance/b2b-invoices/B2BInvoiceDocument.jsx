@@ -302,7 +302,9 @@ function B2BInvoiceDocumentComponent({ invoiceData, isPreview = false }, ref) {
                     {cgstAmount > 0 && (
                       <tr>
                         <td style={{ borderRight: '1px solid #000000' }}></td>
-                        <td colSpan={3} style={{ padding: '4px 10px', borderRight: '1px solid #000000', textAlign: 'right', fontWeight: '700' }}>
+                        <td style={{ borderRight: '1px solid #000000' }}></td>
+                        <td style={{ borderRight: '1px solid #000000' }}></td>
+                        <td style={{ padding: '4px 10px', borderRight: '1px solid #000000', textAlign: 'right', fontWeight: '700' }}>
                           CGST @ {cgstRate}%
                         </td>
                         <td style={{ padding: '4px 10px', textAlign: 'right', fontWeight: '700' }}>
@@ -315,7 +317,9 @@ function B2BInvoiceDocumentComponent({ invoiceData, isPreview = false }, ref) {
                     {sgstAmount > 0 && (
                       <tr>
                         <td style={{ borderRight: '1px solid #000000' }}></td>
-                        <td colSpan={3} style={{ padding: '4px 10px', borderRight: '1px solid #000000', textAlign: 'right', fontWeight: '700' }}>
+                        <td style={{ borderRight: '1px solid #000000' }}></td>
+                        <td style={{ borderRight: '1px solid #000000' }}></td>
+                        <td style={{ padding: '4px 10px', borderRight: '1px solid #000000', textAlign: 'right', fontWeight: '700' }}>
                           SGST @ {sgstRate}%
                         </td>
                         <td style={{ padding: '4px 10px', textAlign: 'right', fontWeight: '700' }}>
