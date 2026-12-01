@@ -18,6 +18,10 @@ import {
   QrCode,
   CreditCard,
   User,
+  FileSpreadsheet,
+  Users,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -27,6 +31,11 @@ import AotmsSpinner from '../../../components/common/AotmsSpinner';
 import { canDelete } from '../../../utils/permissions';
 import { numberToWords } from '../../../utils/numberToWords';
 import InvoiceDocument from './InvoiceDocument';
+import BulkExcelUploadModal from '../common/BulkExcelUploadModal';
+import {
+  generateInvoiceExcelTemplate,
+  parseAndValidateInvoiceExcel,
+} from '../../../utils/financeDocsExcel';
 
 const SAMPLE_URCE_INVOICE = {
   doc_type: 'invoice',
@@ -85,8 +94,18 @@ export default function Invoice() {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  // ── Bulk Excel Import & Multi-Document Workspace ─────────────────────────
+  const [currentDocId, setCurrentDocId] = useState(null);
+  const [showBulkModal, setShowBulkModal] = useState(false);
+  const [bulkDocs, setBulkDocs] = useState([]);
+  const [selectedBulkIndex, setSelectedBulkIndex] = useState(0);
+  const [downloadingAll, setDownloadingAll] = useState(false);
+  const [downloadAllProgress, setDownloadAllProgress] = useState({ current: 0, total: 0 });
+  const [activeExportDoc, setActiveExportDoc] = useState(null);
+
   const printRef = useRef(null);
   const modalPrintRef = useRef(null);
+  const exportRef = useRef(null);
 
   // Auto Calculate Tax Invoice Components (Items, CGST %, SGST %, Total, Words)
   const updateInvoiceCalculations = (itemsList, cgstRateVal, sgstRateVal) => {
@@ -138,7 +157,7 @@ export default function Invoice() {
   }, [activeTab, search]);
 
   // PDF Download Handler: Robust single-page A4 export
-  const handleDownloadPDF = async (targetRef = printRef, clientName = form.client_name) => {
+  const handleDownloadPDF = async (targetRef = printRef, clientName = form.client_name, docNumber = form.invoice_number) => {
     const element = targetRef?.current ||
                     document.getElementById('invoice-printable-container') ||
                     document.querySelector('.pdf-invoice-container') ||
@@ -152,7 +171,7 @@ export default function Invoice() {
 
     try {
       const cleanName = (clientName || 'Client').replace(/[^a-zA-Z0-9]+/g, '_');
-      const invoiceNo = (form.invoice_number || 'INV').replace(/[^a-zA-Z0-9]+/g, '_');
+      const invoiceNo = (docNumber || 'INV').replace(/[^a-zA-Z0-9]+/g, '_');
       const filename = `AOTMS_Tax_Invoice_${invoiceNo}_${cleanName}.pdf`;
 
       const pageEl = element.classList.contains('invoice-page')
@@ -226,8 +245,19 @@ export default function Invoice() {
         type: 'invoice',
       };
 
-      await invoicesAPI.create(payload);
-      setSuccessMessage('Tax Invoice successfully saved & recorded!');
+      if (currentDocId) {
+        const res = await invoicesAPI.update(currentDocId, payload);
+        const savedDoc = res.data?.invoice;
+        if (savedDoc && bulkDocs.length > 0) {
+          setBulkDocs((prev) => prev.map((item, idx) => (idx === selectedBulkIndex ? savedDoc : item)));
+        }
+        setSuccessMessage('Invoice changes saved successfully!');
+      } else {
+        const res = await invoicesAPI.create(payload);
+        const savedDoc = res.data?.invoice;
+        if (savedDoc?._id) setCurrentDocId(savedDoc._id);
+        setSuccessMessage('Tax Invoice successfully saved & recorded!');
+      }
       setTimeout(() => setSuccessMessage(''), 4000);
     } catch (err) {
       console.error('Failed to save invoice:', err);
@@ -248,6 +278,96 @@ export default function Invoice() {
       console.error('Delete failed:', err);
       alert(err.response?.data?.message || 'Failed to delete invoice');
     }
+  };
+
+  // ── Bulk Workspace Helpers ────────────────────────────────────────────────
+  const buildFormFromDoc = (doc) => {
+    const { _id, createdAt, updatedAt, __v, createdBy, ...rest } = doc || {};
+    const items = rest.items && rest.items.length > 0 ? rest.items : SAMPLE_URCE_INVOICE.items;
+    return {
+      ...SAMPLE_URCE_INVOICE,
+      ...rest,
+      items: items.map((item, idx) => ({ ...item, sno: idx + 1 })),
+    };
+  };
+
+  const loadDocIntoForm = (doc) => {
+    if (!doc) return;
+    setCurrentDocId(doc._id || null);
+    setForm(buildFormFromDoc(doc));
+    setErrorMessage('');
+  };
+
+  const handleBulkImportSuccess = async (validDocs) => {
+    const res = await invoicesAPI.bulkCreate({ invoices: validDocs, doc_type: 'invoice' });
+    const savedDocs = res.data?.invoices || [];
+
+    if (savedDocs.length === 0) {
+      throw new Error('No invoices were saved. Please check the invoice numbers and try again.');
+    }
+
+    setBulkDocs(savedDocs);
+    setSelectedBulkIndex(0);
+    loadDocIntoForm(savedDocs[0]);
+    setActiveTab('create');
+
+    const skipped = res.data?.errorsCount || 0;
+    setSuccessMessage(
+      `Successfully generated and saved ${savedDocs.length} invoice${savedDocs.length !== 1 ? 's' : ''}${skipped ? ` (${skipped} skipped)` : ''}. Use the bulk workspace navigation to review or download each PDF.`
+    );
+    setTimeout(() => setSuccessMessage(''), 6000);
+  };
+
+  const handleSelectDoc = (index) => {
+    if (index >= 0 && index < bulkDocs.length) {
+      setSelectedBulkIndex(index);
+      loadDocIntoForm(bulkDocs[index]);
+    }
+  };
+
+  const handlePrevDoc = () => handleSelectDoc(selectedBulkIndex - 1);
+  const handleNextDoc = () => handleSelectDoc(selectedBulkIndex + 1);
+
+  const handleExitBulkMode = () => {
+    setBulkDocs([]);
+    setSelectedBulkIndex(0);
+    setCurrentDocId(null);
+    setForm(SAMPLE_URCE_INVOICE);
+    setSuccessMessage('Exited the bulk workspace. Switched to single invoice mode.');
+    setTimeout(() => setSuccessMessage(''), 4000);
+  };
+
+  const handleDownloadAll = async () => {
+    if (bulkDocs.length === 0 || downloadingAll) return;
+    setDownloadingAll(true);
+    setErrorMessage('');
+    try {
+      for (let i = 0; i < bulkDocs.length; i++) {
+        setDownloadAllProgress({ current: i + 1, total: bulkDocs.length });
+        setActiveExportDoc(bulkDocs[i]);
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        await handleDownloadPDF(exportRef, bulkDocs[i].client_name, bulkDocs[i].invoice_number);
+        if (i < bulkDocs.length - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+        }
+      }
+      setSuccessMessage(`Successfully downloaded all ${bulkDocs.length} invoice PDFs.`);
+      setTimeout(() => setSuccessMessage(''), 5000);
+    } catch (err) {
+      console.error('Error downloading all invoices:', err);
+      setErrorMessage('An error occurred while downloading all invoice PDFs');
+      setTimeout(() => setErrorMessage(''), 5000);
+    } finally {
+      setDownloadingAll(false);
+      setDownloadAllProgress({ current: 0, total: 0 });
+      setActiveExportDoc(null);
+    }
+  };
+
+  const handleResetEditor = () => {
+    setForm(SAMPLE_URCE_INVOICE);
+    setCurrentDocId(null);
+    setErrorMessage('');
   };
 
   // Line Item Handlers
@@ -305,7 +425,7 @@ export default function Invoice() {
             </h1>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Create official GST tax invoices, client billing documents, and download high-resolution PDFs.
+            Create official GST tax invoices, import many clients from Excel in one go, and download high-resolution PDFs.
           </p>
         </div>
 
@@ -335,14 +455,25 @@ export default function Invoice() {
           </div>
 
           {activeTab === 'create' && (
-            <button
-              type="button"
-              onClick={() => setForm(SAMPLE_URCE_INVOICE)}
-              className="px-3 py-2 text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1.5 transition-all"
-              title="Fill sample details from AOTMS URCE Invoice"
-            >
-              <Sparkles size={15} /> Sample Invoice
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleResetEditor}
+                className="px-3 py-2 text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1.5 transition-all"
+                title="Fill sample details from AOTMS URCE Invoice"
+              >
+                <Sparkles size={15} /> Sample Invoice
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowBulkModal(true)}
+                className="px-3 py-2 text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 rounded-xl flex items-center gap-1.5 transition-all"
+                title="Upload Excel to generate many invoices at once"
+              >
+                <FileSpreadsheet size={15} /> Upload Excel
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -364,6 +495,58 @@ export default function Invoice() {
       {/* ── Tab 1: CREATE / EDIT INVOICE ─────────────────────────────────────── */}
       {activeTab === 'create' && (
         <div className="flex flex-col gap-8 max-w-5xl mx-auto w-full">
+          {/* Bulk Invoice Workspace Toolbar */}
+          {bulkDocs.length > 0 && (
+            <div className="bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
+                  <Users size={17} />
+                </span>
+                <div>
+                  <div className="text-xs font-bold text-slate-800 uppercase tracking-wider">Bulk Invoice Workspace</div>
+                  <div className="text-xs text-slate-500">
+                    {bulkDocs[selectedBulkIndex]?.invoice_number || '—'} · {bulkDocs[selectedBulkIndex]?.client_name || '—'} · {selectedBulkIndex + 1} of {bulkDocs.length}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrevDoc}
+                  disabled={selectedBulkIndex === 0}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft size={14} /> Previous
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextDoc}
+                  disabled={selectedBulkIndex >= bulkDocs.length - 1}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Next <ChevronRight size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadAll}
+                  disabled={downloadingAll}
+                  className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  {downloadingAll ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}
+                  {downloadingAll ? `Downloading ${downloadAllProgress.current}/${downloadAllProgress.total}` : 'Download all PDFs'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExitBulkMode}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 flex items-center gap-1 cursor-pointer"
+                >
+                  <X size={14} /> Exit bulk
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Top Form Controls */}
           <div className="w-full space-y-5">
             <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="space-y-5">
@@ -856,7 +1039,8 @@ export default function Invoice() {
                           </button>
                           <button
                             onClick={() => {
-                              setForm(inv);
+                              setCurrentDocId(inv._id || null);
+                              setForm(buildFormFromDoc(inv));
                               setActiveTab('create');
                             }}
                             className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
@@ -899,7 +1083,7 @@ export default function Invoice() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => handleDownloadPDF(modalPrintRef, selectedInvoice.client_name)}
+                  onClick={() => handleDownloadPDF(modalPrintRef, selectedInvoice.client_name, selectedInvoice.invoice_number)}
                   disabled={downloadingPdf}
                   className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm"
                 >
@@ -922,6 +1106,39 @@ export default function Invoice() {
           </div>
         </div>
       )}
+
+      {/* ── Modal: Bulk Excel Upload ─────────────────────────────────────────── */}
+      <BulkExcelUploadModal
+        isOpen={showBulkModal}
+        onClose={() => setShowBulkModal(false)}
+        onImportSuccess={handleBulkImportSuccess}
+        onDownloadTemplate={generateInvoiceExcelTemplate}
+        parseFile={parseAndValidateInvoiceExcel}
+        title="Upload Excel for bulk invoices"
+        subtitle="Download the template, fill in multiple clients, and generate every tax invoice at once"
+        entitySingular="Invoice"
+        entityPlural="Invoices"
+        templateFileName="AOTMS_Invoice_Bulk_Template.xlsx"
+        accent="emerald"
+      />
+
+      {/* Hidden A4 render target used for sequential bulk PDF downloads */}
+      <div
+        style={{
+          position: 'fixed',
+          left: '-9999px',
+          top: 0,
+          width: '210mm',
+          backgroundColor: '#ffffff',
+          zIndex: -999,
+          pointerEvents: 'none',
+        }}
+        aria-hidden="true"
+      >
+        {activeExportDoc && (
+          <InvoiceDocument ref={exportRef} invoiceData={activeExportDoc} isPreview={false} />
+        )}
+      </div>
     </div>
   );
 }

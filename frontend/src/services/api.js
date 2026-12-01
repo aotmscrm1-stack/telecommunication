@@ -491,6 +491,8 @@ export const invoicesAPI = {
   getAll: (params) => api.get('/invoices', { params }),
   getOne: (id) => api.get(`/invoices/${id}`),
   create: (data) => api.post('/invoices', data),
+  bulkCreate: (data) => api.post('/invoices/bulk', data),
+  update: (id, data) => api.put(`/invoices/${id}`, data),
   delete: (id) => api.delete(`/invoices/${id}`),
 };
 

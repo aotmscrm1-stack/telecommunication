@@ -17,6 +17,10 @@ import {
   CreditCard,
   User,
   Calendar,
+  FileSpreadsheet,
+  Users,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -26,6 +30,11 @@ import AotmsSpinner from '../../../components/common/AotmsSpinner';
 import { canDelete } from '../../../utils/permissions';
 import { numberToWords } from '../../../utils/numberToWords';
 import QuotationDocument from './QuotationDocument';
+import BulkExcelUploadModal from '../common/BulkExcelUploadModal';
+import {
+  generateQuotationExcelTemplate,
+  parseAndValidateQuotationExcel,
+} from '../../../utils/financeDocsExcel';
 
 const SAMPLE_AOTMS_QUOTATION = {
   doc_type: 'quotation',
@@ -85,8 +94,18 @@ export default function Quotation() {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  // ── Bulk Excel Import & Multi-Document Workspace ─────────────────────────
+  const [currentDocId, setCurrentDocId] = useState(null);
+  const [showBulkModal, setShowBulkModal] = useState(false);
+  const [bulkDocs, setBulkDocs] = useState([]);
+  const [selectedBulkIndex, setSelectedBulkIndex] = useState(0);
+  const [downloadingAll, setDownloadingAll] = useState(false);
+  const [downloadAllProgress, setDownloadAllProgress] = useState({ current: 0, total: 0 });
+  const [activeExportDoc, setActiveExportDoc] = useState(null);
+
   const printRef = useRef(null);
   const modalPrintRef = useRef(null);
+  const exportRef = useRef(null);
 
   const calculateTotal = (itemsList) => {
     const items = itemsList || form.items || [];
@@ -114,7 +133,7 @@ export default function Quotation() {
   }, [activeTab, search]);
 
   // PDF Download Handler: Robust single-page A4 export
-  const handleDownloadPDF = async (targetRef = printRef, clientName = form.client_name) => {
+  const handleDownloadPDF = async (targetRef = printRef, clientName = form.client_name, docNumber = form.invoice_number) => {
     const element = targetRef?.current ||
                     document.getElementById('quotation-printable-container') ||
                     document.querySelector('.pdf-quotation-container') ||
@@ -128,7 +147,7 @@ export default function Quotation() {
 
     try {
       const cleanName = (clientName || 'Client').replace(/[^a-zA-Z0-9]+/g, '_');
-      const quoteNo = (form.invoice_number || 'QUOTE').replace(/[^a-zA-Z0-9]+/g, '_');
+      const quoteNo = (docNumber || 'QUOTE').replace(/[^a-zA-Z0-9]+/g, '_');
       const filename = `AOTMS_Quotation_${quoteNo}_${cleanName}.pdf`;
 
       const pageEl = element.classList.contains('quotation-page')
@@ -202,8 +221,19 @@ export default function Quotation() {
         type: 'quotation',
       };
 
-      await invoicesAPI.create(payload);
-      setSuccessMessage('Quotation successfully saved & recorded!');
+      if (currentDocId) {
+        const res = await invoicesAPI.update(currentDocId, payload);
+        const savedDoc = res.data?.invoice;
+        if (savedDoc && bulkDocs.length > 0) {
+          setBulkDocs((prev) => prev.map((item, idx) => (idx === selectedBulkIndex ? savedDoc : item)));
+        }
+        setSuccessMessage('Quotation changes saved successfully!');
+      } else {
+        const res = await invoicesAPI.create(payload);
+        const savedDoc = res.data?.invoice;
+        if (savedDoc?._id) setCurrentDocId(savedDoc._id);
+        setSuccessMessage('Quotation successfully saved & recorded!');
+      }
       setTimeout(() => setSuccessMessage(''), 4000);
     } catch (err) {
       console.error('Failed to save quotation:', err);
@@ -224,6 +254,96 @@ export default function Quotation() {
       console.error('Delete failed:', err);
       alert(err.response?.data?.message || 'Failed to delete quotation');
     }
+  };
+
+  // ── Bulk Workspace Helpers ────────────────────────────────────────────────
+  const buildFormFromDoc = (doc) => {
+    const { _id, createdAt, updatedAt, __v, createdBy, ...rest } = doc || {};
+    const items = rest.items && rest.items.length > 0 ? rest.items : SAMPLE_AOTMS_QUOTATION.items;
+    return {
+      ...SAMPLE_AOTMS_QUOTATION,
+      ...rest,
+      items: items.map((item, idx) => ({ ...item, sno: idx + 1 })),
+    };
+  };
+
+  const loadDocIntoForm = (doc) => {
+    if (!doc) return;
+    setCurrentDocId(doc._id || null);
+    setForm(buildFormFromDoc(doc));
+    setErrorMessage('');
+  };
+
+  const handleBulkImportSuccess = async (validDocs) => {
+    const res = await invoicesAPI.bulkCreate({ invoices: validDocs, doc_type: 'quotation' });
+    const savedDocs = res.data?.invoices || [];
+
+    if (savedDocs.length === 0) {
+      throw new Error('No quotations were saved. Please check the document numbers and try again.');
+    }
+
+    setBulkDocs(savedDocs);
+    setSelectedBulkIndex(0);
+    loadDocIntoForm(savedDocs[0]);
+    setActiveTab('create');
+
+    const skipped = res.data?.errorsCount || 0;
+    setSuccessMessage(
+      `Successfully generated and saved ${savedDocs.length} quotation${savedDocs.length !== 1 ? 's' : ''}${skipped ? ` (${skipped} skipped)` : ''}. Use the bulk workspace navigation to review or download each PDF.`
+    );
+    setTimeout(() => setSuccessMessage(''), 6000);
+  };
+
+  const handleSelectDoc = (index) => {
+    if (index >= 0 && index < bulkDocs.length) {
+      setSelectedBulkIndex(index);
+      loadDocIntoForm(bulkDocs[index]);
+    }
+  };
+
+  const handlePrevDoc = () => handleSelectDoc(selectedBulkIndex - 1);
+  const handleNextDoc = () => handleSelectDoc(selectedBulkIndex + 1);
+
+  const handleExitBulkMode = () => {
+    setBulkDocs([]);
+    setSelectedBulkIndex(0);
+    setCurrentDocId(null);
+    setForm(SAMPLE_AOTMS_QUOTATION);
+    setSuccessMessage('Exited the bulk workspace. Switched to single quotation mode.');
+    setTimeout(() => setSuccessMessage(''), 4000);
+  };
+
+  const handleDownloadAll = async () => {
+    if (bulkDocs.length === 0 || downloadingAll) return;
+    setDownloadingAll(true);
+    setErrorMessage('');
+    try {
+      for (let i = 0; i < bulkDocs.length; i++) {
+        setDownloadAllProgress({ current: i + 1, total: bulkDocs.length });
+        setActiveExportDoc(bulkDocs[i]);
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        await handleDownloadPDF(exportRef, bulkDocs[i].client_name, bulkDocs[i].invoice_number);
+        if (i < bulkDocs.length - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+        }
+      }
+      setSuccessMessage(`Successfully downloaded all ${bulkDocs.length} quotation PDFs.`);
+      setTimeout(() => setSuccessMessage(''), 5000);
+    } catch (err) {
+      console.error('Error downloading all quotations:', err);
+      setErrorMessage('An error occurred while downloading all quotation PDFs');
+      setTimeout(() => setErrorMessage(''), 5000);
+    } finally {
+      setDownloadingAll(false);
+      setDownloadAllProgress({ current: 0, total: 0 });
+      setActiveExportDoc(null);
+    }
+  };
+
+  const handleResetEditor = () => {
+    setForm(SAMPLE_AOTMS_QUOTATION);
+    setCurrentDocId(null);
+    setErrorMessage('');
   };
 
   // Line Item Handlers
@@ -281,7 +401,7 @@ export default function Quotation() {
             </h1>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Create custom workshop &amp; service quotations, propose pricing terms, and download vector PDFs.
+            Create custom workshop &amp; service quotations, import many clients from Excel in one go, and download vector PDFs.
           </p>
         </div>
 
@@ -311,14 +431,25 @@ export default function Quotation() {
           </div>
 
           {activeTab === 'create' && (
-            <button
-              type="button"
-              onClick={() => setForm(SAMPLE_AOTMS_QUOTATION)}
-              className="px-3 py-2 text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 rounded-xl flex items-center gap-1.5 transition-all"
-              title="Fill sample details from AOTMS MIC Quotation"
-            >
-              <Sparkles size={15} /> Sample Quotation
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleResetEditor}
+                className="px-3 py-2 text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 rounded-xl flex items-center gap-1.5 transition-all"
+                title="Fill sample details from AOTMS MIC Quotation"
+              >
+                <Sparkles size={15} /> Sample Quotation
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowBulkModal(true)}
+                className="px-3 py-2 text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1.5 transition-all"
+                title="Upload Excel to generate many quotations at once"
+              >
+                <FileSpreadsheet size={15} /> Upload Excel
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -340,6 +471,58 @@ export default function Quotation() {
       {/* ── Tab 1: CREATE / EDIT QUOTATION ──────────────────────────────────── */}
       {activeTab === 'create' && (
         <div className="flex flex-col gap-8 max-w-5xl mx-auto w-full">
+          {/* Bulk Quotation Workspace Toolbar */}
+          {bulkDocs.length > 0 && (
+            <div className="bg-white p-4 rounded-2xl border border-amber-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
+                  <Users size={17} />
+                </span>
+                <div>
+                  <div className="text-xs font-bold text-slate-800 uppercase tracking-wider">Bulk Quotation Workspace</div>
+                  <div className="text-xs text-slate-500">
+                    {bulkDocs[selectedBulkIndex]?.invoice_number || '—'} · {bulkDocs[selectedBulkIndex]?.client_name || '—'} · {selectedBulkIndex + 1} of {bulkDocs.length}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrevDoc}
+                  disabled={selectedBulkIndex === 0}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft size={14} /> Previous
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextDoc}
+                  disabled={selectedBulkIndex >= bulkDocs.length - 1}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Next <ChevronRight size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadAll}
+                  disabled={downloadingAll}
+                  className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  {downloadingAll ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}
+                  {downloadingAll ? `Downloading ${downloadAllProgress.current}/${downloadAllProgress.total}` : 'Download all PDFs'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExitBulkMode}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 flex items-center gap-1 cursor-pointer"
+                >
+                  <X size={14} /> Exit bulk
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Top Form Controls */}
           <div className="w-full space-y-5">
             <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="space-y-5">
@@ -797,7 +980,8 @@ export default function Quotation() {
                           </button>
                           <button
                             onClick={() => {
-                              setForm(inv);
+                              setCurrentDocId(inv._id || null);
+                              setForm(buildFormFromDoc(inv));
                               setActiveTab('create');
                             }}
                             className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
@@ -840,7 +1024,7 @@ export default function Quotation() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => handleDownloadPDF(modalPrintRef, selectedQuotation.client_name)}
+                  onClick={() => handleDownloadPDF(modalPrintRef, selectedQuotation.client_name, selectedQuotation.invoice_number)}
                   disabled={downloadingPdf}
                   className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm"
                 >
@@ -863,6 +1047,39 @@ export default function Quotation() {
           </div>
         </div>
       )}
+
+      {/* ── Modal: Bulk Excel Upload ─────────────────────────────────────────── */}
+      <BulkExcelUploadModal
+        isOpen={showBulkModal}
+        onClose={() => setShowBulkModal(false)}
+        onImportSuccess={handleBulkImportSuccess}
+        onDownloadTemplate={generateQuotationExcelTemplate}
+        parseFile={parseAndValidateQuotationExcel}
+        title="Upload Excel for bulk quotations"
+        subtitle="Download the template, fill in multiple clients, and generate every quotation at once"
+        entitySingular="Quotation"
+        entityPlural="Quotations"
+        templateFileName="AOTMS_Quotation_Bulk_Template.xlsx"
+        accent="amber"
+      />
+
+      {/* Hidden A4 render target used for sequential bulk PDF downloads */}
+      <div
+        style={{
+          position: 'fixed',
+          left: '-9999px',
+          top: 0,
+          width: '210mm',
+          backgroundColor: '#ffffff',
+          zIndex: -999,
+          pointerEvents: 'none',
+        }}
+        aria-hidden="true"
+      >
+        {activeExportDoc && (
+          <QuotationDocument ref={exportRef} quotationData={activeExportDoc} isPreview={false} />
+        )}
+      </div>
     </div>
   );
 }
