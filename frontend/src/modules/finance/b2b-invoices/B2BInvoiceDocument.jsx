@@ -188,6 +188,7 @@ function B2BInvoiceDocumentComponent({ invoiceData, isPreview = false }, ref) {
                   borderBottom: '1.5px solid #000000',
                 }}
               >
+                <div style={{ display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' }}>
                 {/* Logo Display */}
                 <div
                   style={{
@@ -198,6 +199,7 @@ function B2BInvoiceDocumentComponent({ invoiceData, isPreview = false }, ref) {
                     borderBottom: '1.5px solid #000000',
                     minHeight: '65px',
                     background: '#ffffff',
+                    flexShrink: 0,
                   }}
                 >
                   <img
@@ -209,10 +211,10 @@ function B2BInvoiceDocumentComponent({ invoiceData, isPreview = false }, ref) {
                 </div>
 
                 {/* Metadata Key-Value Table */}
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                <table style={{ width: '100%', flex: '1 1 auto', borderCollapse: 'collapse', fontSize: '12px' }}>
                   <tbody>
                     <tr style={{ borderBottom: '1px solid #000000' }}>
-                      <td style={{ padding: '4px 8px', fontWeight: '700', width: '40%', borderRight: '1px solid #000000' }}>
+                      <td style={{ padding: '4px 8px', fontWeight: '700', width: '40%', borderRight: '1px solid #000000', whiteSpace: 'nowrap' }}>
                         B2B Invoice No:
                       </td>
                       <td style={{ padding: '4px 8px', fontWeight: '800', fontFamily: "'Inter', sans-serif", fontSize: '12.5px' }}>
@@ -220,25 +222,26 @@ function B2BInvoiceDocumentComponent({ invoiceData, isPreview = false }, ref) {
                       </td>
                     </tr>
                     <tr style={{ borderBottom: '1px solid #000000' }}>
-                      <td style={{ padding: '4px 8px', fontWeight: '700', borderRight: '1px solid #000000' }}>
+                      <td style={{ padding: '4px 8px', fontWeight: '700', borderRight: '1px solid #000000', whiteSpace: 'nowrap' }}>
                         B2B Invoice Date :
                       </td>
                       <td style={{ padding: '4px 8px' }}>{invoiceDate}</td>
                     </tr>
                     <tr style={{ borderBottom: '1px solid #000000' }}>
-                      <td style={{ padding: '4px 8px', fontWeight: '700', borderRight: '1px solid #000000' }}>
+                      <td style={{ padding: '4px 8px', fontWeight: '700', borderRight: '1px solid #000000', whiteSpace: 'nowrap' }}>
                         Due Date :
                       </td>
                       <td style={{ padding: '4px 8px' }}>{dueDate}</td>
                     </tr>
-                    <tr>
-                      <td style={{ padding: '4px 8px', fontWeight: '700', borderRight: '1px solid #000000' }}>
+                    <tr style={{ height: '100%' }}>
+                      <td style={{ padding: '4px 8px', fontWeight: '700', borderRight: '1px solid #000000', whiteSpace: 'nowrap', verticalAlign: 'top' }}>
                         Payment Note :
                       </td>
-                      <td style={{ padding: '4px 8px', fontWeight: '700' }}>{paymentNote}</td>
+                      <td style={{ padding: '4px 8px', fontWeight: '700', verticalAlign: 'top' }}>{paymentNote}</td>
                     </tr>
                   </tbody>
                 </table>
+                </div>
               </td>
             </tr>
 
