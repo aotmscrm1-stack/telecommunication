@@ -492,6 +492,8 @@ export default function Navbar() {
         { label: 'Payslip', path: '/payslips', icon: FaReceipt },
         { label: 'Quotation', path: '/quotation', icon: FaFileInvoiceDollar },
         { label: 'Invoice', path: '/invoice', icon: FaReceipt },
+        { label: 'B2B Quotation', path: '/b2b-quotation', icon: FaFileInvoiceDollar },
+        { label: 'B2B Invoice', path: '/b2b-invoice', icon: FaReceipt },
         { label: 'Fee Receipt', path: '/fee-receipt', icon: FaReceipt },
       ]
     },
@@ -747,6 +749,8 @@ export default function Navbar() {
         { label: 'Payslip', path: '/payslips', icon: FaReceipt },
         { label: 'Quotation', path: '/quotation', icon: FaFileInvoiceDollar },
         { label: 'Invoice', path: '/invoice', icon: FaReceipt },
+        { label: 'B2B Quotation', path: '/b2b-quotation', icon: FaFileInvoiceDollar },
+        { label: 'B2B Invoice', path: '/b2b-invoice', icon: FaReceipt },
         { label: 'Fee Receipt', path: '/fee-receipt', icon: FaReceipt },
       ]
     },

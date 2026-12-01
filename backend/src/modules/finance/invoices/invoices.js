@@ -18,7 +18,7 @@ function computeDocumentTotals(docType, items, cgstRate, sgstRate) {
   const safeItems = (Array.isArray(items) ? items : []).filter((it) => it && String(it.particulars || '').trim());
   const subtotal = safeItems.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
 
-  if (docType === 'quotation') {
+  if (docType === 'quotation' || docType === 'b2b_quotation') {
     return { items: safeItems, subtotal, total_amount: subtotal };
   }
 
@@ -100,6 +100,8 @@ router.post('/', protect, async (req, res) => {
       const count = await Invoice.countDocuments();
       if (body.doc_type === 'fee_receipt') {
         body.invoice_number = `AOTMSINV${String(count + 1).padStart(3, '0')}`;
+      } else if (body.doc_type === 'b2b_quotation' || body.doc_type === 'b2b_invoice') {
+        body.invoice_number = `AOTMS-B2B-${String(count + 1).padStart(3, '0')}`;
       } else {
         body.invoice_number = `AOTMS-INV-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
       }

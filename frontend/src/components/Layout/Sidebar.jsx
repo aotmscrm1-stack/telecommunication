@@ -314,6 +314,8 @@ export default function Sidebar() {
               <NavItem to="/payslips"         icon={Icons.payslip}     label="Payslip"      iconColor="#6366f1" />
               <NavItem to="/quotation"        icon={Icons.quotation}   label="Quotation"    iconColor="#f59e0b" />
               <NavItem to="/invoice"          icon={Icons.invoice}     label="Invoice"      iconColor="#059669" />
+              <NavItem to="/b2b-quotation"    icon={Icons.quotation}   label="B2B Quotation" iconColor="#7c3aed" />
+              <NavItem to="/b2b-invoice"      icon={Icons.invoice}     label="B2B Invoice"   iconColor="#0891b2" />
               <NavItem to="/fee-receipt"      icon={Icons.receipt}     label="Fee Receipt"  iconColor="#8b5cf6" />
 
               <SectionLabel text="Management" />
@@ -381,6 +383,8 @@ export default function Sidebar() {
                   <NavItem to="/payslips"         icon={Icons.payslip}     label="Payslip"      iconColor="#6366f1" />
                   <NavItem to="/quotation"        icon={Icons.quotation}   label="Quotation"    iconColor="#f59e0b" />
                   <NavItem to="/invoice"          icon={Icons.invoice}     label="Invoice"      iconColor="#059669" />
+                  <NavItem to="/b2b-quotation"    icon={Icons.quotation}   label="B2B Quotation" iconColor="#7c3aed" />
+                  <NavItem to="/b2b-invoice"      icon={Icons.invoice}     label="B2B Invoice"   iconColor="#0891b2" />
                   <NavItem to="/fee-receipt"      icon={Icons.receipt}     label="Fee Receipt"  iconColor="#8b5cf6" />
 
                   <SectionLabel text="Management" />

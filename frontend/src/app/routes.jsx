@@ -50,6 +50,8 @@ import { OfferLetter } from '../modules/finance/offer-letters';
 import { Payslip } from '../modules/finance/payslips';
 import { Quotation } from '../modules/finance/quotations';
 import { Invoice } from '../modules/finance/invoices';
+import { B2BQuotation } from '../modules/finance/b2b-quotations';
+import { B2BInvoice } from '../modules/finance/b2b-invoices';
 import { FeeReceipt } from '../modules/finance/fee-receipts';
 import { ExperienceLetter } from '../modules/finance/experience-letters';
 import { RelievingLetter } from '../modules/finance/relieving-letters';
@@ -283,6 +285,10 @@ export function AppRoutes() {
         <Route path="quotation" element={<AdminRoute><Quotation /></AdminRoute>} />
         <Route path="invoice" element={<AdminRoute><Invoice /></AdminRoute>} />
         <Route path="invoices" element={<Navigate to="/invoice" replace />} />
+        <Route path="b2b-quotation" element={<AdminRoute><B2BQuotation /></AdminRoute>} />
+        <Route path="b2b-quotations" element={<Navigate to="/b2b-quotation" replace />} />
+        <Route path="b2b-invoice" element={<AdminRoute><B2BInvoice /></AdminRoute>} />
+        <Route path="b2b-invoices" element={<Navigate to="/b2b-invoice" replace />} />
         <Route path="fee-receipt" element={<AdminRoute><FeeReceipt /></AdminRoute>} />
         <Route path="fee-receipts" element={<Navigate to="/fee-receipt" replace />} />
         <Route path="feereceipt" element={<Navigate to="/fee-receipt" replace />} />
