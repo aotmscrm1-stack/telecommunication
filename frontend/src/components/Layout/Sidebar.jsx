@@ -44,6 +44,7 @@ const Icons = {
   experienceLetter: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 12.5 17 22l-5-3-5 3 1.5-9.5"/></svg>,
   relievingLetter: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 15 2 2 4-4"/><path d="M8 11h4"/></svg>,
   internshipLetter: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>,
+  internshipOffer: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>,
   quotation:    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="10" y1="17" x2="8" y2="17"/></svg>,
   invoice:      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="16" y1="8" x2="8" y2="8"/><line x1="16" y1="12" x2="8" y2="12"/><line x1="11" y1="16" x2="8" y2="16"/></svg>,
   receipt:      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="18"/></svg>,
@@ -312,7 +313,8 @@ export default function Sidebar() {
               <NavItem to="/offer-letter"     icon={Icons.offerLetter} label="Offer letter" iconColor="#3b82f6" />
               <NavItem to="/experience-letter" icon={Icons.experienceLetter} label="Experience letter" iconColor="#0284c7" />
               <NavItem to="/relieving-letter"  icon={Icons.relievingLetter}  label="Relieving letter"  iconColor="#6366f1" />
-              <NavItem to="/internship-letter" icon={Icons.internshipLetter} label="Internship letter" iconColor="#047857" />
+              <NavItem to="/internship-letter" icon={Icons.internshipLetter} label="Internship completion letter" iconColor="#047857" />
+              <NavItem to="/internship-offer-letter" icon={Icons.internshipOffer} label="Internship offer letter" iconColor="#0d9488" />
               <NavItem to="/payslips"         icon={Icons.payslip}     label="Payslip"      iconColor="#6366f1" />
               <NavItem to="/quotation"        icon={Icons.quotation}   label="Quotation"    iconColor="#f59e0b" />
               <NavItem to="/invoice"          icon={Icons.invoice}     label="Invoice"      iconColor="#059669" />
@@ -382,7 +384,8 @@ export default function Sidebar() {
                   <NavItem to="/offer-letter"     icon={Icons.offerLetter} label="Offer letter" iconColor="#3b82f6" />
                   <NavItem to="/experience-letter" icon={Icons.experienceLetter} label="Experience letter" iconColor="#0284c7" />
                   <NavItem to="/relieving-letter"  icon={Icons.relievingLetter}  label="Relieving letter"  iconColor="#6366f1" />
-                  <NavItem to="/internship-letter" icon={Icons.internshipLetter} label="Internship letter" iconColor="#047857" />
+                  <NavItem to="/internship-letter" icon={Icons.internshipLetter} label="Internship completion letter" iconColor="#047857" />
+                  <NavItem to="/internship-offer-letter" icon={Icons.internshipOffer} label="Internship offer letter" iconColor="#0d9488" />
                   <NavItem to="/payslips"         icon={Icons.payslip}     label="Payslip"      iconColor="#6366f1" />
                   <NavItem to="/quotation"        icon={Icons.quotation}   label="Quotation"    iconColor="#f59e0b" />
                   <NavItem to="/invoice"          icon={Icons.invoice}     label="Invoice"      iconColor="#059669" />

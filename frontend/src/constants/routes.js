@@ -35,6 +35,7 @@ export const ROUTES = {
       EXPERIENCE_LETTERS: '/finance/experience-letters',
       RELIEVING_LETTERS: '/finance/relieving-letters',
       INTERNSHIP_LETTERS: '/finance/internship-letters',
+      INTERNSHIP_OFFER_LETTERS: '/finance/internship-offer-letters',
       FEE_RECEIPTS: '/finance/fee-receipts',
     },
     MANAGEMENT: {

@@ -876,10 +876,10 @@ export default function InternshipLetter() {
             <span style={{ padding: 8, borderRadius: 10, background: '#eefdf5', color: '#047857', display: 'flex' }}>
               <GraduationCap size={24} />
             </span>
-            <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Internship Letter</h1>
+            <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Internship Completion Letter</h1>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Issue internship completion certificates on the AOTMS Global letterhead and download A4 PDF documents.
+            Issue internship completion letters on the AOTMS Global letterhead and download A4 PDF documents.
           </p>
         </div>
 

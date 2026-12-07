@@ -31,6 +31,7 @@ export const ROUTE_PERMISSIONS = {
   '/finance/experience-letters': [ROLES.ADMIN, ROLES.MANAGER],
   '/finance/relieving-letters': [ROLES.ADMIN, ROLES.MANAGER],
   '/finance/internship-letters': [ROLES.ADMIN, ROLES.MANAGER],
+  '/finance/internship-offer-letters': [ROLES.ADMIN, ROLES.MANAGER],
   '/finance/fee-receipts': [ROLES.ADMIN, ROLES.MANAGER],
 
   // Management Routes
