@@ -13,7 +13,7 @@ import {
   FaUserGear, FaKey, FaPlug, FaCircleInfo, FaCoins, FaSitemap,
   FaCode, FaBell, FaChevronDown, FaBars, FaXmark, FaRightFromBracket,
   FaUser, FaUserCheck, FaBook, FaCalendarDays,
-  FaChartLine, FaMobileScreen, FaDownload, FaPhoneVolume, FaAward
+  FaChartLine, FaMobileScreen, FaDownload, FaPhoneVolume, FaAward, FaGraduationCap
 } from 'react-icons/fa6';
 import { SiGooglesheets } from 'react-icons/si';
 import { isCEO, isHR, isManager, canViewDashboard, canViewCallRecordings, isDigitalMarketing, canAccessDigitalCalendar, normalizeDesignation, canViewCallFollowups, canAccessMarketingLeads, canAccessDailyActivity, isTelecaller } from '../../../utils/permissions';
@@ -489,6 +489,7 @@ export default function Navbar() {
         { label: 'Offer letter', path: '/offer-letter', icon: FaFileInvoiceDollar },
         { label: 'Experience letter', path: '/experience-letter', icon: FaAward },
         { label: 'Relieving letter', path: '/relieving-letter', icon: FaUserCheck },
+        { label: 'Internship letter', path: '/internship-letter', icon: FaGraduationCap },
         { label: 'Payslip', path: '/payslips', icon: FaReceipt },
         { label: 'Quotation', path: '/quotation', icon: FaFileInvoiceDollar },
         { label: 'Invoice', path: '/invoice', icon: FaReceipt },
@@ -746,6 +747,7 @@ export default function Navbar() {
         { label: 'Offer letter', path: '/offer-letter', icon: FaFileInvoiceDollar },
         { label: 'Experience letter', path: '/experience-letter', icon: FaAward },
         { label: 'Relieving letter', path: '/relieving-letter', icon: FaUserCheck },
+        { label: 'Internship letter', path: '/internship-letter', icon: FaGraduationCap },
         { label: 'Payslip', path: '/payslips', icon: FaReceipt },
         { label: 'Quotation', path: '/quotation', icon: FaFileInvoiceDollar },
         { label: 'Invoice', path: '/invoice', icon: FaReceipt },

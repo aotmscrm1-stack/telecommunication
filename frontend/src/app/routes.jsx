@@ -55,6 +55,7 @@ import { B2BInvoice } from '../modules/finance/b2b-invoices';
 import { FeeReceipt } from '../modules/finance/fee-receipts';
 import { ExperienceLetter } from '../modules/finance/experience-letters';
 import { RelievingLetter } from '../modules/finance/relieving-letters';
+import { InternshipLetter } from '../modules/finance/internship-letters';
 
 // Management Modules
 import { Departments } from '../modules/management/departments';
@@ -296,6 +297,8 @@ export function AppRoutes() {
         <Route path="experience-letters" element={<Navigate to="/experience-letter" replace />} />
         <Route path="relieving-letter" element={<AdminRoute><RelievingLetter /></AdminRoute>} />
         <Route path="relieving-letters" element={<Navigate to="/relieving-letter" replace />} />
+        <Route path="internship-letter" element={<AdminRoute><InternshipLetter /></AdminRoute>} />
+        <Route path="internship-letters" element={<Navigate to="/internship-letter" replace />} />
 
         {/* Management Module Routes */}
         <Route path="performance" element={<AdminOnlyRoute><PerformanceDashboard /></AdminOnlyRoute>} />
