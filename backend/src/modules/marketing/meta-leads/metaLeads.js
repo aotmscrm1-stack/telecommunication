@@ -91,10 +91,28 @@ function isExecutiveOrAdminUser(user) {
   return false;
 }
 
-// Scoping: Strictly Admin sees all Meta Leads; Managers & Employees see ONLY their assigned Meta Leads
+// Helper to determine if user holds a management (Manager / Head) position.
+// isHead alone is NOT enough: Developer / Marketing Executive accounts also carry it.
+function isManagerUser(user) {
+  if (!user) return false;
+  const role = String(user.role || '').trim().toLowerCase();
+  if (role === 'manager') return true;
+
+  const d = String(user.designation || '').trim().toUpperCase();
+  const dn = String(user.displayName || '').trim().toUpperCase();
+
+  return (
+    d.includes('MANAGER') ||
+    d.includes('HEAD') ||
+    d.includes('SUPERVISOR') ||
+    dn.includes('MANAGER')
+  );
+}
+
+// Scoping: Admin / Executive / Manager sees all Meta Leads; everyone else sees ONLY their assigned Meta Leads
 function canViewAllMetaLeads(user) {
   if (!user) return false;
-  return isExecutiveOrAdminUser(user);
+  return isExecutiveOrAdminUser(user) || isManagerUser(user);
 }
 
 function cleanLeadName(rawName) {
@@ -875,6 +893,8 @@ router.get('/campaigns', protect, async (req, res) => {
     res.json({
       success: true,
       isAdmin,
+      // Viewing every campaign does not grant campaign administration (member assignment, purge).
+      canManage: isExecutiveOrAdminUser(req.user),
       isRestricted: !isAdmin,
       totalLeads,
       totalCampaigns: campaigns.length,

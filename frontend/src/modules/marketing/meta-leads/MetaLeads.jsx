@@ -1189,9 +1189,12 @@ export default function MetaLeads() {
   const [sortField, setSortField] = useState('count');
   const [sortDir, setSortDir] = useState('desc');
 
-  // Permissions & Employees: Head: true or Admin sees all; Head: false sees only assigned leads
+  // Permissions & Employees: Admin / Executive / Manager sees every campaign; staff sees only assigned leads
   const [isAdmin, setIsAdmin] = useState(() => (user?.role === 'admin' || user?.role === 'superadmin' || Boolean(user?.isHead)));
   const [isRestricted, setIsRestricted] = useState(false);
+  // Member assignment stays an admin action: managers view every campaign but cannot reassign callers.
+  const [canManage, setCanManage] = useState(false);
+  const canManageCampaigns = isAdmin && canManage;
 
   useEffect(() => {
     setIsAdmin(user?.role === 'admin' || user?.role === 'superadmin' || Boolean(user?.isHead));
@@ -1311,6 +1314,7 @@ export default function MetaLeads() {
 
       setIsAdmin(adminRole);
       setIsRestricted(restricted);
+      setCanManage(Boolean(payload.canManage));
       setCampaignStats(rawCampaigns);
 
       const total = rawCampaigns.reduce((acc, c) => acc + (c.count || 0), 0);
@@ -2023,7 +2027,7 @@ export default function MetaLeads() {
                   callNotAnsweringCount={callNotAnsweringCount}
                 />
 
-                {isAdmin && (
+                {canManageCampaigns && (
                   <button
                     onClick={() => handleOpenAssignModal(selectedCampaign)}
                     title="Assign Members"
@@ -2354,7 +2358,7 @@ export default function MetaLeads() {
                     <span style={{ width: 6, height: 6, borderRadius: '50%', background: BLUE }} />
                     Assigned Callers
                   </div>
-                  {isAdmin && (
+                  {canManageCampaigns && (
                     <button
                       onClick={() => handleOpenAssignModal(selectedCampaign)}
                       style={{ fontSize: 10.5, color: BLUE, background: 'none', border: 'none', cursor: 'pointer', fontWeight: 500 }}
@@ -2417,7 +2421,7 @@ export default function MetaLeads() {
         </div>
 
         {/* Assign Members Modal */}
-        {isAdmin && (
+        {canManageCampaigns && (
           <AssignMembersModal
             isOpen={showAssignModal}
             onClose={() => setShowAssignModal(false)}
@@ -2435,7 +2439,7 @@ export default function MetaLeads() {
         )}
 
         {/* Delete Campaign Modal (Admin & Manager Only) */}
-        {isAdmin && (
+        {canManageCampaigns && (
           <DeleteCampaignModal
             isOpen={showDeleteModal}
             onClose={() => setShowDeleteModal(false)}
@@ -2472,7 +2476,7 @@ export default function MetaLeads() {
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2.5 flex-wrap">
-          {isAdmin && (
+          {canManageCampaigns && (
             <button
               onClick={() => handleOpenAssignModal()}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium text-orange-700 bg-orange-50/70 border-orange-200 hover:bg-orange-100 transition-colors shadow-xs"
@@ -2816,7 +2820,7 @@ export default function MetaLeads() {
                           >
                             View Leads
                           </button>
-                          {isAdmin && (
+                          {canManageCampaigns && (
                             <button
                               onClick={() => handleOpenAssignModal(c.campaign)}
                               title="Assign Members"
@@ -2837,7 +2841,7 @@ export default function MetaLeads() {
       </div>
 
       {/* Assign Members Modal */}
-      {isAdmin && (
+      {canManageCampaigns && (
         <AssignMembersModal
           isOpen={showAssignModal}
           onClose={() => setShowAssignModal(false)}
@@ -2855,7 +2859,7 @@ export default function MetaLeads() {
       )}
 
       {/* Delete Campaign Modal (Admin & Manager Only) */}
-      {isAdmin && (
+      {canManageCampaigns && (
         <DeleteCampaignModal
           isOpen={showDeleteModal}
           onClose={() => setShowDeleteModal(false)}
