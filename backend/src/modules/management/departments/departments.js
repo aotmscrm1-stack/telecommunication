@@ -36,7 +36,7 @@ function assignUserAvatar(user) {
   return FALLBACK_AVATARS.male;
 }
 
-// 4 Canonical Departments
+// Canonical Departments
 const CANONICAL_DEPARTMENTS = [
   {
     key: 'hr',
@@ -82,11 +82,6 @@ const CANONICAL_DEPARTMENTS = [
         const n = String(u.name || '').toLowerCase();
         const e = String(u.email || '').toLowerCase();
         return n.includes('saadiya') || e.includes('saadiya');
-      },
-      u => {
-        const n = String(u.name || '').toLowerCase();
-        const e = String(u.email || '').toLowerCase();
-        return n.includes('kiran') || n.includes('gundamala') || e.includes('kiran');
       }
     ]
   },
@@ -137,6 +132,18 @@ const CANONICAL_DEPARTMENTS = [
         return n.includes('venkat') || e.includes('venkat');
       }
     ]
+  },
+  {
+    key: 'sales',
+    name: 'Sales Marketing Department',
+    code: 'SAL',
+    description: 'Sales Pipeline & Marketing Outreach',
+    color: '#8b5cf6', // Violet
+    icon: 'briefcase',
+    headMatch: null,
+    headDesignation: null,
+    // Membership follows the user's department field, there is no name matcher.
+    teamMatches: []
   }
 ];
 
@@ -266,8 +273,9 @@ router.get('/', protect, async (req, res) => {
           const matchesDept = 
             (cfg.key === 'hr' && (uDept === 'hr' || uDept.includes('human'))) ||
             (cfg.key === 'development' && (uDept === 'development' || uDept === 'developer' || uDept === 'dev')) ||
-            (cfg.key === 'marketing' && (uDept.includes('market') || uDept === 'mkt')) ||
-            (cfg.key === 'trainers' && (uDept.includes('train') || uDept === 'trn'));
+            (cfg.key === 'marketing' && !uDept.includes('sales') && (uDept.includes('market') || uDept === 'mkt')) ||
+            (cfg.key === 'trainers' && (uDept.includes('train') || uDept === 'trn')) ||
+            (cfg.key === 'sales' && uDept.includes('sales'));
 
           if (matchesDept) {
             const userObj = { ...u };

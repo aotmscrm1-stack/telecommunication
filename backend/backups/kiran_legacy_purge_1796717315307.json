@@ -1,0 +1,100 @@
+{
+  "todos": [],
+  "followUps": [],
+  "emails": [
+    {
+      "_id": "6accda2fd11c87506ddebac7",
+      "sender": "6abe233b2605716ce38691a2",
+      "fromEmail": "moeenahmad2008@gmail.com",
+      "recipientEmail": "deenaz@aotms.in",
+      "subject": "Request for Half-Day Leave - Moeen Ahmad Mahammad (Marketing Executive)",
+      "status": "Delivered",
+      "direction": "outbound",
+      "createdAt": "2026-10-12T13:01:35.140Z"
+    }
+  ],
+  "schedules": [
+    {
+      "_id": "6ae9d474fb34c1cd7d06665f",
+      "employee": "6abe233b2605716ce38691a2",
+      "workingHours": {
+        "loginTime": "09:30 AM",
+        "logoutTime": "06:30 PM",
+        "note": "Standard shift: 09:30 AM to 06:30 PM"
+      },
+      "keyResponsibilities": [
+        "Checking META comments and replying",
+        "Creating posters / Carousel graphics",
+        "Editing promotional and educational videos",
+        "Taking photo and video shoots",
+        "Scheduling reels or videos across brand accounts"
+      ],
+      "regularActivities": [
+        "Reviewing META (Facebook/Instagram) comments and responding to student inquiries",
+        "Designing daily posters and carousels",
+        "Editing videos for social media releases",
+        "Taking photo/video shoots of students and trainers",
+        "Scheduling reels and video posts"
+      ],
+      "weeklyResponsibilities": [
+        "Weekly video production calendar coordination"
+      ],
+      "recurringMeetings": [
+        {
+          "title": "Digital Marketing Meeting",
+          "days": [
+            "Tuesday"
+          ],
+          "time": "10:30 AM",
+          "description": "Weekly creative content and marketing strategy review",
+          "_id": "6ae9db216c1de44bde2c12e5"
+        }
+      ],
+      "additionalInformation": "Emp ID: 11, Role: Jr. Marketing Executive (linked to CRM User AOTMS-25 Moeen Ahmad Mahammad).",
+      "publishStatus": "published",
+      "isHrConfirmed": true,
+      "hrConfirmationNote": "Confirmed schedule for Moeen Ahmad (Emp ID 11).",
+      "createdBy": "6abe233b2605716ce38691a2",
+      "updatedBy": "6abe233b2605716ce38691a2",
+      "auditHistory": [
+        {
+          "action": "updated",
+          "performedBy": "6abe233b2605716ce38691a2",
+          "performedAt": "2026-11-03T13:01:21.519Z",
+          "summary": "Updated schedule data based on confirmed work schedule specifications",
+          "fieldChanges": [
+            {
+              "field": "recurringMeetings",
+              "previousValue": "[{\"title\":\"Digital Marketing Meeting\",\"days\":[\"Tuesday\"],\"time\":\"10:30 AM\",\"description\":\"Weekly creative content and marketing strategy review\",\"_id\":\"6ae9d539e2990aeceaa7d7e4\"}]",
+              "updatedValue": "[{\"title\":\"Digital Marketing Meeting\",\"days\":[\"Tuesday\"],\"time\":\"10:30 AM\",\"description\":\"Weekly creative content and marketing strategy review\"}]"
+            }
+          ]
+        },
+        {
+          "action": "updated",
+          "performedBy": "6abe233b2605716ce38691a2",
+          "performedAt": "2026-11-03T12:36:09.937Z",
+          "summary": "Updated schedule data based on confirmed work schedule specifications",
+          "fieldChanges": [
+            {
+              "field": "recurringMeetings",
+              "previousValue": "[{\"title\":\"Digital Marketing Meeting\",\"days\":[\"Tuesday\"],\"time\":\"10:30 AM\",\"description\":\"Weekly creative content and marketing strategy review\",\"_id\":\"6ae9d474fb34c1cd7d066660\"}]",
+              "updatedValue": "[{\"title\":\"Digital Marketing Meeting\",\"days\":[\"Tuesday\"],\"time\":\"10:30 AM\",\"description\":\"Weekly creative content and marketing strategy review\"}]"
+            }
+          ]
+        },
+        {
+          "action": "created",
+          "performedBy": "6abe233b2605716ce38691a2",
+          "performedAt": "2026-11-03T12:32:52.326Z",
+          "summary": "Initial schedule configuration for Moeen Ahmad Mahammad",
+          "fieldChanges": []
+        }
+      ],
+      "createdAt": "2026-11-03T12:32:52.327Z",
+      "updatedAt": "2026-11-03T13:01:21.520Z",
+      "__v": 0
+    }
+  ],
+  "dailies": []
+}

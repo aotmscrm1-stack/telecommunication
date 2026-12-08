@@ -82,7 +82,7 @@ function UserAvatar({ user, size = 'md', className = '' }) {
   );
 }
 
-// 4 Canonical Departments definition matching the organization requirements
+// Canonical Departments definition matching the organization requirements
 const CANONICAL_DEPARTMENTS_CONFIG = [
   {
     key: 'hr',
@@ -135,6 +135,19 @@ const CANONICAL_DEPARTMENTS_CONFIG = [
     headTitle: null,
     headRole: null,
     teamLabels: 'Faculty Trainers'
+  },
+  {
+    key: 'sales',
+    name: 'Sales Marketing Department',
+    code: 'SAL',
+    description: 'Sales Pipeline & Marketing Outreach',
+    color: '#8b5cf6',
+    light: '#ede9fe',
+    icon: 'briefcase',
+    headName: null,
+    headTitle: null,
+    headRole: null,
+    teamLabels: 'Team Members'
   }
 ];
 
@@ -307,12 +320,16 @@ export default function Departments() {
     }
   };
 
-  // Safe departments list strictly mapped to the 4 canonical departments
+  // Safe departments list strictly mapped to the canonical departments
   const displayDepartments = CANONICAL_DEPARTMENTS_CONFIG.map(cfg => {
-    const live = departments.find(d => 
-      d.name?.toLowerCase().includes(cfg.key) ||
+    // Exact name/code match first: "Sales Marketing Department" must not be
+    // captured by the Digital Marketing config (which matches on the word
+    // "marketing"), and vice versa.
+    const live = departments.find(d =>
       d.name?.toLowerCase() === cfg.name.toLowerCase() ||
       d.code?.toLowerCase() === cfg.code.toLowerCase()
+    ) || departments.find(d =>
+      d.name?.toLowerCase().includes(cfg.key)
     );
     return {
       ...cfg,
@@ -476,8 +493,8 @@ export default function Departments() {
             </div>
           </div>
 
-          {/* Desktop 4-Column Bus Bar & Drop Grid (lg and above) */}
-          <div className="w-full hidden lg:grid grid-cols-4 gap-6 relative" style={{ height: 38 }}>
+          {/* Desktop Bus Bar & Drop Grid (lg and above) */}
+          <div className="w-full hidden lg:grid grid-cols-5 gap-6 relative" style={{ height: 38 }}>
             {displayDepartments.map((dept, index) => {
               const isFirst = index === 0;
               const isLast = index === displayDepartments.length - 1;
@@ -539,11 +556,11 @@ export default function Departments() {
             <div className="w-[3px] h-4 bg-sky-500 rounded-full" />
           </div>
 
-          {/* ══════════════════════════════════════════════
-              EXACT 4 DEPARTMENT CARDS — FULL PHOTOS & HEADS
+          {/* ═════════════════════════════════════════════
+              DEPARTMENT CARDS — FULL PHOTOS & HEADS
               ══════════════════════════════════════════════ */}
           <div className="w-full">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
               {displayDepartments.map((dept) => {
                 const isSelected = selectedDept?.key === dept.key || selectedDept?.name?.toLowerCase() === dept.name?.toLowerCase();
                 const deptColor = dept.color;

@@ -20,6 +20,8 @@ function isDigitalCalendarUser(user) {
   if (!user) return false;
   const department = String(user.department || '').trim().toLowerCase();
   const designation = String(user.designation || '').trim().toLowerCase();
+  // Sales Marketing Executive works from the TODO module, so it is not a Digital Calendar user.
+  if (department.includes('sales') || designation.includes('sales')) return false;
   return department.includes('marketing') || designation.includes('marketing') || designation.includes('digital');
 }
 

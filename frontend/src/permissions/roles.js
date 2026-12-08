@@ -39,10 +39,13 @@ export const SYSTEM_ROLE_USERS = {
     '6ab63ad762b25645faae244e', // Ashok Y
     '6abe21442605716ce3869045'  // Chinthala Manasa
   ],
+  // Sales Marketing Executive is separate from Digital Marketing
+  sales_marketing: [
+    '6abe233b2605716ce38691a2'  // Gundamala Kirankumar
+  ],
   software_developer: [
     '6ab25b5dc6d2062c7cd12eea', // Ramanadham Jayaveer
-    '6ab386d83312a90866e3c6d5', // Saadiya Mohammad
-    '6abe233b2605716ce38691a2'  // Moeen Ahmad Mahammad
+    '6ab386d83312a90866e3c6d5'  // Saadiya Mohammad
   ],
   trainer: [
     '6aba5c2fffdd149e031957ba', // Bhargav Possimsetty

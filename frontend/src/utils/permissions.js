@@ -7,6 +7,8 @@
  * 3. Developer (Saadiya, Jayaveer): Only show Information, Email CRM, Attendance.
  * 4. Trainer / Trainers (Bhargav, Adilakshmi, Venkat): Only show Information, Email CRM, Attendance.
  * 5. Digital Marketing (Ashok, Eswar): Only show Information, Email CRM, Attendance.
+ * 6. Sales Marketing Executive: a SEPARATE role from Digital Marketing. Only TODO List,
+ *    Email CRM, Attendance and Activity Schedule. No Digital Calendar, Meta Leads or Leads.
  */
 
 export const normalizeDesignation = (user) => {
@@ -33,10 +35,14 @@ export const MARKETING_EXECUTIVE_IDS = [
   '6ab63ad762b25645faae244e', // Ashok Y
   '6abe21442605716ce3869045', // Chinthala Manasa
 ];
+// Sales Marketing Executive is its own role, deliberately kept out of the Digital
+// Marketing lists so it never inherits calendar / Meta Leads / Leads access.
+export const SALES_MARKETING_IDS = [
+  '6abe233b2605716ce38691a2', // Gundamala Kirankumar
+];
 export const SOFTWARE_DEVELOPER_IDS = [
   '6ab25b5dc6d2062c7cd12eea', // Ramanadham Jayaveer
   '6ab386d83312a90866e3c6d5', // Saadiya Mohammad
-  '6abe233b2605716ce38691a2', // Moeen Ahmad Mahammad
 ];
 export const TRAINER_IDS = [
   '6aba5c2fffdd149e031957ba', // Bhargav Possimsetty
@@ -133,8 +139,23 @@ export const isHR = (user) => {
   return isHRStaff && isManagement;
 };
 
+/**
+ * Sales Marketing Executive: TODO List, Email CRM, Attendance, Activity Schedule only.
+ * Detected by id, designation, display name or department.
+ */
+export const isSalesMarketing = (user) => {
+  if (!user) return false;
+  const id = String(user?._id || user?.id || '');
+  if (SALES_MARKETING_IDS.includes(id)) return true;
+  const d = normalizeDesignation(user);
+  const display = String(user?.displayName || '').trim().toUpperCase();
+  const dept = String(user?.department || '').trim().toUpperCase();
+  return d.includes('SALES MARKETING') || display.includes('SALES MARKETING') || dept.includes('SALES MARKETING');
+};
+
 export const isMarketingExecutive = (user) => {
   if (!user) return false;
+  if (isSalesMarketing(user)) return false;
   const id = String(user?._id || user?.id || '');
   if (MARKETING_EXECUTIVE_IDS.includes(id)) return true;
   const d = normalizeDesignation(user);
@@ -149,7 +170,7 @@ export const isDigitalMarketing = (user) => isMarketingExecutive(user);
  * They are restricted to Information (Dashboard, Tasks), Email CRM, and Attendance.
  */
 export const isLimitedStaff = (user) => {
-  return isDeveloper(user) || isTrainer(user) || isDigitalMarketing(user);
+  return isDeveloper(user) || isTrainer(user) || isDigitalMarketing(user) || isSalesMarketing(user);
 };
 
 /**
@@ -161,6 +182,7 @@ export const canAccessDigitalCalendar = (user) => {
   const role = String(user?.role || '').trim().toLowerCase();
   const id = String(user?._id || user?.id || '');
   if (role === 'manager' || MANAGER_IDS.includes(id) || isManager(user)) return false;
+  if (isSalesMarketing(user)) return false;
   return isDigitalMarketing(user) || isCEO(user) || isHR(user) || user?.role === 'admin' || user?.role === 'superadmin';
 };
 
@@ -176,7 +198,7 @@ export const canAccessMarketingLeads = (user, metaLeadAssignment) => {
     return true;
   }
   if (isCounsellor(user)) return true;
-  if (isDeveloper(user) || isTrainer(user)) return false;
+  if (isDeveloper(user) || isTrainer(user) || isSalesMarketing(user)) return false;
   return true;
 };
 
@@ -273,6 +295,8 @@ export const canViewCallRecordings = (user) => {
 export const canAccessDailyActivity = (user) => {
   if (!user) return false;
   if (isExecutive(user) || user?.role === 'admin' || user?.role === 'manager') return true;
+  // Sales Marketing keeps its Activity Schedule; only Digital Marketing loses it.
+  if (isSalesMarketing(user)) return true;
   if (isDigitalMarketing(user)) return false;
   return true;
 };

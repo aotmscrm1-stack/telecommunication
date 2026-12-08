@@ -70,7 +70,10 @@ router.get('/', protect, async (req, res) => {
     // Marketing staff are strictly restricted from the TODO module (they exclusively use Digital Calendar)
     const userDept = String(req.user.department || '').trim().toLowerCase();
     const userDesig = String(req.user.designation || '').trim().toLowerCase();
-    const isMarketing = userDept.includes('marketing') || userDesig.includes('marketing') || userDesig.includes('digital');
+    // Sales Marketing Executive is a separate role that keeps the TODO module.
+    const isSalesMarketing = userDept.includes('sales') || userDesig.includes('sales');
+    const isMarketing = !isSalesMarketing &&
+      (userDept.includes('marketing') || userDesig.includes('marketing') || userDesig.includes('digital'));
 
     if (!isAdmin && isMarketing) {
       return res.json({ followups: [], todos: [] });
@@ -209,7 +212,10 @@ router.get('/user/:userId', protect, async (req, res) => {
     // Marketing staff are strictly restricted from the TODO module (they exclusively use Digital Calendar)
     const userDept = String(req.user.department || '').trim().toLowerCase();
     const userDesig = String(req.user.designation || '').trim().toLowerCase();
-    const isMarketing = userDept.includes('marketing') || userDesig.includes('marketing') || userDesig.includes('digital');
+    // Sales Marketing Executive is a separate role that keeps the TODO module.
+    const isSalesMarketing = userDept.includes('sales') || userDesig.includes('sales');
+    const isMarketing = !isSalesMarketing &&
+      (userDept.includes('marketing') || userDesig.includes('marketing') || userDesig.includes('digital'));
 
     if (!isAdmin && isMarketing) {
       return res.json({ followups: [], todos: [] });

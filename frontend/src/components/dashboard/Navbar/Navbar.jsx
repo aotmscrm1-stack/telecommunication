@@ -17,7 +17,7 @@ import {
   FaFileSignature
 } from 'react-icons/fa6';
 import { SiGooglesheets } from 'react-icons/si';
-import { isCEO, isHR, isManager, canViewDashboard, canViewCallRecordings, isDigitalMarketing, canAccessDigitalCalendar, normalizeDesignation, canViewCallFollowups, canAccessMarketingLeads, canAccessDailyActivity, isTelecaller } from '../../../utils/permissions';
+import { isCEO, isHR, isManager, canViewDashboard, canViewCallRecordings, isDigitalMarketing, canAccessDigitalCalendar, normalizeDesignation, canViewCallFollowups, canAccessMarketingLeads, canAccessDailyActivity, isTelecaller, isSalesMarketing } from '../../../utils/permissions';
 
 function GoogleSheetsIcon({ className, style }) {
   return (
@@ -406,7 +406,8 @@ export default function Navbar() {
   // 2. CEO & HR Management: Full navigation, Dashboard shown under Information.
   // 3. Remaining All: Dashboard is removed completely. Only Task/Daily Activity, Email CRM & Attendance.
   const hasDashboard = canViewDashboard(user);
-  const isMarketingStaff = isDigitalMarketing(user) || String(user?.department || '').trim().toLowerCase() === 'marketing';
+  const isSalesStaff = isSalesMarketing(user);
+  const isMarketingStaff = !isSalesStaff && (isDigitalMarketing(user) || String(user?.department || '').trim().toLowerCase() === 'marketing');
   const isManagerStaff = (user?.role === 'manager' || isManager(user)) && !isMarketingStaff;
   const isCaller = !isManagerStaff && (isTelecaller(user) ||
     user?.role === 'caller' ||
@@ -610,7 +611,41 @@ export default function Navbar() {
     }
   ];
 
-  const topDropdownGroups = isCaller
+  // Sales Marketing Executive: TODO List, Email CRM, Attendance, Activity Schedule only.
+  const salesMarketingNavGroups = [
+    {
+      title: 'TODO List',
+      icon: FaListCheck,
+      items: [
+        { label: 'TODO List', path: '/todo', icon: FaListCheck },
+      ]
+    },
+    {
+      title: 'Email CRM',
+      icon: FaEnvelopeOpenText,
+      items: [
+        { label: 'Email CRM', path: user?._id ? `/${user._id}/email` : '/email', icon: FaEnvelopeOpenText },
+      ]
+    },
+    {
+      title: 'Attendance',
+      icon: FaCalendarCheck,
+      items: [
+        { label: 'Attendance', path: user?._id ? `/${user._id}/attendance-records` : '/attendance-records', icon: FaCalendarCheck },
+      ]
+    },
+    {
+      title: 'Activity Schedule',
+      icon: FaCalendarCheck,
+      items: [
+        { label: 'Activity Schedule', path: user?._id ? `/${user._id}/activity-schedule` : '/activity-schedule', icon: FaCalendarCheck },
+      ]
+    }
+  ];
+
+  const topDropdownGroups = isSalesStaff
+    ? salesMarketingNavGroups
+    : isCaller
     ? telecallerNavWithSchedule
     : isManagerStaff
       ? managerNavGroups

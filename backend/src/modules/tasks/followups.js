@@ -201,7 +201,10 @@ router.get('/', protect, async (req, res) => {
     // Only non-admin marketing staff are restricted from the todo module (they exclusively use Digital Calendar)
     const userDept = String(req.user.department || '').trim().toLowerCase();
     const userDesig = String(req.user.designation || '').trim().toLowerCase();
-    const isMarketing = userDept.includes('marketing') || userDesig.includes('marketing') || userDesig.includes('digital');
+    // Sales Marketing Executive is a separate role that keeps the TODO module.
+    const isSalesMarketing = userDept.includes('sales') || userDesig.includes('sales');
+    const isMarketing = !isSalesMarketing &&
+      (userDept.includes('marketing') || userDesig.includes('marketing') || userDesig.includes('digital'));
 
     if (!isAdmin && type === 'todo' && (
       isMarketing ||
@@ -584,7 +587,9 @@ router.post('/', protect, async (req, res) => {
       }
       if (req.body.assignedTo && isValidId(req.body.assignedTo)) {
         const targetUser = await User.findById(req.body.assignedTo).select('department designation').lean();
-        if (targetUser && (targetUser.department?.toLowerCase() === 'marketing' || targetUser.designation?.toLowerCase().includes('marketing'))) {
+        const targetIsSales = String(targetUser?.department || '').toLowerCase().includes('sales') ||
+          String(targetUser?.designation || '').toLowerCase().includes('sales');
+        if (targetUser && !targetIsSales && (targetUser.department?.toLowerCase() === 'marketing' || targetUser.designation?.toLowerCase().includes('marketing'))) {
           return res.status(400).json({ message: 'Cannot assign TODO tasks to Marketing department staff.' });
         }
       }
@@ -806,7 +811,9 @@ router.put('/:id', protect, async (req, res) => {
       }
       if (req.body.assignedTo && isValidId(req.body.assignedTo)) {
         const targetUser = await User.findById(req.body.assignedTo).select('department designation').lean();
-        if (targetUser && (targetUser.department?.toLowerCase() === 'marketing' || targetUser.designation?.toLowerCase().includes('marketing'))) {
+        const targetIsSales = String(targetUser?.department || '').toLowerCase().includes('sales') ||
+          String(targetUser?.designation || '').toLowerCase().includes('sales');
+        if (targetUser && !targetIsSales && (targetUser.department?.toLowerCase() === 'marketing' || targetUser.designation?.toLowerCase().includes('marketing'))) {
           return res.status(400).json({ message: 'Cannot assign TODO tasks to Marketing department staff.' });
         }
       }

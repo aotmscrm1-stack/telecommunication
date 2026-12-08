@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import useBreakpoint from '../../hooks/useBreakpoint';
 import { useSidebar } from '../../context/SidebarContext';
-import { canAccessEmailBlast, canViewCallRecordings, canAccessDigitalCalendar, canAccessDailyActivity, isManager, isExecutive, isCounsellor, isTelecaller, canAccessMarketingLeads, isDigitalMarketing, canViewDashboard, isCEO } from '../../utils/permissions';
+import { canAccessEmailBlast, canViewCallRecordings, canAccessDigitalCalendar, canAccessDailyActivity, isManager, isExecutive, isCounsellor, isTelecaller, canAccessMarketingLeads, isDigitalMarketing, canViewDashboard, isCEO, isSalesMarketing } from '../../utils/permissions';
 import { SiGooglesheets } from 'react-icons/si';
 
 const ACTIVE_BG = '#edf8f8';
@@ -82,6 +82,7 @@ export default function Sidebar() {
 
   const isMarketingStaff = isDigitalMarketing(user) || String(user?.department || '').trim().toLowerCase() === 'marketing' || String(user?.designation || '').trim().toLowerCase().includes('marketing');
   const isManagerStaff = (user?.role === 'manager' || isManager(user)) && !isMarketingStaff;
+  const isSalesStaff = isSalesMarketing(user);
   const isAdmin = (user?.role === 'admin' || user?.role === 'superadmin' || isExecutive(user)) && !isManagerStaff;
   const canSeeMetaLeads = isAdmin || canAccessMarketingLeads(user) || isCounsellor(user) || Boolean(metaLeadAssignment?.hasAccess);
 
@@ -244,7 +245,16 @@ export default function Sidebar() {
         transition: 'width 0.22s cubic-bezier(0.4,0,0.2,1), box-shadow 0.22s',
       }}>
         <div style={{ flex: 1, paddingTop: 6 }}>
-          {isTelecaller(user) ? (
+          {isSalesStaff ? (
+            <>
+              <NavItem to="/todo" icon={Icons.tasks} label="TODO List" />
+
+              <SectionLabel text="My Workspace" />
+              <NavItem to={user?._id ? `/${user._id}/email` : "/email"} icon={Icons.email} label="Email CRM" iconColor="#ea4335" />
+              <NavItem to={user?._id ? `/${user._id}/attendance-records` : "/attendance-records"} icon={Icons.attendanceRecords} label="Attendance" iconColor="#10b981" />
+              <NavItem to={user?._id ? `/${user._id}/activity-schedule` : "/activity-schedule"} icon={Icons.activitySchedule} label="Activity Schedule" iconColor="#0284c7" />
+            </>
+          ) : isTelecaller(user) ? (
             <>
               <NavItem to="/todo" icon={Icons.tasks} label="TODO List" />
 
