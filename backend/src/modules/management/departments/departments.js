@@ -10,7 +10,7 @@ const FALLBACK_AVATARS = {
   rajasree: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80',
   venkat: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
   venkatasai: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
-  moeen: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80',
+  kiran: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80',
   female: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
   male: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&auto=format&fit=crop&q=80'
 };
@@ -27,8 +27,8 @@ function assignUserAvatar(user) {
   if (name.includes('venkat') || email.includes('venkat')) {
     return FALLBACK_AVATARS.venkat;
   }
-  if (name.includes('moeen') || email.includes('moeen')) {
-    return FALLBACK_AVATARS.moeen;
+  if (name.includes('kiran') || name.includes('gundamala') || email.includes('kiran')) {
+    return FALLBACK_AVATARS.kiran;
   }
   if (name.includes('manasa') || name.includes('bhavani') || name.includes('deenaz') || name.includes('saadiya') || name.includes('adilakshmi')) {
     return FALLBACK_AVATARS.female;
@@ -82,6 +82,11 @@ const CANONICAL_DEPARTMENTS = [
         const n = String(u.name || '').toLowerCase();
         const e = String(u.email || '').toLowerCase();
         return n.includes('saadiya') || e.includes('saadiya');
+      },
+      u => {
+        const n = String(u.name || '').toLowerCase();
+        const e = String(u.email || '').toLowerCase();
+        return n.includes('kiran') || n.includes('gundamala') || e.includes('kiran');
       }
     ]
   },
@@ -103,11 +108,6 @@ const CANONICAL_DEPARTMENTS = [
         const n = String(u.name || '').toLowerCase();
         const e = String(u.email || '').toLowerCase();
         return n.includes('manasa') || e.includes('manasa');
-      },
-      u => {
-        const n = String(u.name || '').toLowerCase();
-        const e = String(u.email || '').toLowerCase();
-        return n.includes('moeen') || e.includes('moeen');
       }
     ]
   },

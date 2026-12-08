@@ -32,11 +32,11 @@ export const MANAGER_IDS = [
 export const MARKETING_EXECUTIVE_IDS = [
   '6ab63ad762b25645faae244e', // Ashok Y
   '6abe21442605716ce3869045', // Chinthala Manasa
-  '6abe233b2605716ce38691a2',  // Moeen Ahmad Mahammad
 ];
 export const SOFTWARE_DEVELOPER_IDS = [
   '6ab25b5dc6d2062c7cd12eea', // Ramanadham Jayaveer
   '6ab386d83312a90866e3c6d5', // Saadiya Mohammad
+  '6abe233b2605716ce38691a2', // Moeen Ahmad Mahammad
 ];
 export const TRAINER_IDS = [
   '6aba5c2fffdd149e031957ba', // Bhargav Possimsetty

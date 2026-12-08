@@ -39,7 +39,7 @@ const FALLBACK_AVATARS = {
   raja: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80',
   venkat: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
   venkatasai: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
-  moeen: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80',
+  kiran: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80',
   female: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
   male: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&auto=format&fit=crop&q=80'
 };
@@ -49,7 +49,7 @@ function getFallbackPhoto(user) {
   const e = String(user?.email || '').toLowerCase();
   if (n.includes('raja') || n.includes('rajasree') || e.includes('rajasree')) return FALLBACK_AVATARS.rajasree;
   if (n.includes('venkat') || e.includes('venkat')) return FALLBACK_AVATARS.venkat;
-  if (n.includes('moeen') || e.includes('moeen')) return FALLBACK_AVATARS.moeen;
+  if (n.includes('kiran') || n.includes('gundamala') || e.includes('kiran')) return FALLBACK_AVATARS.kiran;
   if (n.includes('manasa') || n.includes('bhavani') || n.includes('deenaz') || n.includes('saadiya') || n.includes('adilakshmi')) {
     return FALLBACK_AVATARS.female;
   }
