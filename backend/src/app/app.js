@@ -90,7 +90,15 @@ app.get('/api/integrations/whatsapp/webhook', (req, res) => {
 });
 
 // ── Body parsing ──────────────────────────────────────────────────────────────
-app.use(express.json({ limit: '50mb' }));
+// Keep the untouched request bytes on req.rawBody: webhook signature checks
+// (Meta X-Hub-Signature-256) must hash exactly what the sender posted, not a
+// re-serialised object whose key order/whitespace may differ.
+app.use(express.json({
+  limit: '50mb',
+  verify: (req, res, buf) => {
+    req.rawBody = buf;
+  },
+}));
 app.use(express.urlencoded({ extended: true }));
 app.use(mongoSanitize());
 

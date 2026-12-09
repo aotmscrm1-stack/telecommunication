@@ -5,11 +5,11 @@ import { integrationsAPI } from '../../../services/api';
 const LOGO_COLORS = {
   justdial: '#E87722', whatsapp: '#25D366',
   whatsapp_cloud: '#25D366', '99acres': '#E01E1E', callerdesk: '#FF5722',
-  housing: '#F26522',
+  housing: '#F26522', facebook: '#1877F2',
   indiamart: '#E31E25', knowlarity: '#6C3483', magicbricks: '#E74C3C',
   maqsam: '#C0392B',
   sulekha: '#FF6B35', tradeindia: '#0066CC', webhook: 'var(--theme-primary-alt)',
-  google_sheets: '#0F9D58',
+  google_sheets: '#0F9D58', zoho: '#E42527',
 };
 
 // Official brand logos (high-res vector/SVG and CDN images)
@@ -42,6 +42,7 @@ const LOGO_DOMAINS = {
   sulekha: 'sulekha.com',
   tradeindia: 'tradeindia.com',
   google_sheets: 'sheets.google.com',
+  zoho: 'zoho.com',
 };
 
 const IntegrationLogo = ({ type, name, size = 36 }) => {

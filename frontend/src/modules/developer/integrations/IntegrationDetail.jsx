@@ -35,6 +35,7 @@ const LOGO_DOMAINS = {
   maqsam: 'maqsam.com',
   sulekha: 'sulekha.com',
   tradeindia: 'tradeindia.com',
+  zoho: 'zoho.com',
 };
 
 const ORANGE = '#ea580c';
@@ -97,10 +98,11 @@ const STEPS = [
 
 const CONFIG_FIELDS = {
   facebook: [
-    { key: 'accessToken', label: 'User Access Token', placeholder: 'EAAxxxxxxxx', hint: 'Long-lived user token from Meta App Dashboard' },
+    { key: 'pageAccessToken', label: 'Page Access Token', placeholder: 'EAAxxxxxxxx', hint: 'Meta App Dashboard > Page token with leads_retrieval permission' },
     { key: 'pageId', label: 'Facebook Page ID', placeholder: '123456789' },
-    { key: 'pageAccessToken', label: 'Page Access Token', placeholder: 'EAAxxxxxxxx', hint: 'Token scoped to your Page' },
     { key: 'formId', label: 'Lead Form ID (optional)', placeholder: 'Leave blank to capture all forms' },
+    { key: 'webhookVerifyToken', label: 'Webhook Verify Token', placeholder: 'your_custom_verify_token', hint: 'Same value you enter on Meta when verifying the callback URL' },
+    { key: 'appSecret', label: 'Meta App Secret (optional)', placeholder: 'From Meta App Dashboard > Settings > Basic', hint: 'When set, deliveries without a valid X-Hub-Signature-256 are rejected' },
   ],
   whatsapp_cloud: [
     { key: 'accessToken', label: 'Permanent Access Token', placeholder: 'EAAxxxxxxxx', hint: 'From Meta Business App > WhatsApp > API Setup' },
@@ -190,7 +192,7 @@ const autoMapFields = (columns = []) => {
   return mapping;
 };
 
-const GENERIC_WEBHOOK_TYPES = ['justdial', '99acres', 'housing', 'indiamart', 'magicbricks', 'sulekha', 'tradeindia', 'webhook'];
+const GENERIC_WEBHOOK_TYPES = ['justdial', 'facebook', 'zoho', '99acres', 'housing', 'indiamart', 'magicbricks', 'sulekha', 'tradeindia', 'webhook'];
 
 const s = {
   card: { background: '#fff', border: `1px solid ${ORANGE_BORDER}`, borderRadius: 16, padding: 24 },
@@ -217,6 +219,10 @@ export default function IntegrationDetail() {
   const [users, setUsers] = useState([]);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState(false);
+
+  // Dry-run mapping test (no lead is created)
+  const [testingMapping, setTestingMapping] = useState(false);
+  const [mappingTest, setMappingTest] = useState(null);
 
   // How to Connect Guide Modal state
   const [showHowToConnect, setShowHowToConnect] = useState(false);
@@ -547,6 +553,27 @@ export default function IntegrationDetail() {
 
   const useSuggestedTab = (idx, tabName) => {
     updateSheetSource(idx, { sheetRange: `'${tabName}'!A:ZZ`, columnsError: '', availableTabs: [] });
+  };
+
+  // Dry-run the saved mapping so a vendor field mismatch shows up before go-live.
+  const handleTestMapping = async () => {
+    setTestingMapping(true);
+    setMappingTest(null);
+    try {
+      const sample = {};
+      Object.entries(fieldMapping || {}).forEach(([leadField, sourceField]) => {
+        if (!sourceField) return;
+        if (leadField === 'phone') sample[sourceField] = '9876543210';
+        else if (leadField === 'email') sample[sourceField] = 'test@example.com';
+        else sample[sourceField] = `Test ${leadField}`;
+      });
+      const res = await api.post(`/integrations/${id}/webhook/test`, { payload: sample });
+      setMappingTest(res.data);
+    } catch (err) {
+      setMappingTest({ ok: false, missing: [], error: err.response?.data?.message || err.message });
+    } finally {
+      setTestingMapping(false);
+    }
   };
 
   const backendUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || window.location.origin.replace('3000', '5000');
@@ -1250,6 +1277,49 @@ export default function IntegrationDetail() {
                   {isGenericWebhook && (
                     <div style={{ padding: 14, background: ORANGE_LIGHT, borderRadius: 8, fontSize: 13 }}>
                       Webhook URL: <code>{webhookUrl}</code>
+                    </div>
+                  )}
+
+                  {/* Dry-run the saved mapping — proves vendor fields resolve before go-live */}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={handleTestMapping}
+                      disabled={testingMapping}
+                      style={{ ...s.btnGhost, opacity: testingMapping ? 0.7 : 1 }}
+                    >
+                      {testingMapping ? 'Testing mapping…' : 'Test field mapping'}
+                    </button>
+                    {mappingTest && (
+                      <div style={{
+                        marginTop: 10, padding: 12, borderRadius: 8, fontSize: 12.5, lineHeight: 1.5,
+                        background: mappingTest.ok ? '#ecfdf5' : '#fef2f2',
+                        border: `1px solid ${mappingTest.ok ? '#a7f3d0' : '#fecaca'}`,
+                        color: mappingTest.ok ? '#047857' : '#b91c1c',
+                      }}>
+                        {mappingTest.ok
+                          ? `Mapping OK → name: ${mappingTest.mapped?.name}, phone: ${mappingTest.mapped?.phone}${mappingTest.mapped?.email ? `, email: ${mappingTest.mapped.email}` : ''}`
+                          : `Could not resolve: ${(mappingTest.missing && mappingTest.missing.length ? mappingTest.missing.join(', ') : mappingTest.error || 'unknown error')}`}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Last deliveries — a vendor field mismatch is debuggable from here */}
+                  {Array.isArray(integration.inboundEvents) && integration.inboundEvents.length > 0 && (
+                    <div style={{ border: `1px solid ${ORANGE_BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
+                      <div style={{ padding: '9px 14px', background: ORANGE_LIGHT, fontSize: 11, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        Recent deliveries
+                      </div>
+                      {[...integration.inboundEvents].slice(-5).reverse().map((ev, i) => (
+                        <div key={i} style={{ padding: '9px 14px', borderTop: i === 0 ? 'none' : '1px solid #f1f5f9', fontSize: 12.5, color: '#475569' }}>
+                          <span style={{ fontWeight: 700, color: ev.status === 'imported' ? '#047857' : ev.status === 'duplicate' ? '#b45309' : '#b91c1c' }}>
+                            {ev.status}
+                          </span>
+                          {' · '}
+                          {ev.message}
+                          {ev.at && <span style={{ color: '#94a3b8' }}>{' · '}{new Date(ev.at).toLocaleString()}</span>}
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>

@@ -52,6 +52,11 @@ const integrationSchema = new mongoose.Schema({
   lastAutoSyncAt: { type: Date },
   lastAutoSyncResult: { type: mongoose.Schema.Types.Mixed },
   lastAutoSyncError: { type: String },
+  // Inbound webhook audit trail — keeps the last few deliveries so a vendor field
+  // mismatch can be diagnosed from the UI instead of the server console.
+  lastInboundAt: { type: Date },
+  lastInboundStatus: { type: String, default: '' }, // 'imported' | 'duplicate' | 'rejected' | 'error'
+  inboundEvents: { type: [mongoose.Schema.Types.Mixed], default: [] },
   // Set when a stored OAuth refresh token is expired/revoked (Google
   // "invalid_grant") — stops the auto-sync poller from retrying every 2
   // minutes against a dead token until the user reconnects.

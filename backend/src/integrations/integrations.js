@@ -1,5 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
+const rateLimit = require('express-rate-limit');
 const Integration = require('../database/models/Integration');
 const Lead = require('../database/models/Lead');
 const MetaLead = require('../database/models/MetaLead');
@@ -25,6 +26,17 @@ const CATALOG = [
   { type: 'whatsapp_cloud', name: 'Whatsapp Cloud API', category: 'webhook', description: 'Integrate WhatsApp Cloud API in your AOTMS account' },
   { type: 'google_sheets', name: 'Google Sheets', category: 'sheets', description: 'Live Multi-Tab Google Sheets Sync for Meta Leads & Campaigns' },
   { type: 'justdial', name: 'JustDial', category: 'generic_webhook', description: 'Auto-import leads from JustDial' },
+  { type: 'facebook', name: 'Facebook', category: 'lead_ads', description: 'Auto-import leads from Facebook & Instagram lead forms' },
+  { type: 'zoho', name: 'Zoho CRM', category: 'generic_webhook', description: 'Auto-import leads pushed from Zoho CRM workflows' },
+  { type: 'magicbricks', name: 'MagicBricks', category: 'generic_webhook', description: 'Auto-import leads from MagicBricks' },
+  { type: '99acres', name: '99acres', category: 'generic_webhook', description: 'Auto-import leads from 99acres' },
+  { type: 'indiamart', name: 'IndiaMART', category: 'generic_webhook', description: 'Auto-import leads from IndiaMART' },
+  { type: 'housing', name: 'Housing.com', category: 'generic_webhook', description: 'Auto-import leads from Housing.com' },
+  { type: 'sulekha', name: 'Sulekha', category: 'generic_webhook', description: 'Auto-import leads from Sulekha' },
+  { type: 'tradeindia', name: 'TradeIndia', category: 'generic_webhook', description: 'Auto-import leads from TradeIndia' },
+  { type: 'knowlarity', name: 'Knowlarity', category: 'calling', description: 'Sync agents and call logs from Knowlarity' },
+  { type: 'callerdesk', name: 'CallerDesk', category: 'calling', description: 'Click-to-call and call logs from CallerDesk' },
+  { type: 'maqsam', name: 'Maqsam', category: 'calling', description: 'Click-to-call and call logs from Maqsam' },
 ];
 
 // ---------- Base CRUD ----------
@@ -55,60 +67,293 @@ router.get('/', protect, async (req, res) => {
   }
 });
 
-// ---------- Public inbound webhook (JustDial, 99acres, Housing, IndiaMart, MagicBricks, Sulekha, TradeIndia) ----------
+// ---------- Public inbound webhook (JustDial, 99acres, Housing, IndiaMart, MagicBricks, Sulekha, TradeIndia, Zoho, Facebook) ----------
 
-router.post('/webhook/:webhookKey', async (req, res) => {
+const GRAPH_VERSION = process.env.META_GRAPH_VERSION || 'v22.0';
+
+// Facebook Lead Ads posts {"object":"page","entry":[{"changes":[{"field":"leadgen","value":{"leadgen_id":...}}]}]}
+// — the lead itself carries no name/phone, so it has to be fetched from the Graph API
+// with the page access token before the normal field mapping can run.
+const fetchMetaLeadFields = async (integration, leadgenId) => {
+  const token = String(integration.config?.pageAccessToken || integration.config?.accessToken || '').trim();
+  if (!token) throw new Error('Facebook Page Access Token is not configured');
+
+  const response = await fetch(
+    `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(leadgenId)}?access_token=${encodeURIComponent(token)}`
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data?.error?.message || 'Facebook Graph API rejected the lead request');
+  }
+
+  const flat = {};
+  for (const field of data.field_data || []) {
+    flat[field.name] = Array.isArray(field.values) ? (field.values[0] || '') : (field.values || '');
+  }
+  return {
+    ...flat,
+    name: flat.full_name || flat.name || [flat.first_name, flat.last_name].filter(Boolean).join(' '),
+    phone: flat.phone_number || flat.phone || '',
+    email: flat.email || '',
+    location: flat.city || flat.location || '',
+    form_id: data.form_id || '',
+    leadgen_id: leadgenId,
+  };
+};
+
+// Returns null when the payload is not a Meta page event, so the caller falls back to
+// the generic (already flat) vendor payload path.
+const collectMetaLeadPayloads = async (integration, body) => {
+  if (!body || body.object !== 'page' || !Array.isArray(body.entry)) return null;
+
+  const leads = [];
+  for (const entry of body.entry) {
+    for (const change of entry.changes || []) {
+      const value = change.value || {};
+      if (change.field !== 'leadgen' || !value.leadgen_id) continue;
+      leads.push(await fetchMetaLeadFields(integration, value.leadgen_id));
+    }
+  }
+  return leads;
+};
+
+// Portal payloads are not always flat: Zoho and a few portals wrap the lead in "data",
+// and some push an array of leads per request. Normalise both into a list of flat objects.
+const unwrapInboundPayloads = (body) => {
+  if (!body || typeof body !== 'object') return [];
+  if (Array.isArray(body)) return body.flatMap(unwrapInboundPayloads);
+
+  const hasLeadFields = [
+    'name', 'full_name', 'fullname', 'customer_name', 'customername',
+    'phone', 'mobile', 'mobileno', 'mobile_no', 'phone_number', 'phone_no', 'contact', 'contact_no',
+  ].some((key) => body[key] !== undefined && body[key] !== '');
+
+  if (!hasLeadFields && body.data && typeof body.data === 'object') {
+    return unwrapInboundPayloads(body.data);
+  }
+  return [body];
+};
+
+const DUPLICATE_WINDOW_MS = 10 * 60 * 1000; // vendor retries/re-pushes land within minutes
+const INBOUND_LOG_LIMIT = 20;
+
+// Public endpoints get their own ceiling — loose enough for a portal batch push,
+// tight enough to stop a brute-force run against a webhook key.
+const webhookLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 600,
+  message: { message: 'Too many webhook deliveries. Slow down.' },
+});
+
+// Single field-mapping engine shared by the live webhook and the dry-run test endpoint.
+const buildLeadData = (payload, mapping = {}) => {
+  const data = {};
+
+  for (const [srcField, leadField] of Object.entries(mapping || {})) {
+    if (leadField && payload[srcField] !== undefined && payload[srcField] !== '') {
+      data[leadField] = payload[srcField];
+    }
+  }
+
+  if (!data.name || !data.phone) {
+    const fallbackMap = {
+      name: 'name', full_name: 'name', fullname: 'name', customer_name: 'name', customername: 'name',
+      sender_name: 'name', cust_name: 'name', last_name: 'name',
+      phone: 'phone', mobile: 'phone', mobileno: 'phone', mobile_no: 'phone', phone_number: 'phone',
+      phone_no: 'phone', mobile_number: 'phone', customer_mobile: 'phone', contact: 'phone', contact_no: 'phone',
+      email: 'email', email_id: 'email', emailid: 'email',
+      city: 'location', location: 'location',
+    };
+    for (const [k, v] of Object.entries(payload)) {
+      const key = String(k).toLowerCase();
+      if (fallbackMap[key] && !data[fallbackMap[key]] && v !== '') data[fallbackMap[key]] = v;
+    }
+  }
+  return data;
+};
+
+// Meta signs every delivery: X-Hub-Signature-256 = sha256=<hmac of the raw body>.
+// Skipped (not failed) while no app secret is configured, so live setups keep working.
+const verifyMetaSignature = (integration, req) => {
+  const secret = String(integration.config?.appSecret || process.env.META_APP_SECRET || process.env.WHATSAPP_APP_SECRET || '').trim();
+  if (!secret) return { ok: true, skipped: true };
+
+  const provided = String(req.headers['x-hub-signature-256'] || '').split('=')[1] || '';
+  const raw = req.rawBody || Buffer.from(JSON.stringify(req.body || {}));
+  const expected = crypto.createHmac('sha256', secret).update(raw).digest('hex');
+
+  try {
+    return { ok: crypto.timingSafeEqual(Buffer.from(provided, 'utf8'), Buffer.from(expected, 'utf8')) };
+  } catch (err) {
+    return { ok: false };
+  }
+};
+
+const previewPayload = (body) => {
+  try {
+    return JSON.stringify(body).slice(0, 1200);
+  } catch (err) {
+    return '[unserialisable payload]';
+  }
+};
+
+const inboundEventUpdate = ({ status, message, body }) => ({
+  lastInboundAt: new Date(),
+  lastInboundStatus: status,
+  $push: {
+    inboundEvents: {
+      $each: [{ at: new Date(), status, message, payload: previewPayload(body) }],
+      $slice: -INBOUND_LOG_LIMIT,
+    },
+  },
+});
+
+// An active Outpero integration used to dispatch imported portal leads to the AI voice
+// agent. Outpero is now handled by its own campaign sync script only, so leads from
+// portal webhooks are no longer forwarded here.
+
+// Meta calls this once when saving the callback URL (hub.mode/hub.verify_token/hub.challenge).
+router.get('/webhook/:webhookKey', webhookLimiter, async (req, res) => {
+  try {
+    const integration = await Integration.findOne({ webhookKey: req.params.webhookKey });
+    if (!integration) return res.sendStatus(404);
+
+    const q = req.query || {};
+    const mode = q['hub.mode'] || q.hub?.mode || q.mode;
+    const token = q['hub.verify_token'] || q.hub?.verify_token || q.verify_token;
+    const challenge = q['hub.challenge'] || q.hub?.challenge || q.challenge;
+    const expected = String(integration.config?.webhookVerifyToken || '').trim();
+
+    if (mode === 'subscribe' && challenge && expected && String(token || '').trim() === expected) {
+      return res.set('Content-Type', 'text/plain').status(200).send(String(challenge));
+    }
+    return res.sendStatus(403);
+  } catch (err) {
+    res.sendStatus(500);
+  }
+});
+
+router.post('/webhook/:webhookKey', webhookLimiter, async (req, res) => {
   try {
     const integration = await Integration.findOne({ webhookKey: req.params.webhookKey });
     if (!integration) return res.status(404).json({ message: 'Invalid webhook key' });
 
-    const payload = req.body || {};
-    const mapping = integration.fieldMapping || {};
-    const leadData = {};
+    const body = req.body || {};
 
-    for (const [srcField, leadField] of Object.entries(mapping)) {
-      if (leadField && payload[srcField] !== undefined && payload[srcField] !== '') {
-        leadData[leadField] = payload[srcField];
+    const signature = verifyMetaSignature(integration, req);
+    if (!signature.ok) {
+      await Integration.findByIdAndUpdate(integration._id, {
+        ...inboundEventUpdate({ status: 'rejected', message: 'Invalid X-Hub-Signature-256', body }),
+        lastAutoSyncError: 'Rejected delivery: invalid X-Hub-Signature-256',
+      });
+      return res.status(401).json({ message: 'Invalid webhook signature' });
+    }
+
+    const metaPayloads = await collectMetaLeadPayloads(integration, body);
+    const payloads = metaPayloads === null ? unwrapInboundPayloads(body) : metaPayloads;
+
+    const createdIds = [];
+    const failures = [];
+    let duplicates = 0;
+    const since = new Date(Date.now() - DUPLICATE_WINDOW_MS);
+
+    for (const payload of payloads) {
+      const leadData = buildLeadData(payload, integration.fieldMapping);
+
+      if (!leadData.phone) {
+        failures.push('payload without a phone number');
+        continue;
+      }
+      if (!leadData.name) leadData.name = 'Unknown';
+
+      try {
+        // Meta retries and portals re-push: never create a second lead for the same
+        // number + source inside the retry window.
+        const existing = await Lead.findOne({
+          phone: leadData.phone,
+          leadSource: integration.name,
+          createdAt: { $gte: since },
+        }).select('_id').lean();
+
+        if (existing) {
+          duplicates += 1;
+          continue;
+        }
+
+        const lead = await Lead.create({
+          ...leadData,
+          leadSource: integration.name,
+          status: leadData.status || 'Fresh',
+          campaign: integration.defaultCampaign || undefined,
+          assignedTo: integration.defaultAssignedTo || undefined,
+        });
+        createdIds.push(lead._id);
+      } catch (err) {
+        // One malformed lead must not abort the rest of the batch.
+        failures.push(err.message);
       }
     }
 
-    if (!leadData.name || !leadData.phone) {
-      const fallbackMap = {
-        name: 'name', full_name: 'name', fullName: 'name', customer_name: 'name', customername: 'name',
-        phone: 'phone', mobile: 'phone', mobileno: 'phone', mobile_no: 'phone', phone_number: 'phone', contact: 'phone', contact_no: 'phone',
-        email: 'email', email_id: 'email', emailid: 'email',
-        city: 'location', location: 'location',
-      };
-      for (const [k, v] of Object.entries(payload)) {
-        const key = String(k).toLowerCase();
-        if (fallbackMap[key] && !leadData[fallbackMap[key]]) leadData[fallbackMap[key]] = v;
-      }
-    }
-
-    if (!leadData.phone) {
-      await Integration.findByIdAndUpdate(integration._id, { lastAutoSyncError: 'Webhook payload missing phone number' });
-      return res.status(400).json({ message: 'Could not map a phone number from payload' });
-    }
-    if (!leadData.name) leadData.name = 'Unknown';
-
-    const lead = await Lead.create({
-      ...leadData,
-      leadSource: integration.name,
-      status: leadData.status || 'Fresh',
-      campaign: integration.defaultCampaign || undefined,
-      assignedTo: integration.defaultAssignedTo || undefined,
-    });
+    const status = createdIds.length ? 'imported' : duplicates ? 'duplicate' : 'error';
+    const summary = createdIds.length
+      ? `${createdIds.length} imported${duplicates ? `, ${duplicates} duplicate(s) skipped` : ''}${failures.length ? `, ${failures.length} failed` : ''}`
+      : duplicates
+        ? `${duplicates} duplicate lead(s) skipped`
+        : (failures[0] || 'Webhook payload could not be mapped to a lead');
 
     await Integration.findByIdAndUpdate(integration._id, {
-      $inc: { totalLeadsImported: 1 },
-      lastLeadAt: new Date(),
-      lastAutoSyncError: '',
-      ...(integration.status === 'pending' ? { status: 'active' } : {}),
+      ...inboundEventUpdate({ status, message: summary, body }),
+      ...(createdIds.length
+        ? {
+            $inc: { totalLeadsImported: createdIds.length },
+            lastLeadAt: new Date(),
+            lastAutoSyncError: '',
+            ...(integration.status === 'pending' ? { status: 'active' } : {}),
+          }
+        : { lastAutoSyncError: summary }),
     });
 
-    res.json({ success: true, leadId: lead._id });
+    if (createdIds.length === 0 && duplicates === 0) {
+      return res.status(400).json({ message: summary, failed: failures.length });
+    }
+
+    res.json({
+      success: true,
+      leadId: createdIds[0],
+      leadIds: createdIds,
+      imported: createdIds.length,
+      duplicates,
+      failed: failures.length,
+    });
   } catch (err) {
     console.error('Integration webhook error:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Dry-run: proves the saved field mapping resolves a vendor payload. No lead is created.
+router.post('/:id/webhook/test', protect, async (req, res) => {
+  try {
+    const integration = await Integration.findById(req.params.id);
+    if (!integration) return res.status(404).json({ message: 'Integration not found' });
+
+    const payload = req.body?.payload && typeof req.body.payload === 'object' ? req.body.payload : null;
+    if (!payload || Object.keys(payload).length === 0) {
+      return res.status(400).json({ message: 'Provide a sample payload to test' });
+    }
+
+    const mapped = buildLeadData(payload, integration.fieldMapping);
+    const missing = [];
+    if (!mapped.name) missing.push('name');
+    if (!mapped.phone) missing.push('phone');
+
+    res.json({
+      ok: missing.length === 0,
+      mapped,
+      missing,
+      webhookUrl: integration.webhookKey ? `/api/integrations/webhook/${integration.webhookKey}` : '',
+    });
+  } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });

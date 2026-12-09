@@ -9,6 +9,7 @@ const LOGO_COLORS = {
   indiamart: '#E31E25', knowlarity: '#6C3483', magicbricks: '#E74C3C',
   maqsam: '#C0392B',
   sulekha: '#FF6B35', tradeindia: '#0066CC', webhook: '#ea580c',
+  zoho: '#E42527',
 };
 
 const REAL_BRAND_LOGOS = {
@@ -42,9 +43,17 @@ const LOGO_DOMAINS = {
   maqsam: 'maqsam.com',
   sulekha: 'sulekha.com',
   tradeindia: 'tradeindia.com',
+  zoho: 'zoho.com',
 };
 
 const CONFIG_FIELDS = {
+  facebook: [
+    { key: 'pageAccessToken', label: 'Page Access Token', placeholder: 'EAAxxxxxxxx', hint: 'Meta App Dashboard > Messenger/Lead Ads > Page token (needs leads_retrieval)' },
+    { key: 'pageId', label: 'Facebook Page ID', placeholder: '123456789' },
+    { key: 'formId', label: 'Lead Form ID (optional)', placeholder: 'Leave blank to capture all forms' },
+    { key: 'webhookVerifyToken', label: 'Webhook Verify Token', placeholder: 'your_custom_verify_token', hint: 'Paste the same value on Meta side when verifying the callback URL' },
+    { key: 'appSecret', label: 'Meta App Secret (optional)', placeholder: 'From Meta App Dashboard > Settings > Basic', hint: 'When set, every delivery must carry a valid X-Hub-Signature-256' },
+  ],
   whatsapp_cloud: [
     { key: 'accessToken', label: 'Permanent Access Token', placeholder: 'EAAxxxxxxxx', hint: 'From Meta Business App > WhatsApp > API Setup' },
     { key: 'phoneNumberId', label: 'Phone Number ID', placeholder: '123456789', hint: 'From Meta Business App > WhatsApp > API Setup' },
@@ -71,7 +80,7 @@ const CONFIG_FIELDS = {
   ],
 };
 
-const GENERIC_WEBHOOK_TYPES = ['justdial', '99acres', 'housing', 'indiamart', 'magicbricks', 'sulekha', 'tradeindia', 'webhook'];
+const GENERIC_WEBHOOK_TYPES = ['justdial', 'facebook', 'zoho', '99acres', 'housing', 'indiamart', 'magicbricks', 'sulekha', 'tradeindia', 'webhook'];
 
 const s = {
   card: { background: '#fff', border: '1px solid #fed7aa', borderRadius: 12, padding: 24 },
