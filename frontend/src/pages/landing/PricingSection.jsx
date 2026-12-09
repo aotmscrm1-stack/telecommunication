@@ -20,7 +20,7 @@ const PRICING_TIERS = [
       'The complete manual CRM — dashboard, departments, leads, attendance, tracking and every finance document. No automation cost.',
     monthlyPrice: 999,
     yearlyPrice: 699,
-    savingsText: 'Save ₹3,600/yr',
+    savingsText: 'Save ₹3,600/yr · 30% Off',
     popular: false,
     buttonText: 'Get Started',
     limits: [
@@ -126,7 +126,7 @@ const PRICING_TIERS = [
       'Everything in Standard, plus an AI agent that calls, qualifies and logs leads on its own — running on a server dedicated to you.',
     monthlyPrice: 25000,
     yearlyPrice: 17500,
-    savingsText: 'Save ₹90,000/yr',
+    savingsText: 'Save ₹90,000/yr · 30% Off',
     popular: false,
     buttonText: 'Get Started',
     limits: [
@@ -141,7 +141,6 @@ const PRICING_TIERS = [
       {
         title: 'AI Calling',
         items: [
-          '7,500 AI calling minutes every month',
           'AI agent calls every new lead automatically',
           'It qualifies the lead and logs the outcome',
           'Hot leads are handed to your team instantly',
@@ -285,30 +284,11 @@ export const PricingSection = () => {
 
                     {/* Plan limits — the numbers buyers compare first */}
                     {tier.limits.length > 0 && (
-                      <div className={`hs-price__limits ${tier.voice ? 'hs-price__limits--tight' : ''}`}>
+                      <div className="hs-price__limits">
                         {tier.limits.map((limit) => (
                           <div className="hs-price__limit" key={limit.label}>
                             <span className="hs-price__limit-label">{limit.label}</span>
                             <span className="hs-price__limit-value">{limit.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* AI voice — priced per calling minute */}
-                    {tier.voice && (
-                      <div className="hs-price__voice">
-                        <div className="hs-price__voice-head">
-                          <span className="hs-price__voice-title">AI Voice</span>
-                          <span className="hs-price__voice-note">billed per minute</span>
-                        </div>
-                        {tier.voice.map((voice) => (
-                          <div className="hs-price__voice-row" key={voice.name}>
-                            <div className="hs-price__voice-main">
-                              <span className="hs-price__voice-name">{voice.name}</span>
-                              <span className="hs-price__voice-price">{voice.price}</span>
-                            </div>
-                            <p className="hs-price__voice-desc">{voice.desc}</p>
                           </div>
                         ))}
                       </div>
@@ -679,55 +659,6 @@ export const PricingSection = () => {
           color: var(--hs-navy);
           font-weight: 700;
           text-align: right;
-        }
-
-        /* ── AI voice per-minute pricing ───────────────────────── */
-        .hs-price__limits--tight { margin-bottom: 12px; }
-        .hs-price__voice {
-          margin-bottom: 26px;
-          padding: 14px 15px;
-          background: var(--hs-canvas);
-          border: 1px solid var(--hs-line);
-          border-radius: 8px;
-        }
-        .hs-price__voice-head {
-          display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 10px;
-          margin-bottom: 10px;
-        }
-        .hs-price__voice-title {
-          font-size: 10.5px;
-          font-weight: 700;
-          letter-spacing: .10em;
-          text-transform: uppercase;
-          color: var(--hs-muted);
-        }
-        .hs-price__voice-note { font-size: 11px; font-weight: 600; color: var(--hs-muted); }
-        .hs-price__voice-row + .hs-price__voice-row {
-          margin-top: 10px;
-          padding-top: 10px;
-          border-top: 1px dashed var(--hs-line);
-        }
-        .hs-price__voice-main {
-          display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 12px;
-        }
-        .hs-price__voice-name { font-size: 12.5px; font-weight: 700; color: var(--hs-navy); }
-        .hs-price__voice-price {
-          font-size: 12.5px;
-          font-weight: 700;
-          color: var(--hs-forest);
-          white-space: nowrap;
-        }
-        .hs-price__voice-desc {
-          margin: 3px 0 0;
-          font-size: 11.5px;
-          line-height: 1.5;
-          color: var(--hs-muted);
         }
 
         /* ── feature groups ───────────────────────────────────── */
