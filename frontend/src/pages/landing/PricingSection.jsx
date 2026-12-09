@@ -16,7 +16,6 @@ const PRICING_TIERS = [
     id: 'basic',
     name: 'Basic',
     tag: 'Manual CRM',
-    badge: 'Best for Small Teams',
     description:
       'The complete manual CRM — dashboard, departments, leads, attendance, tracking and every finance document. No automation cost.',
     monthlyPrice: 999,
@@ -70,14 +69,13 @@ const PRICING_TIERS = [
     id: 'standard',
     name: 'Standard',
     tag: 'WhatsApp Automation',
-    badge: 'MOST POPULAR',
     description:
       'Everything in Basic, plus WhatsApp automation, more lead volume, team performance reporting and recorded, transcribed calls.',
     monthlyPrice: 1899,
     yearlyPrice: 1299,
     savingsText: 'Save ₹7,200/yr · 32% Off',
     popular: true,
-    buttonText: 'Choose Standard',
+    buttonText: 'Get Started',
     limits: [
       { label: 'WhatsApp Blasting', value: '2,000 contacts' },
       { label: 'Conversations', value: '2,500' },
@@ -124,19 +122,30 @@ const PRICING_TIERS = [
     id: 'premium',
     name: 'Premium',
     tag: 'AI Calling',
-    badge: 'Most Advanced',
     description:
       'Everything in Standard, plus an AI agent that calls, qualifies and logs leads on its own — running on a server dedicated to you.',
     monthlyPrice: 3499,
     yearlyPrice: 2499,
     savingsText: 'Save ₹12,000/yr',
     popular: false,
-    buttonText: 'Talk to Sales',
+    buttonText: 'Get Started',
     limits: [
       { label: 'AI Calling', value: 'Included' },
       { label: 'Leads & Campaigns', value: 'Unlimited' },
       { label: 'Meta Sheet Integrations', value: 'Unlimited' },
       { label: 'Support', value: 'Dedicated manager' },
+    ],
+    voice: [
+      {
+        name: 'Expressive',
+        price: '\u20b95 / min',
+        desc: 'More expressive voices for everyday sales and support.',
+      },
+      {
+        name: 'Lifelike',
+        price: '\u20b96.8 / min',
+        desc: 'Our most lifelike voices, for calls where the voice is the brand.',
+      },
     ],
     inherits: 'Everything in Standard',
     groups: [
@@ -252,12 +261,6 @@ export const PricingSection = () => {
                   className={`hs-price__card ${tier.popular ? 'hs-price__card--popular' : ''}`}
                 >
                   <div>
-                    {/* Top badge banner */}
-                    <div className={`hs-price__badge ${tier.popular ? 'hs-price__badge--popular' : ''}`}>
-                      {tier.popular && <Sparkles size={13} fill="#FFFFFF" strokeWidth={0} />}
-                      {tier.popular ? 'MOST POPULAR' : tier.badge}
-                    </div>
-
                     {/* Tier name */}
                     <div className="hs-price__name-row">
                       <h3 className="hs-price__name">{tier.name}</h3>
@@ -286,15 +289,36 @@ export const PricingSection = () => {
                           <span>Billed monthly · cancel anytime</span>
                         )}
                       </div>
+
+                      <div className="hs-price__gst">+ 18% GST extra</div>
                     </div>
 
                     {/* Plan limits — the numbers buyers compare first */}
                     {tier.limits.length > 0 && (
-                      <div className="hs-price__limits">
+                      <div className={`hs-price__limits ${tier.voice ? 'hs-price__limits--tight' : ''}`}>
                         {tier.limits.map((limit) => (
                           <div className="hs-price__limit" key={limit.label}>
                             <span className="hs-price__limit-label">{limit.label}</span>
                             <span className="hs-price__limit-value">{limit.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* AI voice — priced per calling minute */}
+                    {tier.voice && (
+                      <div className="hs-price__voice">
+                        <div className="hs-price__voice-head">
+                          <span className="hs-price__voice-title">AI Voice</span>
+                          <span className="hs-price__voice-note">billed per minute</span>
+                        </div>
+                        {tier.voice.map((voice) => (
+                          <div className="hs-price__voice-row" key={voice.name}>
+                            <div className="hs-price__voice-main">
+                              <span className="hs-price__voice-name">{voice.name}</span>
+                              <span className="hs-price__voice-price">{voice.price}</span>
+                            </div>
+                            <p className="hs-price__voice-desc">{voice.desc}</p>
                           </div>
                         ))}
                       </div>
@@ -351,8 +375,9 @@ export const PricingSection = () => {
         </div>
 
         <p className="hs-price__note">
-          * One-time setup &amp; data migration are charged separately from the monthly plan. GST
-          invoice issued for every payment.
+          * All plan prices exclude 18% GST. AI calling minutes are billed per minute as used. The
+          one-time setup charge is billed separately from the monthly plan, and a GST invoice is
+          issued for every payment.
         </p>
 
         {/* ══════════════════════════════════════════════
@@ -368,6 +393,57 @@ export const PricingSection = () => {
             <Zap size={15} />
             Paid Plans Only — No Free Trial
           </span>
+        </div>
+
+        {/* ══════════════════════════════════════════════
+            ONE-TIME SETUP & HANDOVER
+            ══════════════════════════════════════════════ */}
+        <div className="hs-setup">
+          <div className="hs-setup__body">
+            <span className="hs-setup__eyebrow">One-Time Setup</span>
+            <h3 className="hs-setup__title">We set everything up and hand it over to you</h3>
+            <p className="hs-setup__lede">
+              Our team configures the whole CRM, imports your lead sheets, connects WhatsApp and
+              Meta, creates your users and departments, trains your team and hands over a working
+              account — ready to use from day one.
+            </p>
+            <ul className="hs-setup__list">
+              <li>
+                <Check size={12} strokeWidth={2.8} />
+                Account setup &amp; branding
+              </li>
+              <li>
+                <Check size={12} strokeWidth={2.8} />
+                Lead sheets &amp; data import
+              </li>
+              <li>
+                <Check size={12} strokeWidth={2.8} />
+                WhatsApp, Meta &amp; email connections
+              </li>
+              <li>
+                <Check size={12} strokeWidth={2.8} />
+                Users, departments &amp; permissions
+              </li>
+              <li>
+                <Check size={12} strokeWidth={2.8} />
+                Team training &amp; handover
+              </li>
+            </ul>
+          </div>
+
+          <div className="hs-setup__price">
+            <span className="hs-setup__price-label">One-time setup charge</span>
+            <div className="hs-setup__amount-row">
+              <span className="hs-setup__currency">₹</span>
+              <span className="hs-setup__amount">1,4999</span>
+            </div>
+            <span className="hs-setup__unit">one-time · + 18% GST</span>
+            <span className="hs-setup__hosting">Domain &amp; hosting are arranged by you</span>
+            <button type="button" className="hs-setup__cta" onClick={() => navigate('/login')}>
+              <span>Get Started</span>
+              <ArrowRight size={16} />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -574,6 +650,13 @@ export const PricingSection = () => {
           color: var(--hs-forest);
         }
         .hs-price__billing--muted { color: var(--hs-muted); font-weight: 500; }
+        .hs-price__gst {
+          margin-top: 6px;
+          font-size: 11.5px;
+          font-weight: 600;
+          letter-spacing: .01em;
+          color: var(--hs-muted);
+        }
 
         /* ── plan limits ───────────────────────────────────────── */
         .hs-price__limits {
@@ -605,6 +688,55 @@ export const PricingSection = () => {
           color: var(--hs-navy);
           font-weight: 700;
           text-align: right;
+        }
+
+        /* ── AI voice per-minute pricing ───────────────────────── */
+        .hs-price__limits--tight { margin-bottom: 12px; }
+        .hs-price__voice {
+          margin-bottom: 26px;
+          padding: 14px 15px;
+          background: var(--hs-canvas);
+          border: 1px solid var(--hs-line);
+          border-radius: 8px;
+        }
+        .hs-price__voice-head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 10px;
+          margin-bottom: 10px;
+        }
+        .hs-price__voice-title {
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: .10em;
+          text-transform: uppercase;
+          color: var(--hs-muted);
+        }
+        .hs-price__voice-note { font-size: 11px; font-weight: 600; color: var(--hs-muted); }
+        .hs-price__voice-row + .hs-price__voice-row {
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px dashed var(--hs-line);
+        }
+        .hs-price__voice-main {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        .hs-price__voice-name { font-size: 12.5px; font-weight: 700; color: var(--hs-navy); }
+        .hs-price__voice-price {
+          font-size: 12.5px;
+          font-weight: 700;
+          color: var(--hs-forest);
+          white-space: nowrap;
+        }
+        .hs-price__voice-desc {
+          margin: 3px 0 0;
+          font-size: 11.5px;
+          line-height: 1.5;
+          color: var(--hs-muted);
         }
 
         /* ── feature groups ───────────────────────────────────── */
@@ -733,6 +865,129 @@ export const PricingSection = () => {
         .hs-price__trust span { display: inline-flex; align-items: center; gap: 7px; }
         .hs-price__trust svg { color: var(--hs-orange-active); }
         .hs-price__dot { color: var(--hs-line-strong); }
+
+        /* ── one-time setup & handover ──────────────────────────── */
+        .hs-setup {
+          display: grid;
+          grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+          gap: 28px;
+          margin-top: clamp(28px, 3.4vw, 44px);
+          padding: clamp(22px, 2.6vw, 32px);
+          border: 1px solid var(--hs-line);
+          border-radius: 12px;
+          background: var(--hs-canvas);
+        }
+        .hs-setup__eyebrow {
+          display: inline-block;
+          margin-bottom: 10px;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: .10em;
+          text-transform: uppercase;
+          color: var(--hs-orange-active);
+        }
+        .hs-setup__title {
+          margin: 0 0 10px;
+          font-family: var(--hs-serif);
+          font-weight: 400;
+          font-size: clamp(20px, 2vw, 26px);
+          line-height: 1.25;
+          letter-spacing: -0.01em;
+          color: var(--hs-navy);
+        }
+        .hs-setup__lede {
+          margin: 0 0 16px;
+          max-width: 660px;
+          font-size: 13.5px;
+          line-height: 1.7;
+          color: var(--hs-muted);
+        }
+        .hs-setup__list {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px 18px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .hs-setup__list li {
+          display: flex;
+          align-items: flex-start;
+          gap: 8px;
+          font-size: 13px;
+          line-height: 1.5;
+          color: var(--hs-navy-soft);
+        }
+        .hs-setup__list svg {
+          flex: 0 0 auto;
+          margin-top: 3px;
+          color: var(--hs-forest);
+        }
+        .hs-setup__price {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 4px;
+          padding-left: 28px;
+          border-left: 1px solid var(--hs-line);
+        }
+        .hs-setup__price-label {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+          color: var(--hs-muted);
+        }
+        .hs-setup__amount-row { display: flex; align-items: baseline; gap: 4px; }
+        .hs-setup__currency { font-size: 20px; font-weight: 500; color: var(--hs-muted); }
+        .hs-setup__amount {
+          font-family: var(--hs-serif);
+          font-size: clamp(32px, 3.2vw, 40px);
+          font-weight: 600;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          color: var(--hs-navy);
+        }
+        .hs-setup__unit { font-size: 12.5px; font-weight: 600; color: var(--hs-forest); }
+        .hs-setup__hosting {
+          margin-top: 6px;
+          font-size: 12px;
+          line-height: 1.5;
+          color: var(--hs-muted);
+        }
+        .hs-setup__cta {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          width: 100%;
+          margin-top: 16px;
+          padding: 12px 18px;
+          border-radius: 5px;
+          border: 1.5px solid var(--hs-forest);
+          background: var(--hs-forest);
+          color: #fff;
+          font-family: inherit;
+          font-size: 13.5px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: background .18s ease, border-color .18s ease;
+        }
+        .hs-setup__cta:hover {
+          background: var(--hs-navy);
+          border-color: var(--hs-navy);
+        }
+        @media (max-width: 900px) {
+          .hs-setup { grid-template-columns: 1fr; gap: 20px; }
+          .hs-setup__price {
+            padding-left: 0;
+            padding-top: 20px;
+            border-left: none;
+            border-top: 1px solid var(--hs-line);
+          }
+          .hs-setup__list { grid-template-columns: 1fr; }
+        }
 
         /* ── grid ──────────────────────────────────────────────── */
         .pricing-grid {
