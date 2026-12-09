@@ -1,6 +1,6 @@
-import React from 'react';
 import { toast } from 'sonner';
 import api, { getWebSocketUrl } from './api';
+import { addReminders, clearAllReminders, getActiveReminders, removeReminder } from '../components/reminders/ReminderCenter';
 
 const STORAGE_KEY = 'aotms_note_reminders_pending';
 const RESOLVED_LEADS_KEY = 'aotms_resolved_note_leads';
@@ -461,9 +461,8 @@ class LeadNoteReminderService {
     this.initialized = false;
     this.ws = null;
     this.recentToastIds = new Set();
-    this.activeToastId = null;
-    this.toastQueue = []; // Sequential queue so notifications appear one after one
-    this.activeToastTimer = null;
+    // Reminders are collected into one panel, so only in-flight lookups need a guard.
+    this.pendingNoteKeys = new Set();
   }
 
   /**
@@ -618,15 +617,11 @@ class LeadNoteReminderService {
       clearTimeout(this.wsReconnectTimer);
       this.wsReconnectTimer = null;
     }
-    if (this.activeToastTimer) {
-      clearTimeout(this.activeToastTimer);
-      this.activeToastTimer = null;
-    }
-    this.toastQueue = [];
-    this.activeToastId = null;
+    this.pendingNoteKeys.clear();
     this.recentToastIds.clear();
     this.initialized = false;
     // Nothing may remain on screen after the session ends.
+    clearAllReminders();
     try { toast.dismiss(); } catch (_) {}
   }
 
@@ -742,107 +737,24 @@ class LeadNoteReminderService {
     const counsellorName = personDisplayName(payload.counsellorName);
     const campaignName = normalizeCampaignName(payload.campaign);
 
-    const toastId = `callback-toast-${dedupeKey}`;
-    const handleClose = () => toast.dismiss(toastId);
-
-    toast.custom(
-      () =>
-        React.createElement(
-          'div',
-          {
-            className:
-              'w-[310px] max-w-[92vw] bg-white border border-sky-200/90 rounded-2xl shadow-xl p-3 text-slate-800 flex flex-col gap-2 select-none font-sans',
-          },
-          React.createElement(
-            'div',
-            { className: 'flex items-center justify-between gap-2 border-b border-sky-100/70 pb-1.5' },
-            React.createElement(
-              'span',
-              { className: 'text-[11.5px] font-bold text-sky-700 flex items-center gap-1.5' },
-              React.createElement('span', null, '⏰'),
-              React.createElement('span', null, isDueAlert ? 'Call Back Due Now' : 'Call Back Later')
-            ),
-            React.createElement(
-              'button',
-              {
-                onClick: handleClose,
-                className: 'text-slate-400 hover:text-slate-700 text-xs cursor-pointer leading-none p-0.5 rounded hover:bg-slate-100 transition-colors',
-                title: 'Close',
-              },
-              '✕'
-            )
-          ),
-          React.createElement(
-            'div',
-            { className: 'flex items-center justify-between gap-2.5' },
-            React.createElement(
-              'div',
-              { className: 'min-w-0 flex-1 flex flex-col gap-0.5' },
-              React.createElement(
-                'div',
-                { className: 'text-[12px] font-bold text-slate-900 truncate', title: personName },
-                `👤 ${personName}`
-              ),
-              schedStr
-                ? React.createElement(
-                    'div',
-                    { className: 'text-[10px] text-slate-500 truncate' },
-                    `🕒 ${schedStr}`
-                  )
-                : null,
-              counsellorName
-                ? React.createElement(
-                    'div',
-                    { className: 'text-[10px] text-slate-600 truncate flex items-center gap-1', title: `Counsellor: ${counsellorName}` },
-                    React.createElement('span', null, '🎯'),
-                    React.createElement('span', { className: 'text-slate-500 font-medium' }, 'Counsellor:'),
-                    React.createElement('span', { className: 'font-semibold text-slate-800 truncate' }, counsellorName)
-                  )
-                : null,
-              React.createElement(
-                'div',
-                { className: 'text-[10px] text-slate-600 truncate flex items-center gap-1', title: `Campaign: ${campaignName || 'Direct'}` },
-                React.createElement('span', null, '📢'),
-                React.createElement('span', { className: 'text-slate-500 font-medium' }, 'Campaign:'),
-                React.createElement(
-                  'span',
-                  { className: campaignName ? 'font-semibold text-sky-800 bg-sky-50 px-1 py-0.2 rounded border border-sky-100/80 truncate' : 'italic text-slate-500 truncate' },
-                  campaignName || 'Direct'
-                )
-              )
-            ),
-            React.createElement(
-              'button',
-              {
-                onClick: () => {
-                  handleClose();
-                  const targetLeadId = payload.metaLeadId || payload.leadId;
-                  window.dispatchEvent(
-                    new CustomEvent('redirect-to-lead-note', {
-                      detail: {
-                        leadId: targetLeadId,
-                        campaign: payload.campaign || '',
-                        isMeta: Boolean(payload.metaLeadId || payload.campaign),
-                      },
-                    })
-                  );
-                },
-                className:
-                  'px-3 py-1.5 rounded-xl text-[11px] font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-xs transition-all cursor-pointer shrink-0 self-center active:scale-95 flex items-center gap-1',
-              },
-              React.createElement('span', null, '✏️'),
-              React.createElement('span', null, 'Add Note')
-            )
-          )
-        ),
+    addReminders([
       {
-        id: toastId,
-        position: 'bottom-right',
-        duration: 15000,
-        unstyled: true,
-        className: '!p-0 !bg-transparent !border-0 !shadow-none !m-0 !w-auto',
-      }
-    );
+        key: `call:${payload.followupId || payload.leadId}`,
+        kind: 'callback',
+        kindLabel: isDueAlert ? 'Call back due' : 'Call back scheduled',
+        name: personName,
+        timeText: schedStr,
+        statusText: '',
+        counsellorName,
+        campaignName: campaignName || 'Direct',
+        detail: {
+          leadId: payload.metaLeadId || payload.leadId,
+          leadName: personName,
+          campaign: payload.campaign || '',
+          isMeta: Boolean(payload.metaLeadId || payload.campaign),
+        },
+      },
+    ]);
   }
 
   checkAndTriggerDueCallbacks() {
@@ -881,42 +793,19 @@ class LeadNoteReminderService {
   }
 
   /**
-   * Enqueues a lead reminder so popups appear ONE AFTER ONE (never stacked or running behind another)
+   * Adds a lead reminder to the shared reminder panel. Every reminder is listed at
+   * once, so there is no longer a one-after-one toast queue.
    */
   enqueueToast(entry) {
     if (!entry || !entry.id) return;
     if (!canUserSeeNoteReminder(entry)) return;
 
-    // Avoid duplicate queued items
-    if (this.activeToastId === entry.id) return;
-    if (this.toastQueue.some(item => item.id === entry.id)) return;
+    const key = `note:${entry.id}`;
+    if (getActiveReminders().some((item) => item.key === key)) return;
+    if (this.pendingNoteKeys.has(key)) return;
 
-    this.toastQueue.push(entry);
-    this.processQueue();
-  }
-
-  processQueue() {
-    // If a notification is currently showing on screen, wait until it closes (one after one)
-    if (this.activeToastId !== null) return;
-    if (this.toastQueue.length === 0) return;
-
-    const nextEntry = this.toastQueue.shift();
-    this.showToast(nextEntry);
-  }
-
-  onToastClosed(id) {
-    if (this.activeToastId === id) {
-      if (this.activeToastTimer) {
-        clearTimeout(this.activeToastTimer);
-        this.activeToastTimer = null;
-      }
-      this.activeToastId = null;
-
-      // Small pause of 600ms before presenting next queued notification
-      setTimeout(() => {
-        this.processQueue();
-      }, 600);
-    }
+    this.pendingNoteKeys.add(key);
+    this.showToast(entry);
   }
 
   /**
@@ -1027,7 +916,7 @@ class LeadNoteReminderService {
     };
     saveStoredReminders(reminders);
 
-    // Queue reminder so it displays one after one
+    // Add the reminder to the shared panel (all reminders show together)
     if (canUserSeeNoteReminder(reminders[strId])) {
       this.enqueueToast(reminders[strId]);
     }
@@ -1059,12 +948,8 @@ class LeadNoteReminderService {
       delete reminders[strId];
       saveStoredReminders(reminders);
 
-      // Remove from queue if pending
-      this.toastQueue = this.toastQueue.filter(item => String(item.id) !== strId);
-
-      // Dismiss active reminder toast
-      toast.dismiss(`note-reminder-${strId}`);
-      this.onToastClosed(strId);
+      // Drop this lead from the reminder panel while it is still listed
+      removeReminder(`note:${strId}`);
 
       // Show confirmation toast only to users authorized to see this reminder
       if (canUserSeeNoteReminder(reminderItem)) {
@@ -1076,9 +961,7 @@ class LeadNoteReminderService {
 
       this.broadcastWebSocketMessage('lead_note:reminder_resolved', { id: strId, name: leadName });
     } else {
-      this.toastQueue = this.toastQueue.filter(item => String(item.id) !== strId);
-      toast.dismiss(`note-reminder-${strId}`);
-      this.onToastClosed(strId);
+      removeReminder(`note:${strId}`);
       this.broadcastWebSocketMessage('lead_note:reminder_resolved', { id: strId, name: name || 'Lead' });
     }
   }
@@ -1125,9 +1008,6 @@ class LeadNoteReminderService {
         reminders[String(entry.id)] = { ...reminders[String(entry.id)], ...entry };
         saveStoredReminders(reminders);
       }
-      this.toastQueue = this.toastQueue.map(item =>
-        String(item.id) === String(entry.id) ? { ...item, ...entry } : item
-      );
     } catch (_) {
       // Offline / API hiccup: keep whatever we already had.
     }
@@ -1135,36 +1015,24 @@ class LeadNoteReminderService {
   }
 
   /**
-   * Displays a small, simple bottom-right toast container.
-   * Clicking "Add Note" redirects directly to the Lead.
+   * Adds a lead reminder to the shared reminder panel. Clicking "Add Note" on its
+   * row redirects straight to the lead.
    */
   async showToast(entry) {
     if (!entry || !entry.id) return;
-    if (!hasActiveSession()) {
-      this.onToastClosed(entry.id);
-      return;
-    }
-    if (!canUserSeeNoteReminder(entry)) {
-      this.onToastClosed(entry.id);
-      return;
-    }
+    const key = `note:${entry.id}`;
 
-    // Reserve the slot before the async refresh so the queue cannot render twice.
-    this.activeToastId = entry.id;
+    if (!hasActiveSession() || !canUserSeeNoteReminder(entry)) {
+      this.pendingNoteKeys.delete(key);
+      return;
+    }
 
     // Re-confirm the counsellor / campaign with the server before showing anything.
     entry = await this.refreshReminderContext(entry);
-    if (this.activeToastId !== entry.id) return; // closed while refreshing
-    if (getResolvedLeadsSet().has(String(entry.id))) {
-      this.onToastClosed(entry.id);
-      return;
-    }
-    if (!canUserSeeNoteReminder(entry)) {
-      this.onToastClosed(entry.id);
-      return;
-    }
+    this.pendingNoteKeys.delete(key);
 
-    toast.dismiss();
+    if (getResolvedLeadsSet().has(String(entry.id))) return;
+    if (!hasActiveSession() || !canUserSeeNoteReminder(entry)) return;
 
     const leadName = entry.name || 'Student';
     const summaryStatus = entry.status || 'Call Back Later';
@@ -1175,117 +1043,26 @@ class LeadNoteReminderService {
       '';
     const campaignName = normalizeCampaignName(entry.campaign);
 
-    const handleClose = () => {
-      toast.dismiss(`note-reminder-${entry.id}`);
-      this.onToastClosed(entry.id);
-    };
-
-    if (this.activeToastTimer) clearTimeout(this.activeToastTimer);
-    this.activeToastTimer = setTimeout(() => {
-      this.onToastClosed(entry.id);
-    }, TOAST_DURATION_MS + 200);
-
-    toast.custom(
-      () =>
-        React.createElement(
-          'div',
-          {
-            'data-custom-note-card': 'true',
-            className:
-              'note-reminder-card relative overflow-hidden w-[310px] max-w-[92vw] bg-white border border-amber-200/90 rounded-2xl shadow-xl p-3 text-slate-800 flex flex-col gap-2 transition-all select-none font-sans',
-          },
-          React.createElement(
-            'div',
-            { className: 'flex items-center justify-between gap-2 border-b border-amber-100/70 pb-1.5' },
-            React.createElement(
-              'span',
-              { className: 'text-[11.5px] font-bold text-amber-700 flex items-center gap-1.5' },
-              React.createElement('span', null, '📝'),
-              React.createElement('span', null, 'Call Back / Note Reminder')
-            ),
-            React.createElement(
-              'button',
-              {
-                onClick: handleClose,
-                className: 'text-slate-400 hover:text-slate-700 text-xs cursor-pointer leading-none p-0.5 rounded hover:bg-slate-100 transition-colors',
-                title: 'Close',
-              },
-              '✕'
-            )
-          ),
-          React.createElement(
-            'div',
-            { className: 'flex items-center justify-between gap-2.5' },
-            React.createElement(
-              'div',
-              { className: 'min-w-0 flex-1 flex flex-col gap-0.5' },
-              React.createElement(
-                'div',
-                { className: 'text-[12px] font-bold text-slate-900 truncate', title: leadName },
-                `👤 ${leadName}`
-              ),
-              React.createElement(
-                'div',
-                { className: 'text-[10px] text-slate-500 truncate', title: summaryStatus },
-                `📞 ${summaryStatus}`
-              ),
-              counsellorName
-                ? React.createElement(
-                    'div',
-                    { className: 'text-[10px] text-slate-600 truncate flex items-center gap-1', title: `Counsellor: ${counsellorName}` },
-                    React.createElement('span', null, '🎯'),
-                    React.createElement('span', { className: 'text-slate-500 font-medium' }, 'Counsellor:'),
-                    React.createElement('span', { className: 'font-semibold text-slate-800 truncate' }, counsellorName)
-                  )
-                : null,
-              React.createElement(
-                'div',
-                { className: 'text-[10px] text-slate-600 truncate flex items-center gap-1', title: `Campaign: ${campaignName || 'Direct'}` },
-                React.createElement('span', null, '📢'),
-                React.createElement('span', { className: 'text-slate-500 font-medium' }, 'Campaign:'),
-                React.createElement(
-                  'span',
-                  { className: campaignName ? 'font-semibold text-amber-800 bg-amber-50 px-1 py-0.2 rounded border border-amber-100/80 truncate' : 'italic text-slate-500 truncate' },
-                  campaignName || 'Direct'
-                )
-              )
-            ),
-            React.createElement(
-              'button',
-              {
-                onClick: () => {
-                  handleClose();
-                  window.dispatchEvent(
-                    new CustomEvent('redirect-to-lead-note', {
-                      detail: {
-                        leadId: entry.id,
-                        leadName: leadName,
-                        status: summaryStatus,
-                        counsellorName: counsellorName,
-                        campaign: campaignName,
-                        isMeta: Boolean(entry.isMeta),
-                      },
-                    })
-                  );
-                },
-                className:
-                  'px-3 py-1.5 rounded-xl text-[11px] font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-xs transition-all cursor-pointer shrink-0 self-center active:scale-95 flex items-center gap-1',
-              },
-              React.createElement('span', null, '✏️'),
-              React.createElement('span', null, 'Add Note')
-            )
-          )
-        ),
+    addReminders([
       {
-        id: `note-reminder-${entry.id}`,
-        position: 'bottom-right',
-        duration: TOAST_DURATION_MS,
-        unstyled: true,
-        className: '!p-0 !bg-transparent !border-0 !shadow-none !m-0 !w-auto note-reminder-sonner-toast',
-        onDismiss: () => this.onToastClosed(entry.id),
-        onAutoClose: () => this.onToastClosed(entry.id),
-      }
-    );
+        key,
+        kind: 'note',
+        kindLabel: 'Note pending',
+        name: leadName,
+        timeText: '',
+        statusText: summaryStatus,
+        counsellorName,
+        campaignName: campaignName || 'Direct',
+        detail: {
+          leadId: entry.id,
+          leadName,
+          status: summaryStatus,
+          counsellorName,
+          campaign: campaignName,
+          isMeta: Boolean(entry.isMeta),
+        },
+      },
+    ]);
   }
 
   /**

@@ -141,7 +141,7 @@ export function AppProviders({ children }) {
         <CallbackToastRedirectHandler />
         <GlobalLeadNoteModal />
         {children}
-        <Toaster position="bottom-right" richColors closeButton visibleToasts={1} />
+        <Toaster position="bottom-right" richColors closeButton visibleToasts={3} />
       </BrowserRouter>
     </AuthProvider>
   );
