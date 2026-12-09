@@ -41,8 +41,6 @@ const INTERNSHIP_TYPES = [
 
 const INTERNSHIP_MODES = ['Offline', 'Online', 'Hybrid'];
 
-const COMPENSATION_TYPES = ['Unpaid', 'Paid'];
-
 const DEFAULT_CONFIDENTIALITY =
   'All information, data, documents, code and materials accessed during the internship are strictly confidential and must not be disclosed, copied or reused outside the scope of the internship, during or after its completion.';
 
@@ -152,8 +150,6 @@ const DEFAULT_INTERNSHIP_OFFER = {
   project_description: '',
   technologies_used: '',
   // Terms
-  compensation_type: 'Unpaid',
-  stipend_amount: '',
   working_days: '',
   working_hours: '',
   confidentiality_terms: DEFAULT_CONFIDENTIALITY,
@@ -193,8 +189,6 @@ const SAMPLE_INTERNSHIP_OFFER = {
   project_description:
     'Contribute to the design and delivery of lead qualification workflows and WhatsApp automation used by the sales team, including message templating, follow-up scheduling and reporting dashboards.',
   technologies_used: 'React, Node.js, MongoDB, WhatsApp Cloud API',
-  compensation_type: 'Paid',
-  stipend_amount: '15,000 per month',
   working_days: 'Monday to Friday',
   working_hours: '10:00 AM to 6:00 PM',
   additional_terms:
@@ -305,13 +299,6 @@ export const InternshipOfferLetterDocument = forwardRef(({ invoiceData = {}, isP
   const sealSrc = (d.seal_image || '').trim() || aotmsStampImg;
   const signatureSrc = (d.signature_image || '').trim() || deenazSignatureImg;
 
-  const compensation =
-    (d.compensation_type || '').trim() === 'Paid'
-      ? `Paid${(d.stipend_amount || '').trim() ? ` — ${String(d.stipend_amount).trim()}` : ''}`
-      : (d.compensation_type || '').trim() === 'Unpaid'
-        ? 'Unpaid'
-        : '';
-
   const detailRows = [
     ['Internship Designation', designation],
     ['Department', (d.department || '').trim()],
@@ -324,7 +311,6 @@ export const InternshipOfferLetterDocument = forwardRef(({ invoiceData = {}, isP
     ['Reporting Manager', (d.reporting_manager || '').trim()],
     ['Working Days', (d.working_days || '').trim()],
     ['Working Hours', (d.working_hours || '').trim()],
-    ['Compensation', compensation],
   ].filter(([, value]) => value);
 
   const responsibilityLines = String(d.responsibilities || '')
@@ -1365,20 +1351,7 @@ export default function InternshipOfferLetter() {
               <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider pb-3 border-b border-slate-100">
                 Internship Terms
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <Select
-                  label="Internship Compensation"
-                  value={form.compensation_type}
-                  onChange={set('compensation_type')}
-                  options={COMPENSATION_TYPES}
-                />
-                <Field
-                  label="Stipend Amount (optional)"
-                  value={form.stipend_amount}
-                  onChange={set('stipend_amount')}
-                  placeholder="e.g. 15,000 per month"
-                  help="Printed only when compensation is Paid."
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Working Days" value={form.working_days} onChange={set('working_days')} placeholder="e.g. Monday to Friday" />
                 <Field label="Working Hours" value={form.working_hours} onChange={set('working_hours')} placeholder="e.g. 10:00 AM to 6:00 PM" />
               </div>
