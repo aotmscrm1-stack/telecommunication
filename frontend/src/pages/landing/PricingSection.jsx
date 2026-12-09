@@ -7,73 +7,165 @@ import {
   Sparkles,
   Zap,
   ShieldCheck,
-  Headphones,
   ArrowRight,
 } from 'lucide-react';
 import { SpotlightCard } from '../../components/ui/SpotlightCard';
 
 const PRICING_TIERS = [
   {
-    id: 'starter',
-    name: 'Growth Starter',
-    badge: 'For Small Teams',
-    description: 'A small sales or counselling team moving off spreadsheets and WhatsApp Web.',
+    id: 'basic',
+    name: 'Basic',
+    tag: 'Manual CRM',
+    badge: 'Best for Small Teams',
+    description:
+      'The complete manual CRM — dashboard, departments, leads, attendance, tracking and every finance document. No automation cost.',
     monthlyPrice: 999,
     yearlyPrice: 699,
     savingsText: 'Save ₹3,600/yr',
     popular: false,
-    buttonText: 'Start Free Trial',
-    features: [
-      'Up to 5,000 Active Leads · 5 Logins',
-      'Lead Pipeline with Custom Stages',
-      'WhatsApp Inbox, Blasts & Templates',
-      'Meta, JustDial & Excel Lead Import',
-      'Todos, Follow-ups & Reminders',
-      'Call Recording Upload & Playback',
-      'Punch-in, Breaks & Daily Activity',
-      'Basic Team Reports',
+    buttonText: 'Get Started',
+    limits: [
+      { label: 'Campaigns', value: '2 campaigns · 1,000 leads' },
+      { label: 'Meta Sheets', value: '2 sheets · 500 leads each' },
+    ],
+    inherits: null,
+    groups: [
+      {
+        title: 'Workspace & Team',
+        items: [
+          'Dashboard & Departments',
+          'Team members with role-based access',
+          'TODO list & Digital Calendar',
+          'Daily Activity Schedule',
+          'Email CRM',
+        ],
+      },
+      {
+        title: 'Leads & Campaigns',
+        items: [
+          'Add a lead one by one or import from Excel',
+          '2 Meta Sheet integrations · 500 leads each',
+          '2 campaigns · up to 1,000 leads',
+          'Contacts book',
+        ],
+      },
+      {
+        title: 'Attendance & Tracking',
+        items: [
+          'Attendance punch-in / punch-out & records',
+          'Live employee tracking',
+        ],
+      },
+      {
+        title: 'Finance & Documents',
+        items: [
+          'Quotation & Invoice',
+          'Fee receipts & payslips',
+          'Offer letters',
+        ],
+      },
     ],
   },
   {
-    id: 'pro',
-    name: 'Professional Team',
+    id: 'standard',
+    name: 'Standard',
+    tag: 'WhatsApp Automation',
     badge: 'MOST POPULAR',
-    description: 'The full marketing and performance stack for a working sales floor.',
+    description:
+      'Everything in Basic, plus WhatsApp automation, more lead volume, team performance reporting and recorded, transcribed calls.',
     monthlyPrice: 1899,
     yearlyPrice: 1299,
     savingsText: 'Save ₹7,200/yr · 32% Off',
     popular: true,
-    buttonText: 'Start 14-Day Pro Trial',
-    features: [
-      'Unlimited Leads & Custom Pipelines',
-      'Meta Leads Hub with Campaign Assignment',
-      'Email CRM + Email Blast Campaigns',
-      'AI Transcripts of Call Recordings',
-      'Leaderboard, Reports & Compliance Tickets',
-      'Quotations, Invoices & Fee Receipts',
-      'Role-Based Permissions & Audit Trail',
-      'Priority Chat & Phone Support',
+    buttonText: 'Choose Standard',
+    limits: [
+      { label: 'WhatsApp Blasting', value: '2,000 contacts' },
+      { label: 'Conversations', value: '2,500' },
+      { label: 'Campaigns', value: '6 campaigns · 2,000 leads' },
+      { label: 'Meta Sheets', value: '6 sheets · 1,000 leads each' },
+    ],
+    inherits: 'Everything in Basic',
+    groups: [
+      {
+        title: 'WhatsApp Automation',
+        items: [
+          'WhatsApp blast to 2,000 contacts',
+          '2,500 WhatsApp conversations',
+          '20 automated WhatsApp chat bots',
+          'Templates, quick replies & scheduled sends',
+        ],
+      },
+      {
+        title: 'Reports & Team Performance',
+        items: [
+          'Leaderboard & performance dashboard',
+          'Reports across leads, calls & attendance',
+          'Interactive maps of team & lead coverage',
+          'Team Operations & idle lead tracking',
+        ],
+      },
+      {
+        title: 'Calls',
+        items: [
+          'Call recordings with playback',
+          'AI call transcripts & summaries',
+        ],
+      },
+      {
+        title: 'Extra Documents',
+        items: [
+          'B2B quotation & B2B invoice',
+          'Experience, relieving & internship letters',
+        ],
+      },
     ],
   },
   {
-    id: 'enterprise',
-    name: 'Enterprise Scale',
-    badge: 'For Multi-Team Operations',
-    description: 'For departments that also run HR, payroll and their own internal systems.',
+    id: 'premium',
+    name: 'Premium',
+    tag: 'AI Calling',
+    badge: 'Most Advanced',
+    description:
+      'Everything in Standard, plus an AI agent that calls, qualifies and logs leads on its own — running on a server dedicated to you.',
     monthlyPrice: 3499,
     yearlyPrice: 2499,
     savingsText: 'Save ₹12,000/yr',
     popular: false,
-    buttonText: 'Talk to Enterprise',
-    features: [
-      'Unlimited Users & Departments',
-      'Live Employee Tracking & Maps',
-      'ZKTeco Biometric Attendance Sync',
-      'Payslips & Offer, Experience, Relieving Letters',
-      'REST API Tokens, Webhooks & API Logs',
-      'Custom Fields, Actions & Permission Templates',
-      'Dedicated Private Cloud Instance',
-      'Dedicated Success Manager & SLA',
+    buttonText: 'Talk to Sales',
+    limits: [
+      { label: 'AI Calling', value: 'Included' },
+      { label: 'Leads & Campaigns', value: 'Unlimited' },
+      { label: 'Meta Sheet Integrations', value: 'Unlimited' },
+      { label: 'Support', value: 'Dedicated manager' },
+    ],
+    inherits: 'Everything in Standard',
+    groups: [
+      {
+        title: 'AI Calling',
+        items: [
+          'AI agent calls every new lead automatically',
+          'It qualifies the lead and logs the outcome',
+          'Hot leads are handed to your team instantly',
+          'Recording, transcript & AI summary for each call',
+          'Monitor AI calls live as they happen',
+        ],
+      },
+      {
+        title: 'Connect & Control',
+        items: [
+          'Connect the software you already use (API & webhooks)',
+          'See who changed what, and when',
+          'Add your own fields & buttons, and control who can use them',
+        ],
+      },
+      {
+        title: 'Hosting & Support',
+        items: [
+          'Your own server — no other company shares it',
+          'One named manager who knows your setup',
+          'Guaranteed reply time when something breaks',
+        ],
+      },
     ],
   },
 ];
@@ -107,9 +199,9 @@ export const PricingSection = () => {
           </motion.h2>
 
           <motion.p className="hs-price__lede" {...fadeUp(0.2)}>
-            Every plan includes the CRM core — leads, WhatsApp, calls and reports. Higher tiers add
-            marketing automation, finance documents, HR tools and the open API. No setup fee, no
-            hidden charges.
+            Start with the manual CRM your floor needs today, then switch on WhatsApp automation and
+            AI calling as the team grows. Every plan is cumulative — nothing is taken away. One-time
+            setup charges are billed separately, with no hidden costs.
           </motion.p>
         </div>
 
@@ -134,7 +226,7 @@ export const PricingSection = () => {
               onClick={() => setBillingCycle('yearly')}
             >
               Yearly Billing
-              <span className="hs-price__save">SAVE 32%</span>
+              <span className="hs-price__save">SAVE UP TO 32%</span>
             </button>
           </div>
         </div>
@@ -170,7 +262,7 @@ export const PricingSection = () => {
                     <div className="hs-price__name-row">
                       <h3 className="hs-price__name">{tier.name}</h3>
                       <span className={`hs-price__tag ${tier.popular ? 'hs-price__tag--popular' : ''}`}>
-                        {tier.popular ? 'Best Value' : 'Standard'}
+                        {tier.tag}
                       </span>
                     </div>
 
@@ -181,7 +273,7 @@ export const PricingSection = () => {
                       <div className="hs-price__amount-row">
                         <span className="hs-price__currency">₹</span>
                         <span className="hs-price__amount">{price.toLocaleString('en-IN')}</span>
-                        <span className="hs-price__unit">/ user / mo</span>
+                        <span className="hs-price__unit">/ mo</span>
                       </div>
 
                       <div className={`hs-price__billing ${isYearly ? '' : 'hs-price__billing--muted'}`}>
@@ -196,19 +288,50 @@ export const PricingSection = () => {
                       </div>
                     </div>
 
-                    {/* Feature bullets */}
-                    <div className="hs-price__features">
-                      <div className="hs-price__features-label">Everything included:</div>
-                      <ul>
-                        {tier.features.map((feat) => (
-                          <li key={feat}>
-                            <span className={`hs-price__tick ${tier.popular ? 'hs-price__tick--popular' : ''}`}>
-                              <Check size={12} strokeWidth={2.8} />
-                            </span>
-                            <span>{feat}</span>
-                          </li>
+                    {/* Plan limits — the numbers buyers compare first */}
+                    {tier.limits.length > 0 && (
+                      <div className="hs-price__limits">
+                        {tier.limits.map((limit) => (
+                          <div className="hs-price__limit" key={limit.label}>
+                            <span className="hs-price__limit-label">{limit.label}</span>
+                            <span className="hs-price__limit-value">{limit.value}</span>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
+                    )}
+
+                    {/* Feature bullets, grouped so the card stays scannable */}
+                    <div className="hs-price__features">
+                      {tier.inherits ? (
+                        <div className="hs-price__inherits">
+                          <span className="hs-price__tick hs-price__tick--popular">
+                            <Check size={12} strokeWidth={2.8} />
+                          </span>
+                          <span>
+                            <strong>{tier.inherits}</strong> — every feature, unchanged
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="hs-price__features-label">What you get</div>
+                      )}
+
+                      {tier.groups.map((group) => (
+                        <div className="hs-price__group" key={group.title}>
+                          <p className="hs-price__group-title">{group.title}</p>
+                          <ul>
+                            {group.items.map((feat) => (
+                              <li key={feat}>
+                                <span
+                                  className={`hs-price__tick ${tier.popular ? 'hs-price__tick--popular' : ''}`}
+                                >
+                                  <Check size={12} strokeWidth={2.8} />
+                                </span>
+                                <span>{feat}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
@@ -227,23 +350,23 @@ export const PricingSection = () => {
           })}
         </div>
 
+        <p className="hs-price__note">
+          * One-time setup &amp; data migration are charged separately from the monthly plan. GST
+          invoice issued for every payment.
+        </p>
+
         {/* ══════════════════════════════════════════════
             TRUST FOOTER & ASSURANCE
             ══════════════════════════════════════════════ */}
         <div className="hs-price__trust">
           <span>
-            <Zap size={15} />
-            14-Day Full Access Trial
-          </span>
-          <span className="hs-price__dot">•</span>
-          <span>
             <ShieldCheck size={15} />
-            No Credit Card Required
+            Setup Charges Billed Separately
           </span>
           <span className="hs-price__dot">•</span>
           <span>
-            <Headphones size={15} />
-            Free Onboarding &amp; Migration
+            <Zap size={15} />
+            Paid Plans Only — No Free Trial
           </span>
         </div>
       </div>
@@ -452,6 +575,62 @@ export const PricingSection = () => {
         }
         .hs-price__billing--muted { color: var(--hs-muted); font-weight: 500; }
 
+        /* ── plan limits ───────────────────────────────────────── */
+        .hs-price__limits {
+          display: flex;
+          flex-direction: column;
+          gap: 9px;
+          margin-bottom: 26px;
+          padding: 14px 15px;
+          background: var(--hs-canvas);
+          border: 1px solid var(--hs-line);
+          border-radius: 8px;
+        }
+        .hs-price__card--popular .hs-price__limits {
+          background: rgba(255, 255, 255, .72);
+        }
+        .hs-price__limit {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 14px;
+          font-size: 12.5px;
+          line-height: 1.35;
+        }
+        .hs-price__limit-label {
+          color: var(--hs-muted);
+          font-weight: 600;
+        }
+        .hs-price__limit-value {
+          color: var(--hs-navy);
+          font-weight: 700;
+          text-align: right;
+        }
+
+        /* ── feature groups ───────────────────────────────────── */
+        .hs-price__inherits {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          margin-bottom: 20px;
+          padding-bottom: 18px;
+          border-bottom: 1px solid var(--hs-line);
+          font-size: 13.5px;
+          line-height: 1.5;
+          color: var(--hs-navy-soft);
+        }
+        .hs-price__inherits strong { font-weight: 700; color: var(--hs-navy); }
+        .hs-price__group + .hs-price__group { margin-top: 20px; }
+        .hs-price__group-title {
+          margin: 0 0 10px;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: .10em;
+          text-transform: uppercase;
+          color: var(--hs-navy);
+          opacity: .5;
+        }
+
         .hs-price__features { margin-bottom: 30px; }
         .hs-price__features-label {
           margin-bottom: 14px;
@@ -528,6 +707,14 @@ export const PricingSection = () => {
         }
 
         /* ── trust strip + FAQ ─────────────────────────────────── */
+        .hs-price__note {
+          margin: 24px auto 0;
+          max-width: 760px;
+          text-align: center;
+          font-size: 12.5px;
+          line-height: 1.65;
+          color: var(--hs-muted);
+        }
         .hs-price__trust {
           display: flex;
           align-items: center;
