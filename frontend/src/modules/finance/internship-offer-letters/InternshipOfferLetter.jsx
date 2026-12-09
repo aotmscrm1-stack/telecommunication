@@ -491,21 +491,17 @@ export const InternshipOfferLetterDocument = forwardRef(({ invoiceData = {}, isP
               {'.'}
             </p>
 
-            <p data-block="keep" style={{ margin: '0 0 8px 0' }}>
-              {startDate && endDate ? (
-                <>
-                  {'Your internship will commence on '}
-                  <span style={{ fontWeight: 700 }}>{startDate}</span>
-                  {' and conclude on '}
-                  <span style={{ fontWeight: 700 }}>{endDate}</span>
-                  {duration ? ', for a duration of ' : ''}
-                  {duration ? <span style={{ fontWeight: 700 }}>{duration}</span> : null}
-                  {'.'}
-                </>
-              ) : (
-                'Your internship dates will be confirmed in writing by the Human Resources team.'
-              )}
-            </p>
+            {startDate && endDate && (
+              <p data-block="keep" style={{ margin: '0 0 8px 0' }}>
+                {'Your internship will commence on '}
+                <span style={{ fontWeight: 700 }}>{startDate}</span>
+                {' and conclude on '}
+                <span style={{ fontWeight: 700 }}>{endDate}</span>
+                {duration ? ', for a duration of ' : ''}
+                {duration ? <span style={{ fontWeight: 700 }}>{duration}</span> : null}
+                {'.'}
+              </p>
+            )}
 
             <p data-block="keep" style={{ margin: '0 0 8px 0' }}>
               {'During this internship, you will have the opportunity to gain practical industry experience, '}
