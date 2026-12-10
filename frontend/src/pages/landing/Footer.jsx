@@ -63,8 +63,7 @@ const COMPANY_LINKS = [
 
 const CUSTOMER_LINKS = [
   { label: 'Customer support', href: `mailto:${SUPPORT_EMAIL}` },
-  { label: 'Free onboarding & migration', href: '#book-demo' },
-  { label: '14-day free trial', href: '#pricing' },
+  { label: 'Onboarding & data migration', href: '#book-demo' },
 ];
 
 const DEVELOPER_LINKS = [

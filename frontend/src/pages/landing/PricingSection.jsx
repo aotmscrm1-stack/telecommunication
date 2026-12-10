@@ -20,7 +20,7 @@ const PRICING_TIERS = [
       'The complete manual CRM — dashboard, departments, leads, attendance, tracking and every finance document. No automation cost.',
     monthlyPrice: 999,
     yearlyPrice: 699,
-    savingsText: 'Save ₹3,600/yr',
+    savingsText: 'Save ₹3,600/yr · 30% Off',
     popular: false,
     buttonText: 'Get Started',
     limits: [
@@ -77,7 +77,7 @@ const PRICING_TIERS = [
     popular: true,
     buttonText: 'Get Started',
     limits: [
-      { label: 'WhatsApp Blasting', value: '2,000 contacts' },
+      { label: 'WhatsApp Blasting', value: '2,500 contacts' },
       { label: 'Conversations', value: '2,500' },
       { label: 'Campaigns', value: '6 campaigns · 2,000 leads' },
       { label: 'Meta Sheets', value: '6 sheets · 1,000 leads each' },
@@ -87,7 +87,7 @@ const PRICING_TIERS = [
       {
         title: 'WhatsApp Automation',
         items: [
-          'WhatsApp blast to 2,000 contacts',
+          'WhatsApp blast to 2,500 contacts',
           '2,500 WhatsApp conversations',
           '20 automated WhatsApp chat bots',
           'Templates, quick replies & scheduled sends',
@@ -124,28 +124,17 @@ const PRICING_TIERS = [
     tag: 'AI Calling',
     description:
       'Everything in Standard, plus an AI agent that calls, qualifies and logs leads on its own — running on a server dedicated to you.',
-    monthlyPrice: 3499,
-    yearlyPrice: 2499,
-    savingsText: 'Save ₹12,000/yr',
+    monthlyPrice: 25000,
+    yearlyPrice: 17500,
+    savingsText: 'Save ₹90,000/yr · 30% Off',
     popular: false,
     buttonText: 'Get Started',
     limits: [
-      { label: 'AI Calling', value: 'Included' },
+      { label: 'WhatsApp Blasting', value: 'Unlimited' },
+      { label: 'AI Calling', value: '7,500 mins / month' },
       { label: 'Leads & Campaigns', value: 'Unlimited' },
       { label: 'Meta Sheet Integrations', value: 'Unlimited' },
       { label: 'Support', value: 'Dedicated manager' },
-    ],
-    voice: [
-      {
-        name: 'Expressive',
-        price: '\u20b95 / min',
-        desc: 'More expressive voices for everyday sales and support.',
-      },
-      {
-        name: 'Lifelike',
-        price: '\u20b96.8 / min',
-        desc: 'Our most lifelike voices, for calls where the voice is the brand.',
-      },
     ],
     inherits: 'Everything in Standard',
     groups: [
@@ -290,35 +279,16 @@ export const PricingSection = () => {
                         )}
                       </div>
 
-                      <div className="hs-price__gst">+ 18% GST extra</div>
+                      <div className="hs-price__gst">Inclusive of 18% GST</div>
                     </div>
 
                     {/* Plan limits — the numbers buyers compare first */}
                     {tier.limits.length > 0 && (
-                      <div className={`hs-price__limits ${tier.voice ? 'hs-price__limits--tight' : ''}`}>
+                      <div className="hs-price__limits">
                         {tier.limits.map((limit) => (
                           <div className="hs-price__limit" key={limit.label}>
                             <span className="hs-price__limit-label">{limit.label}</span>
                             <span className="hs-price__limit-value">{limit.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* AI voice — priced per calling minute */}
-                    {tier.voice && (
-                      <div className="hs-price__voice">
-                        <div className="hs-price__voice-head">
-                          <span className="hs-price__voice-title">AI Voice</span>
-                          <span className="hs-price__voice-note">billed per minute</span>
-                        </div>
-                        {tier.voice.map((voice) => (
-                          <div className="hs-price__voice-row" key={voice.name}>
-                            <div className="hs-price__voice-main">
-                              <span className="hs-price__voice-name">{voice.name}</span>
-                              <span className="hs-price__voice-price">{voice.price}</span>
-                            </div>
-                            <p className="hs-price__voice-desc">{voice.desc}</p>
                           </div>
                         ))}
                       </div>
@@ -375,9 +345,10 @@ export const PricingSection = () => {
         </div>
 
         <p className="hs-price__note">
-          * All plan prices exclude 18% GST. AI calling minutes are billed per minute as used. The
-          one-time setup charge is billed separately from the monthly plan, and a GST invoice is
-          issued for every payment.
+          * All plan prices and the one-time setup charge include 18% GST, and a GST invoice is
+          issued for every payment. AI calling minutes beyond the 7,500 included in Premium are
+          billed per minute as used. The one-time setup charge is billed separately from the
+          monthly plan.
         </p>
 
         {/* ══════════════════════════════════════════════
@@ -435,9 +406,9 @@ export const PricingSection = () => {
             <span className="hs-setup__price-label">One-time setup charge</span>
             <div className="hs-setup__amount-row">
               <span className="hs-setup__currency">₹</span>
-              <span className="hs-setup__amount">1,4999</span>
+              <span className="hs-setup__amount">14,999</span>
             </div>
-            <span className="hs-setup__unit">one-time · + 18% GST</span>
+            <span className="hs-setup__unit">one-time · incl. 18% GST</span>
             <span className="hs-setup__hosting">Domain &amp; hosting are arranged by you</span>
             <button type="button" className="hs-setup__cta" onClick={() => navigate('/login')}>
               <span>Get Started</span>
@@ -688,55 +659,6 @@ export const PricingSection = () => {
           color: var(--hs-navy);
           font-weight: 700;
           text-align: right;
-        }
-
-        /* ── AI voice per-minute pricing ───────────────────────── */
-        .hs-price__limits--tight { margin-bottom: 12px; }
-        .hs-price__voice {
-          margin-bottom: 26px;
-          padding: 14px 15px;
-          background: var(--hs-canvas);
-          border: 1px solid var(--hs-line);
-          border-radius: 8px;
-        }
-        .hs-price__voice-head {
-          display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 10px;
-          margin-bottom: 10px;
-        }
-        .hs-price__voice-title {
-          font-size: 10.5px;
-          font-weight: 700;
-          letter-spacing: .10em;
-          text-transform: uppercase;
-          color: var(--hs-muted);
-        }
-        .hs-price__voice-note { font-size: 11px; font-weight: 600; color: var(--hs-muted); }
-        .hs-price__voice-row + .hs-price__voice-row {
-          margin-top: 10px;
-          padding-top: 10px;
-          border-top: 1px dashed var(--hs-line);
-        }
-        .hs-price__voice-main {
-          display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 12px;
-        }
-        .hs-price__voice-name { font-size: 12.5px; font-weight: 700; color: var(--hs-navy); }
-        .hs-price__voice-price {
-          font-size: 12.5px;
-          font-weight: 700;
-          color: var(--hs-forest);
-          white-space: nowrap;
-        }
-        .hs-price__voice-desc {
-          margin: 3px 0 0;
-          font-size: 11.5px;
-          line-height: 1.5;
-          color: var(--hs-muted);
         }
 
         /* ── feature groups ───────────────────────────────────── */

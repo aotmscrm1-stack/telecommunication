@@ -38,7 +38,7 @@ const FAQS = [
   },
   {
     q: 'What does it cost and how do we start?',
-    a: 'Plans start at ₹699 per user per month on yearly billing (Growth Starter), ₹1,299 for Professional Team and ₹2,499 for Enterprise Scale. Monthly billing is available, there are no setup fees or lock-in contracts, every plan starts with a 14-day full-access trial that needs no credit card, and GST invoices are issued for every payment. We also import your existing lead sheets and set up pipelines during onboarding.',
+    a: 'Plans cost ₹699 (Basic), ₹1,299 (Standard) or ₹17,500 (Premium) per month on yearly billing, or ₹999 / ₹1,899 / ₹25,000 month-to-month, all inclusive of 18% GST. There is no lock-in contract, and GST invoices are issued for every payment. Setup is optional: ₹14,999 including GST, covering your data import, WhatsApp & Meta connections, users, departments and team training.',
   },
 ];
 
