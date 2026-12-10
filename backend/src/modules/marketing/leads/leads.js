@@ -701,6 +701,10 @@ async function formatMetaLeadAsLead(metaLead) {
     totalCallDuration: 0,
     lastCalledAt: metaLead.lastCallAt || null,
     crmLeadId: metaLead.crmLeadId || null,
+    demoScheduledDate: metaLead.demoScheduledDate || null,
+    demoMode: metaLead.demoMode || '',
+    demoLink: metaLead.demoLink || '',
+    demoLocation: metaLead.demoLocation || '',
   };
 }
 
@@ -1116,6 +1120,9 @@ router.put('/:id/status', protect, async (req, res) => {
       if (metaLead) {
         const prevStatus = metaLead.status;
         metaLead.status = status;
+        if (status === 'Demo Scheduled' && demoScheduledDate) {
+          metaLead.demoScheduledDate = new Date(demoScheduledDate);
+        }
         // Hidden audit entry (skipped by the Notes tab) that records who made the
         // call-summary change, so the reminder popup can always name the counsellor.
         if (String(prevStatus || '') !== String(status || '')) {

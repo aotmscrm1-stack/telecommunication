@@ -1374,7 +1374,7 @@ router.get('/:id', protect, async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────────────
 router.patch('/:id', protect, async (req, res) => {
   try {
-    const { status, rating, assignedTo, note, notes, callOutcome, followUpDate, department, incrementCall, fullName, name, email, phone, city, location, interested } = req.body;
+    const { status, rating, assignedTo, note, notes, callOutcome, followUpDate, demoScheduledDate, demoMode, demoLink, demoLocation, department, incrementCall, fullName, name, email, phone, city, location, interested } = req.body;
     const idStr = String(req.params.id || '').trim();
     const isValidObjId = mongoose.Types.ObjectId.isValid(idStr);
     let metaLead = null;
@@ -1401,6 +1401,12 @@ router.patch('/:id', protect, async (req, res) => {
     if (notes !== undefined) metaLead.notes = notes;
     if (department !== undefined) metaLead.department = department;
     if (followUpDate) metaLead.followUpDate = new Date(followUpDate);
+    // Demo details live on the meta lead itself, so a scheduled demo is not lost
+    // (the CRM Lead row may not exist until the meta lead is converted).
+    if (demoScheduledDate) metaLead.demoScheduledDate = new Date(demoScheduledDate);
+    if (demoMode !== undefined) metaLead.demoMode = demoMode;
+    if (demoLink !== undefined) metaLead.demoLink = demoLink;
+    if (demoLocation !== undefined) metaLead.demoLocation = demoLocation;
     if (incrementCall) {
       metaLead.callCount = (metaLead.callCount || 0) + 1;
       metaLead.lastCallAt = new Date();

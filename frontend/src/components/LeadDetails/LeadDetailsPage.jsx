@@ -940,23 +940,48 @@ function CallbackTimeModal({ lead, metaLeadId, campaign, currentUser, onClose, o
   );
 }
 
-// ── Schedule Demo Date Modal ("Create Todo Item" Style) ──────────────────────
-function ScheduleDemoModal({ lead, onClose, onSave }) {
+// ── Schedule Demo Modal (Dedicated Demo form — NOT a Callback clone) ──────────────────────
+function ScheduleDemoModal({ lead, currentUser, onClose, onSave }) {
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   const [date, setDate] = useState(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
   const [time, setTime] = useState(`${pad(now.getHours())}:${pad(now.getMinutes())}`);
+  const [demoFor, setDemoFor] = useState(lead?.courseInterest?.name || lead?.interested || '');
+  const [mode, setMode] = useState('Online');
+  const [meetingLink, setMeetingLink] = useState('');
+  const [venue, setVenue] = useState('');
+  const [remarks, setRemarks] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const labelStyle = { fontSize: 13, fontWeight: 500, color: TODO_DEEP_BLUE, display: 'block', marginBottom: 6 };
+  const inputStyle = {
+    width: '100%',
+    padding: '9px 10px',
+    fontSize: 13,
+    borderRadius: 8,
+    border: `1px solid ${TODO_INPUT_BORDER}`,
+    background: '#f8fbfd',
+    color: TODO_DEEP_BLUE,
+    outline: 'none',
+    boxSizing: 'border-box'
+  };
+
   const handleSave = async () => {
-    if (!date || !time) { setError('Please pick a date and time for the demo.'); return; }
+    if (!date || !time) { setError('Please pick a demo date and time.'); return; }
     const demoScheduledDate = new Date(`${date}T${time}`);
     if (isNaN(demoScheduledDate.getTime())) { setError('Invalid date/time.'); return; }
     setSaving(true);
     setError('');
     try {
-      await onSave(demoScheduledDate);
+      await onSave({
+        demoScheduledDate,
+        demoFor: demoFor.trim(),
+        demoMode: mode,
+        demoLink: mode !== 'Offline' ? meetingLink.trim() : '',
+        demoLocation: mode !== 'Online' ? venue.trim() : '',
+        remarks: remarks.trim(),
+      });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to schedule demo');
     } finally {
@@ -989,7 +1014,7 @@ function ScheduleDemoModal({ lead, onClose, onSave }) {
           background: '#fff',
           borderRadius: 14,
           width: '100%',
-          maxWidth: 440,
+          maxWidth: 470,
           padding: 24,
           boxShadow: '0 12px 36px rgba(2, 48, 71, 0.16)',
           border: `1px solid ${TODO_BORDER}`,
@@ -1010,57 +1035,128 @@ function ScheduleDemoModal({ lead, onClose, onSave }) {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
-          <div style={{ background: TODO_SKY_SURFACE, border: `1px solid ${TODO_BORDER}`, borderRadius: 8, padding: '10px 12px' }}>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: TODO_DEEP_BLUE }}>{lead.name}</div>
-            <div style={{ fontSize: 12, color: TODO_MUTED, marginTop: 2 }}>📞 {lead.phone}</div>
+          <div
+            style={{
+              background: TODO_SKY_SURFACE,
+              border: `1px solid ${TODO_BORDER}`,
+              borderRadius: 8,
+              padding: '10px 12px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: TODO_BLUE_GREEN, textTransform: 'uppercase' }}>Person Name (Lead)</div>
+              <div style={{ fontSize: 13.5, fontWeight: 500, color: TODO_DEEP_BLUE, marginTop: 1 }}>{lead.name}</div>
+              {lead.phone && <div style={{ fontSize: 12, color: TODO_MUTED, marginTop: 2 }}>📞 {lead.phone}</div>}
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: TODO_MUTED, textTransform: 'uppercase' }}>Form Fill By</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: TODO_DEEP_BLUE, marginTop: 1 }}>{currentUser?.name || 'Agent'}</div>
+            </div>
+          </div>
+
+          <div>
+            <label style={labelStyle}>Demo For (Course / Program)</label>
+            <input
+              type="text"
+              value={demoFor}
+              onChange={e => setDemoFor(e.target.value)}
+              placeholder="Course the demo will be taken on..."
+              style={inputStyle}
+            />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
-              <label style={{ fontSize: 13, fontWeight: 500, color: TODO_DEEP_BLUE, display: 'block', marginBottom: 6 }}>
-                Demo Date
-              </label>
+              <label style={labelStyle}>Demo Date</label>
               <input
                 type="date"
                 value={date}
+                min={new Date().toISOString().split('T')[0]}
                 onChange={e => setDate(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '9px 10px',
-                  fontSize: 13,
-                  borderRadius: 8,
-                  border: `1px solid ${TODO_INPUT_BORDER}`,
-                  background: '#f8fbfd',
-                  color: TODO_DEEP_BLUE,
-                  outline: 'none',
-                  boxSizing: 'border-box'
-                }}
+                style={inputStyle}
               />
             </div>
             <div>
-              <label style={{ fontSize: 13, fontWeight: 500, color: TODO_DEEP_BLUE, display: 'block', marginBottom: 6 }}>
-                Demo Time
-              </label>
+              <label style={labelStyle}>Demo Time</label>
               <input
                 type="time"
                 value={time}
                 onChange={e => setTime(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '9px 10px',
-                  fontSize: 13,
-                  borderRadius: 8,
-                  border: `1px solid ${TODO_INPUT_BORDER}`,
-                  background: '#f8fbfd',
-                  color: TODO_DEEP_BLUE,
-                  outline: 'none',
-                  boxSizing: 'border-box'
-                }}
+                style={inputStyle}
               />
             </div>
           </div>
 
-          {error && <div style={{ fontSize: 12, color: '#dc2626' }}>{error}</div>}
+          <div>
+            <label style={labelStyle}>Demo Mode</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              {['Online', 'Offline', 'Hybrid'].map(m => {
+                const active = mode === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMode(m)}
+                    style={{
+                      padding: '8px 10px',
+                      borderRadius: 8,
+                      fontSize: 12.5,
+                      fontWeight: 500,
+                      border: `1px solid ${active ? TODO_BLUE_GREEN : TODO_INPUT_BORDER}`,
+                      background: active ? TODO_SKY_SURFACE : '#f8fbfd',
+                      color: active ? TODO_DEEP_BLUE : TODO_MUTED,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {m}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {mode !== 'Offline' && (
+            <div>
+              <label style={labelStyle}>Meeting Link</label>
+              <input
+                type="url"
+                value={meetingLink}
+                onChange={e => setMeetingLink(e.target.value)}
+                placeholder="https://meet.google.com/..."
+                style={inputStyle}
+              />
+            </div>
+          )}
+
+          {mode !== 'Online' && (
+            <div>
+              <label style={labelStyle}>Demo Venue / Branch</label>
+              <input
+                type="text"
+                value={venue}
+                onChange={e => setVenue(e.target.value)}
+                placeholder="Campus / branch where the demo happens..."
+                style={inputStyle}
+              />
+            </div>
+          )}
+
+          <div>
+            <label style={labelStyle}>Demo Remarks</label>
+            <textarea
+              rows={2}
+              value={remarks}
+              onChange={e => setRemarks(e.target.value)}
+              placeholder="Any demo instructions for the student / counsellor (optional)..."
+              style={{ ...inputStyle, resize: 'none' }}
+            />
+          </div>
+
+          {error && <div style={{ fontSize: 12, color: '#dc2626', fontWeight: 500 }}>{error}</div>}
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 22 }}>
@@ -2085,12 +2181,38 @@ export default function LeadDetailsPage({
     } catch (err) { console.error(err); }
   };
 
-  const handleScheduleDemo = async (demoScheduledDate) => {
-    const res = await leadsAPI.updateStatus(lead._id, { status: 'Demo Scheduled', demoScheduledDate: demoScheduledDate.toISOString() });
-    setLead(res.data.lead);
+  const handleScheduleDemo = async ({ demoScheduledDate, demoFor, demoMode, demoLink, demoLocation, remarks }) => {
+    const targetMetaId = metaLeadId || (isMetaLead ? id : null);
+    const noteParts = [
+      `Demo scheduled on ${format(demoScheduledDate, 'dd MMM yyyy, hh:mm a')}`,
+      demoFor ? `Course: ${demoFor}` : '',
+      demoMode ? `Mode: ${demoMode}` : '',
+      demoLink ? `Link: ${demoLink}` : '',
+      demoLocation ? `Venue: ${demoLocation}` : '',
+      remarks ? `Remarks: ${remarks}` : '',
+    ].filter(Boolean);
+    const demoNote = noteParts.join(' • ');
+
+    if (targetMetaId) {
+      // Meta leads store the demo on their own record, so the date/mode is not lost.
+      await metaLeadsAPI.update(targetMetaId, {
+        status: 'Demo Scheduled',
+        note: demoNote,
+        demoScheduledDate: demoScheduledDate.toISOString(),
+        demoMode,
+        demoLink: demoLink || '',
+        demoLocation: demoLocation || '',
+      });
+    } else if (lead?._id) {
+      const res = await leadsAPI.updateStatus(lead._id, { status: 'Demo Scheduled', demoScheduledDate: demoScheduledDate.toISOString() });
+      setLead(res.data.lead);
+      await leadsAPI.addNote(lead._id, { note: demoNote, type: 'note' }).catch(() => {});
+    }
+
     setEditForm(prev => ({ ...prev, status: 'Demo Scheduled' }));
     setShowDemoModal(false);
-    onChange?.(res.data.lead);
+    await fetchLeadDetails();
+    onChange?.({ ...(lead || {}), status: 'Demo Scheduled', demoScheduledDate });
   };
 
   const handleRatingChange = async (newRating) => {
@@ -2765,7 +2887,10 @@ export default function LeadDetailsPage({
               { icon: Phone, label: 'CALL NOW', action: () => setShowInitiateCallModal(true), bg: 'bg-emerald-50 hover:bg-emerald-100/90 text-emerald-800 border border-emerald-300 shadow-2xs', iconColor: 'text-emerald-700', disabled: isBlocked },
               { icon: Clock, label: 'CALLBACK LATER', action: () => setShowCallbackModal(true), bg: 'bg-sky-50 hover:bg-sky-100/90 text-sky-800 border border-sky-300 shadow-2xs', iconColor: 'text-sky-700', disabled: isBlocked },
               { icon: MessageCircle, label: 'SEND TEMPLATE', action: () => setShowSendTemplateModal(true), bg: 'bg-teal-50 hover:bg-teal-100/90 text-teal-800 border border-teal-300 shadow-2xs', iconColor: 'text-teal-700', disabled: isBlocked },
-              { icon: Plus, label: 'ADD NOTE', action: () => setShowNoteModal(true), bg: 'bg-blue-50 hover:bg-blue-100/90 text-blue-800 border border-blue-300 shadow-2xs', iconColor: 'text-blue-700', disabled: isBlocked },
+              // Meta Leads quick action is Demo (its own form); regular leads keep Add Note.
+              isMeta
+                ? { icon: Calendar, label: 'DEMO', action: () => setShowDemoModal(true), bg: 'bg-indigo-50 hover:bg-indigo-100/90 text-indigo-800 border border-indigo-300 shadow-2xs', iconColor: 'text-indigo-700', disabled: isBlocked }
+                : { icon: Plus, label: 'ADD NOTE', action: () => setShowNoteModal(true), bg: 'bg-blue-50 hover:bg-blue-100/90 text-blue-800 border border-blue-300 shadow-2xs', iconColor: 'text-blue-700', disabled: isBlocked },
             ].map(({ icon: Icon, label, action, bg, iconColor, disabled }) => (
               <motion.button
                 key={label}
@@ -3201,7 +3326,7 @@ export default function LeadDetailsPage({
             onScheduled={handleCallbackScheduled}
           />
         )}
-        {showDemoModal && lead && <ScheduleDemoModal lead={lead} onClose={() => setShowDemoModal(false)} onSave={handleScheduleDemo} />}
+        {showDemoModal && lead && <ScheduleDemoModal lead={{ ...lead, name: leadName !== '—' ? leadName : lead?.name, phone: leadPhone !== '—' ? leadPhone : lead?.phone }} currentUser={user} onClose={() => setShowDemoModal(false)} onSave={handleScheduleDemo} />}
         {showInitiateCallModal && (
           <InitiateCallModal
             lead={{ ...lead, _id: lead?._id || metaLeadId || id, name: leadName !== '—' ? leadName : lead?.name, phone: leadPhone !== '—' ? leadPhone : lead?.phone }}
