@@ -1,138 +1,125 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import {
-  Check,
-  CheckCircle2,
-  Sparkles,
-  Zap,
-  ShieldCheck,
-  ArrowRight,
-  Plus,
-  Minus,
-} from 'lucide-react';
+import { Check, CheckCircle2, Sparkles, Zap, ShieldCheck, ArrowRight, Plus, Minus } from 'lucide-react';
 import { SpotlightCard } from '../../components/ui/SpotlightCard';
 
 const fmt = (n) => n.toLocaleString('en-IN');
 
-// ── Seat tiers shared by all three products ─────────────────────────────────
-// Basic is the minimum entry (5 users); every price here is per user per month.
-const SEAT_TIERS = [
-  { id: 'basic', name: 'Basic', users: 5, perUser: 699, monthTotal: 3500, popular: false },
-  { id: 'standard', name: 'Standard', users: 10, perUser: 599, monthTotal: 6000, popular: true },
-  { id: 'premium', name: 'Premium', users: 15, perUser: 499, monthTotal: 7500, popular: false },
-];
+// ── Seats ────────────────────────────────────────────────────────────────────
+// Every plan is billed per user per month. Seats move in steps of 5 (5 → 10 → 15)
+// and the per-user rate drops at each step, so only the three published rates apply.
+const MIN_USERS = 5;
+const MAX_USERS = 15;
+const SEAT_STEP = 5;
 
-// ── AI calling credits ──────────────────────────────────────────────────────
+// ── AI calling credits (Premium add-on) ─────────────────────────────────────
 // ₹6 per minute. Each pack = 600 credits (₹3,600) + 50 free credits.
 const CREDIT_PACK = 600;
 const CREDIT_BONUS = 50;
 const CREDIT_RATE = 6;
-const CREDIT_MAX_PACKS = 10;
+const CREDIT_MAX_PACKS = 3;
 
-const MANUAL_FEATURES = [
-  'Dashboard, departments & role-based access',
-  'Leads, campaigns, Meta sheet import & contacts',
-  'Attendance, live employee tracking & daily activity',
-  'Quotations, invoices, fee receipts, payslips & letters',
-  'Call recordings with audio playback — till audio recordings',
-];
+const seatBand = (seats, users) =>
+  seats.reduce((band, seat) => (users >= seat.users ? seat : band), seats[0]);
 
-const WHATSAPP_FEATURES = [
-  'WhatsApp blast campaigns with templates & scheduling',
-  'Automated WhatsApp chatbots & quick replies',
-  'AI call transcripts & call summaries',
-  'Android mobile app — leads, TODOs, attendance & recordings',
-  'Push notifications for follow-ups and call backs',
-];
-
-const AI_FEATURES = [
-  'AI agent calls every new lead and qualifies it',
-  'Hot leads are handed to your team instantly',
-  'Transcript, summary and outcome logged for each AI call',
-  'Monitor AI calls live as they happen',
-  'Runs on top of your WhatsApp automation setup',
-];
-
+// ── Three products, one card each ───────────────────────────────────────────
+// Product 01 Basic → Product 02 Standard → Product 03 Premium. Every price is a
+// per-user monthly price on annual billing and already includes 18% GST.
 const PLANS = [
   {
-    id: 'manual',
+    id: 'basic',
     eyebrow: 'Product 01',
-    name: 'CRM — Manual',
-    tag: 'Till audio recordings',
-    blurb:
-      'The complete manual CRM your floor runs on every day: leads, attendance, tracking, finance documents and recorded calls. Nothing automated, nothing extra to pay for.',
-    pills: ['Manual calling', 'Audio recordings', 'Minimum 5 users'],
+    name: 'Basic',
+    headline: 'Manual CRM',
+    tag: 'Entry plan',
+    popular: false,
+    seats: [
+      { users: 5, rate: 499 },
+      { users: 10, rate: 399 },
+      { users: 15, rate: 299 },
+    ],
     inherits: null,
-    tiers: SEAT_TIERS.map((t) => ({
-      key: `${t.id}-manual`,
-      name: t.name,
-      popular: t.popular,
-      amount: fmt(t.perUser),
-      unit: '/ user / mo',
-      subline: `₹${fmt(t.monthTotal)} / month for ${t.users} users`,
-      limits: [
-        { label: 'Users', value: `${t.users} included` },
-        { label: 'Monthly total', value: `₹${fmt(t.monthTotal)}` },
-      ],
-      groups: [{ title: 'What you get', items: MANUAL_FEATURES }],
-      cta: 'Get Started',
-    })),
+    limits: () => [
+      { label: 'Leads & Campaigns', value: '2 campaigns · 1,000 leads' },
+      { label: 'Meta Sheet Integrations', value: '2 sheets · 500 leads each' },
+    ],
+    featuresLabel: 'What you get',
+    features: [
+      'Dashboard, departments & roles',
+      'TODO, calendar & daily schedule',
+      'Email CRM',
+      'Leads: manual add or Excel import',
+      'Contacts book',
+      'Attendance & live tracking',
+      'Manual calling & recordings',
+      'Quotation, invoice & fee receipts',
+      'Payslips & offer letters',
+    ],
   },
   {
-    id: 'whatsapp',
+    id: 'standard',
     eyebrow: 'Product 02',
-    name: 'CRM + WhatsApp Automation',
-    tag: 'Transcript + Mobile App',
-    blurb:
-      'Everything in the manual CRM, plus WhatsApp blasting and chatbots, AI call transcripts and the mobile app your field team carries.',
-    pills: ['WhatsApp automation', 'Call transcripts', 'Mobile app'],
-    inherits: 'Everything in CRM — Manual',
-    tiers: [
-      { ...SEAT_TIERS[0], blasts: 500, conversations: 5000 },
-      { ...SEAT_TIERS[1], blasts: 1500, conversations: 15000 },
-      { ...SEAT_TIERS[2], blasts: 2500, conversations: 25000 },
-    ].map((t) => ({
-      key: `${t.id}-wa`,
-      name: t.name,
-      popular: t.popular,
-      amount: fmt(t.perUser),
-      unit: '/ user / mo',
-      subline: `₹${fmt(t.monthTotal)} / month for ${t.users} users`,
-      limits: [
-        { label: 'Users', value: `${t.users} included` },
-        { label: 'WhatsApp blasts', value: fmt(t.blasts) },
-        { label: 'Conversations', value: fmt(t.conversations) },
-        { label: 'Monthly total', value: `₹${fmt(t.monthTotal)}` },
-      ],
-      groups: [{ title: 'Added on top of the manual CRM', items: WHATSAPP_FEATURES }],
-      cta: 'Get Started',
-    })),
+    name: 'Standard',
+    headline: 'WhatsApp Automation',
+    tag: 'Most picked',
+    popular: true,
+    seats: [
+      { users: 5, rate: 699, blasts: 500, conversations: 5000 },
+      { users: 10, rate: 599, blasts: 1500, conversations: 15000 },
+      { users: 15, rate: 499, blasts: 2500, conversations: 25000 },
+    ],
+    inherits: 'Everything in Basic — every feature, unchanged',
+    limits: ({ band }) => [
+      { label: 'Leads & Campaigns', value: '6 campaigns · 2,000 leads' },
+      { label: 'Meta Sheet Integrations', value: '6 sheets · 1,000 leads each' },
+      { label: 'WhatsApp Blasting', value: `${fmt(band.blasts)} contacts` },
+      { label: 'Conversations', value: fmt(band.conversations) },
+    ],
+    featuresLabel: 'Added in Standard',
+    features: [
+      'WhatsApp blasts, templates & scheduling',
+      '20 automated chat bots',
+      'Leaderboard & team reports',
+      'Coverage maps & idle-lead tracking',
+      'Android app & push notifications',
+      'AI transcripts & call summaries',
+      'B2B quote, invoice & HR letters',
+    ],
   },
   {
-    id: 'ai',
+    id: 'premium',
     eyebrow: 'Product 03',
-    name: 'CRM + WhatsApp Automation + AI Calling',
-    tag: 'AI calling ₹6 / min',
-    blurb:
-      'Everything in the WhatsApp plan, plus an AI agent that calls, qualifies and logs leads on its own. Pay for AI minutes with credits instead of a per-seat AI fee.',
-    pills: ['AI calling ₹6 / min', 'Credits with free bonus', 'Minimum 600 credits'],
-    inherits: 'Everything in CRM + WhatsApp Automation',
-    tiers: SEAT_TIERS.map((t) => ({
-      key: `${t.id}-ai`,
-      name: t.name,
-      popular: t.popular,
-      amount: '3,600',
-      unit: '/ mo onwards',
-      subline: `${t.users} users · 600 credits + 50 free`,
-      limits: [
-        { label: 'Users', value: `${t.users} included` },
-        { label: 'AI calling', value: '₹6 / min' },
-        { label: 'Minimum credits', value: '600 + 50 free' },
-      ],
-      groups: [{ title: 'AI calling, on top of WhatsApp automation', items: AI_FEATURES }],
-      cta: 'Get Started',
-    })),
+    name: 'Premium',
+    headline: 'AI Calling',
+    tag: 'Full automation',
+    popular: false,
+    seats: [
+      { users: 5, rate: 899, blasts: 700, conversations: 7000 },
+      { users: 10, rate: 799, blasts: 1700, conversations: 17000 },
+      { users: 15, rate: 699, blasts: 2700, conversations: 27000 },
+    ],
+    inherits: 'Everything in Standard — every feature, unchanged',
+    limits: ({ band }) => [
+      { label: 'Leads & Campaigns', value: 'Unlimited' },
+      { label: 'Meta Sheet Integrations', value: 'Unlimited' },
+      { label: 'WhatsApp Blasting', value: `${fmt(band.blasts)} contacts` },
+      { label: 'Conversations', value: fmt(band.conversations) },
+      { label: 'AI Calling', value: '7,500 mins / month' },
+      { label: 'Support', value: 'Dedicated manager' },
+    ],
+    featuresLabel: 'Added in Premium',
+    features: [
+      'AI calls, qualifies & logs each lead',
+      'Hot leads handed over instantly',
+      'Live AI call monitoring',
+      'Recording, transcript & summary per call',
+      '₹6/min after 7,500 · credits never expire',
+      'API, webhooks & audit trail',
+      'Custom fields, buttons & permissions',
+      'Own private server',
+      'Named manager, guaranteed reply',
+    ],
   },
 ];
 
@@ -143,74 +130,140 @@ const fadeUp = (delay = 0) => ({
   transition: { duration: 0.7, delay },
 });
 
-function TierCard({ tier, onGetStarted }) {
+function PlanCard({ plan, users, credit, onGetStarted }) {
+  const band = seatBand(plan.seats, users);
+  const ctx = { users, band };
+  const total = users * band.rate;
+  const grandTotal = credit ? total + credit.price : total;
+  const limits = plan.limits(ctx);
+
   return (
     <SpotlightCard
       spotlightColor="rgba(255, 92, 53, 0.10)"
-      className={`hs-price__card ${tier.popular ? 'hs-price__card--popular' : ''}`}
+      className={`hs-price__card ${plan.popular ? 'hs-price__card--popular' : ''}`}
     >
       <div>
-        <div className="hs-price__name-row">
-          <h3 className="hs-price__name">{tier.name}</h3>
-          <span className={`hs-price__tag ${tier.popular ? 'hs-price__tag--popular' : ''}`}>
-            {tier.name === 'Basic' ? 'Minimum' : tier.popular ? 'Most picked' : 'Best rate'}
+        <div className="hs-price__eyebrow-row">
+          <span className="hs-price__eyebrow">{plan.eyebrow}</span>
+          <span className={`hs-price__tag ${plan.popular ? 'hs-price__tag--popular' : ''}`}>
+            {plan.tag}
           </span>
         </div>
 
-        {/* Price figures */}
+        <h3 className="hs-price__name">{plan.name}</h3>
+        <p className="hs-price__headline">{plan.headline}</p>
+
+        {/* Price figures — always reflect the current seat count */}
         <div className="hs-price__figures">
           <div className="hs-price__amount-row">
             <span className="hs-price__currency">₹</span>
-            <span className="hs-price__amount">{tier.amount}</span>
-            <span className="hs-price__unit">{tier.unit}</span>
+            <span className="hs-price__amount">{fmt(band.rate)}</span>
+            <span className="hs-price__unit">/ user / mo</span>
           </div>
 
           <div className="hs-price__billing">
             <CheckCircle2 size={13} />
-            <span>{tier.subline}</span>
+            <span>
+              ₹{fmt(total)} / month for {users} users
+            </span>
           </div>
 
-          <div className="hs-price__gst">Billed monthly · inclusive of 18% GST</div>
+          {credit && (
+            <div className="hs-price__total">
+              Total with credits <strong>₹{fmt(grandTotal)}</strong> / month
+            </div>
+          )}
+
+          <div className="hs-price__gst">Inclusive of 18% GST · billed annually</div>
         </div>
 
-        {/* Plan limits — the numbers buyers compare first */}
-        {tier.limits.length > 0 && (
-          <div className="hs-price__limits">
-            {tier.limits.map((limit) => (
-              <div className="hs-price__limit" key={limit.label}>
-                <span className="hs-price__limit-label">{limit.label}</span>
-                <span className="hs-price__limit-value">{limit.value}</span>
+        {/* AI calling credits — Premium only, feeds the total above */}
+        {credit && (
+          <div className="hs-cred">
+            <div className="hs-cred__head">
+              <span className="hs-cred__eyebrow">AI Calling Credits</span>
+              <span className="hs-cred__rate">₹{CREDIT_RATE} / min</span>
+            </div>
+
+            <div className="hs-cred__stepper">
+              <button
+                type="button"
+                className="hs-cred__btn"
+                onClick={() => credit.onStep(-1)}
+                disabled={credit.packs <= 1}
+                aria-label="Remove one credit pack"
+              >
+                <Minus size={14} />
+              </button>
+
+              <div className="hs-cred__mid">
+                <span className="hs-cred__count">
+                  {fmt(credit.credits)} credits <em>+{fmt(credit.bonus)} free</em>
+                </span>
+                <span className="hs-cred__meta">
+                  {fmt(credit.minutes)} AI call minutes · ₹{fmt(credit.price)} / month
+                </span>
               </div>
-            ))}
+
+              <button
+                type="button"
+                className="hs-cred__btn"
+                onClick={() => credit.onStep(1)}
+                disabled={credit.packs >= credit.max}
+                aria-label="Add one credit pack"
+              >
+                <Plus size={14} />
+              </button>
+            </div>
+
+            <p className="hs-cred__note">
+              {CREDIT_PACK} credits + {CREDIT_BONUS} free per pack · up to {credit.max} packs a month
+            </p>
           </div>
         )}
 
-        {/* Feature bullets */}
-        <div className="hs-price__features">
-          {tier.groups.map((group) => (
-            <div className="hs-price__group" key={group.title}>
-              <p className="hs-price__group-title">{group.title}</p>
-              <ul>
-                {group.items.map((feat) => (
-                  <li key={feat}>
-                    <span className={`hs-price__tick ${tier.popular ? 'hs-price__tick--popular' : ''}`}>
-                      <Check size={12} strokeWidth={2.8} />
-                    </span>
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
+        {/* Cumulative scope — every plan keeps the plan below it in full */}
+        {plan.inherits && (
+          <div className="hs-price__inherits">
+            <span className={`hs-price__tick ${plan.popular ? 'hs-price__tick--popular' : ''}`}>
+              <Check size={12} strokeWidth={2.8} />
+            </span>
+            <span>{plan.inherits}</span>
+          </div>
+        )}
+
+        {/* Plan limits — the numbers buyers compare first */}
+        <div className="hs-price__limits">
+          {limits.map((limit) => (
+            <div className="hs-price__limit" key={limit.label}>
+              <span className="hs-price__limit-label">{limit.label}</span>
+              <span className="hs-price__limit-value">{limit.value}</span>
             </div>
           ))}
+        </div>
+
+        {/* Feature bullets — one flat list per card */}
+        <div className="hs-price__features">
+          <p className="hs-price__features-label">{plan.featuresLabel}</p>
+          <ul>
+            {plan.features.map((feat) => (
+              <li key={feat}>
+                <span className={`hs-price__tick ${plan.popular ? 'hs-price__tick--popular' : ''}`}>
+                  <Check size={11} strokeWidth={3} />
+                </span>
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
       <button
         type="button"
-        className={`hs-price__cta ${tier.popular ? 'hs-price__cta--primary' : ''}`}
+        className={`hs-price__cta ${plan.popular ? 'hs-price__cta--primary' : ''}`}
         onClick={onGetStarted}
       >
-        <span>{tier.cta}</span>
+        <span>Get Started</span>
         <ArrowRight size={16} />
       </button>
     </SpotlightCard>
@@ -219,10 +272,15 @@ function TierCard({ tier, onGetStarted }) {
 
 export const PricingSection = () => {
   const navigate = useNavigate();
+  const [users, setUsers] = useState(MIN_USERS);
   const [creditPacks, setCreditPacks] = useState(1);
 
   const goToLogin = () => navigate('/login');
 
+  const stepUsers = (delta) =>
+    setUsers((current) => Math.min(MAX_USERS, Math.max(MIN_USERS, current + delta)));
+
+  // Credits are bought on top of the 7,500 AI minutes that ship with Premium.
   const credits = CREDIT_PACK * creditPacks;
   const bonusCredits = CREDIT_BONUS * creditPacks;
   const creditPrice = credits * CREDIT_RATE;
@@ -236,7 +294,7 @@ export const PricingSection = () => {
         <div className="hs-price__head">
           <motion.span className="hs-eyebrow" {...fadeUp(0)}>
             <Sparkles size={13} strokeWidth={2.4} />
-            THREE STACKS · ONE CRM
+            THREE PLANS · ONE PLATFORM
           </motion.span>
 
           <motion.h2 className="hs-price__title" {...fadeUp(0.1)}>
@@ -244,140 +302,95 @@ export const PricingSection = () => {
           </motion.h2>
 
           <motion.p className="hs-price__lede" {...fadeUp(0.2)}>
-            Start with the manual CRM, add WhatsApp automation when your floor is ready, then switch
-            on AI calling and pay only for the minutes it uses. Every plan is monthly, per user, and
-            fully cumulative — nothing is taken away when you upgrade.
+            Pick the manual CRM, add WhatsApp automation, or switch on AI calling. Priced per user —
+            and the rate drops as your team grows.
           </motion.p>
         </div>
 
         {/* ══════════════════════════════════════════════
-            PRODUCT 01 · MANUAL CRM
+            SEAT COUNT — drives all three cards at once
             ══════════════════════════════════════════════ */}
-        {PLANS.map((plan) => (
-          <div className="hs-plan" key={plan.id}>
-            <div className="hs-plan__head">
-              <span className="hs-plan__eyebrow">{plan.eyebrow}</span>
-              <h3 className="hs-plan__title">{plan.name}</h3>
-              <span className="hs-plan__tag">{plan.tag}</span>
-              <p className="hs-plan__blurb">{plan.blurb}</p>
-              <div className="hs-plan__pills">
-                {plan.pills.map((pill) => (
-                  <span className="hs-plan__pill" key={pill}>
-                    {pill}
-                  </span>
-                ))}
-              </div>
-              {plan.inherits && (
-                <div className="hs-plan__inherits">
-                  <span className="hs-price__tick hs-price__tick--popular">
-                    <Check size={12} strokeWidth={2.8} />
-                  </span>
-                  <span>
-                    <strong>{plan.inherits}</strong> — every feature, unchanged
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div className="pricing-grid">
-              {plan.tiers.map((tier, idx) => (
-                <motion.div
-                  key={tier.key}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  style={{ height: '100%' }}
-                >
-                  <TierCard tier={tier} onGetStarted={goToLogin} />
-                </motion.div>
-              ))}
-            </div>
-
-            {/* AI calling credits calculator — only for Product 03 */}
-            {plan.id === 'ai' && (
-              <div className="hs-creds">
-                <div className="hs-creds__copy">
-                  <span className="hs-creds__eyebrow">AI Calling Credits</span>
-                  <h4 className="hs-creds__title">
-                    ₹6 per minute. Buy credits in packs — every pack carries free bonus credits.
-                  </h4>
-                  <p className="hs-creds__lede">
-                    The minimum purchase is 600 credits for ₹3,600, and that pack already includes 50
-                    free credits. Use the + control to add more packs; each step adds 600 more
-                    credits plus another 50 free.
-                  </p>
-                  <ul className="hs-creds__list">
-                    <li>
-                      <Check size={12} strokeWidth={2.8} /> 1 credit = 1 AI call minute
-                    </li>
-                    <li>
-                      <Check size={12} strokeWidth={2.8} /> Free credits never expire while the plan is
-                      active
-                    </li>
-                    <li>
-                      <Check size={12} strokeWidth={2.8} /> Credits work across all three seat tiers
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="hs-creds__panel">
-                  <span className="hs-creds__panel-label">Choose your monthly pack</span>
-
-                  <div className="hs-creds__stepper">
-                    <button
-                      type="button"
-                      className="hs-creds__step-btn"
-                      onClick={() => setCreditPacks((p) => Math.max(1, p - 1))}
-                      disabled={creditPacks <= 1}
-                      aria-label="Remove one credit pack"
-                    >
-                      <Minus size={16} />
-                    </button>
-
-                    <div className="hs-creds__pack">
-                      <div className="hs-creds__credits">
-                        {fmt(credits)} <span>credits</span>
-                      </div>
-                      <div className="hs-creds__bonus">+ {fmt(bonusCredits)} credits free</div>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="hs-creds__step-btn"
-                      onClick={() => setCreditPacks((p) => Math.min(CREDIT_MAX_PACKS, p + 1))}
-                      disabled={creditPacks >= CREDIT_MAX_PACKS}
-                      aria-label="Add one credit pack"
-                    >
-                      <Plus size={16} />
-                    </button>
-                  </div>
-
-                  <div className="hs-creds__minutes">
-                    {fmt(credits + bonusCredits)} AI call minutes at ₹{CREDIT_RATE}/min
-                  </div>
-
-                  <div className="hs-creds__total">
-                    <span>Total</span>
-                    <strong>₹{fmt(creditPrice)}</strong>
-                    <span className="hs-creds__unit">/ month · incl. 18% GST</span>
-                  </div>
-
-                  <button type="button" className="hs-creds__cta" onClick={goToLogin}>
-                    <span>Get Started</span>
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
-              </div>
-            )}
+        <div className="hs-seats">
+          <div className="hs-seats__copy">
+            <span className="hs-seats__label">Team size</span>
+            <span className="hs-seats__hint">
+              {MIN_USERS} to {MAX_USERS} users, in steps of {SEAT_STEP} — the per-user rate drops at
+              every step
+            </span>
           </div>
-        ))}
+
+          <div className="hs-seats__stepper">
+            <button
+              type="button"
+              className="hs-seats__btn"
+              onClick={() => stepUsers(-SEAT_STEP)}
+              disabled={users <= MIN_USERS}
+              aria-label="Remove five users"
+            >
+              <Minus size={16} />
+            </button>
+
+            <div className="hs-seats__value">
+              {users}
+              <span>users</span>
+            </div>
+
+            <button
+              type="button"
+              className="hs-seats__btn"
+              onClick={() => stepUsers(SEAT_STEP)}
+              disabled={users >= MAX_USERS}
+              aria-label="Add five users"
+            >
+              <Plus size={16} />
+            </button>
+          </div>
+        </div>
+
+        {/* ══════════════════════════════════════════════
+            BASIC · STANDARD · PREMIUM
+            ══════════════════════════════════════════════ */}
+        <div className="pricing-grid">
+          {PLANS.map((plan, idx) => (
+            <motion.div
+              key={plan.id}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: idx * 0.1 }}
+              style={{ height: '100%' }}
+            >
+              <PlanCard
+                plan={plan}
+                users={users}
+                credit={
+                  plan.id === 'premium'
+                    ? {
+                        packs: creditPacks,
+                        credits,
+                        bonus: bonusCredits,
+                        minutes: credits + bonusCredits,
+                        price: creditPrice,
+                        max: CREDIT_MAX_PACKS,
+                        onStep: (delta) =>
+                          setCreditPacks((p) =>
+                            Math.min(CREDIT_MAX_PACKS, Math.max(1, p + delta)),
+                          ),
+                      }
+                    : null
+                }
+                onGetStarted={goToLogin}
+              />
+            </motion.div>
+          ))}
+        </div>
 
         <p className="hs-price__note">
-          * All plan prices are per month, per user, and include 18% GST. Basic starts at the 5-user
-          minimum. AI calling is charged at ₹6 per minute from your credit balance — the minimum pack
-          is 600 credits (₹3,600) with 50 free credits, and every additional pack adds another 50
-          free. The one-time setup charge is billed separately from the monthly plan.
+          * Prices are per user, per month, on annual billing and inclusive of 18% GST. Seats are
+          sold in steps of {SEAT_STEP} ({MIN_USERS}, 10 or {MAX_USERS} users) and the rate drops at
+          every step. Premium totals include the AI credits bought in its card; minutes beyond those
+          credits and the 7,500 included are billed at ₹{CREDIT_RATE} per minute. Setup is charged
+          separately.
         </p>
 
         {/* ══════════════════════════════════════════════
@@ -392,6 +405,11 @@ export const PricingSection = () => {
           <span>
             <Zap size={15} />
             Paid Plans Only — No Free Trial
+          </span>
+          <span className="hs-price__dot">•</span>
+          <span>
+            <CheckCircle2 size={15} />
+            No Lock-In · GST Invoice For Every Payment
           </span>
         </div>
 
@@ -467,7 +485,7 @@ export const PricingSection = () => {
         .hs-price__head {
           text-align: center;
           max-width: 720px;
-          margin: 0 auto clamp(20px, 2.6vw, 30px);
+          margin: 0 auto clamp(28px, 3.4vw, 40px);
         }
         .hs-price__title {
           margin: 22px 0 14px;
@@ -486,125 +504,127 @@ export const PricingSection = () => {
           color: var(--hs-muted);
         }
 
-        /* ── product plan blocks ────────────────────────────────── */
-        .hs-plan {
-          margin-top: clamp(36px, 4.4vw, 56px);
-          padding-top: clamp(28px, 3.4vw, 42px);
-          border-top: 1px solid var(--hs-line);
-        }
-        .hs-plan:first-of-type { border-top: none; padding-top: 0; }
-        .hs-plan__head {
-          text-align: center;
-          max-width: 760px;
-          margin: 0 auto clamp(20px, 2.4vw, 30px);
-        }
-        .hs-plan__eyebrow {
-          display: inline-block;
-          margin-bottom: 8px;
-          font-size: 10.5px;
-          font-weight: 700;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-          color: var(--hs-orange-active);
-        }
-        .hs-plan__title {
-          margin: 0 0 8px;
-          font-family: var(--hs-serif);
-          font-weight: 400;
-          font-size: clamp(22px, 2.6vw, 32px);
-          line-height: 1.15;
-          letter-spacing: -0.01em;
-          color: var(--hs-navy);
-        }
-        .hs-plan__tag {
-          display: inline-block;
-          margin-bottom: 10px;
-          padding: 3px 10px;
-          border-radius: 4px;
-          background: var(--hs-canvas);
-          border: 1px solid var(--hs-line);
-          color: var(--hs-muted);
-          font-size: 10.5px;
-          font-weight: 650;
-        }
-        .hs-plan__blurb {
-          margin: 0 auto;
-          max-width: 660px;
-          font-size: 13.5px;
-          line-height: 1.7;
-          color: var(--hs-muted);
-        }
-        .hs-plan__pills {
+        /* ── seat stepper ─────────────────────────────────────────── */
+        .hs-seats {
           display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
           flex-wrap: wrap;
-          justify-content: center;
-          gap: 8px;
-          margin-top: 14px;
-        }
-        .hs-plan__pill {
-          padding: 5px 11px;
-          border-radius: 999px;
-          background: var(--hs-canvas);
+          max-width: 720px;
+          margin: 0 auto clamp(24px, 3vw, 34px);
+          padding: 14px 18px;
           border: 1px solid var(--hs-line);
-          font-size: 11.5px;
-          font-weight: 650;
-          color: var(--hs-navy-soft);
+          border-radius: 10px;
+          background: var(--hs-canvas);
         }
-        .hs-plan__inherits {
-          display: inline-flex;
-          align-items: flex-start;
-          gap: 8px;
-          margin-top: 16px;
-          padding: 7px 14px;
-          border-radius: 8px;
-          background: var(--hs-orange-soft);
-          border: 1px solid var(--hs-orange-line);
-          font-size: 12.5px;
+        .hs-seats__copy { display: flex; flex-direction: column; gap: 3px; }
+        .hs-seats__label {
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+          color: var(--hs-muted);
+        }
+        .hs-seats__hint {
+          font-size: 13px;
           line-height: 1.5;
           color: var(--hs-navy-soft);
-          text-align: left;
         }
-        .hs-plan__inherits strong { font-weight: 700; color: var(--hs-navy); }
+        .hs-seats__stepper {
+          display: grid;
+          grid-template-columns: 40px minmax(0, 1fr) 40px;
+          align-items: center;
+          gap: 10px;
+          min-width: 190px;
+        }
+        .hs-seats__btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 40px;
+          height: 40px;
+          border-radius: 8px;
+          border: 1.5px solid var(--hs-line-strong);
+          background: var(--hs-white);
+          color: var(--hs-navy);
+          cursor: pointer;
+          transition: background .18s ease, border-color .18s ease, color .18s ease;
+        }
+        .hs-seats__btn:hover:not(:disabled) {
+          background: var(--hs-forest);
+          border-color: var(--hs-forest);
+          color: #fff;
+        }
+        .hs-seats__btn:disabled { opacity: .35; cursor: not-allowed; }
+        .hs-seats__value {
+          display: flex;
+          align-items: baseline;
+          justify-content: center;
+          gap: 5px;
+          font-family: var(--hs-serif);
+          font-size: 26px;
+          font-weight: 600;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          color: var(--hs-navy);
+        }
+        .hs-seats__value span {
+          font-family: var(--hs-ui);
+          font-size: 11.5px;
+          font-weight: 600;
+          letter-spacing: 0;
+          color: var(--hs-muted);
+        }
+
+        /* ── grid ──────────────────────────────────────────────── */
+        .pricing-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 24px;
+          align-items: stretch;
+          width: 100%;
+        }
 
         /* ── cards ─────────────────────────────────────────────── */
+        /* One shared height across the row: the CTA always sits on the same line. */
         .hs-price__card {
           height: 100%;
           display: flex;
           flex-direction: column;
-          justify-content: space-between;
-          padding: 28px 26px;
+          padding: 22px;
           background: var(--hs-white);
           border: 1px solid var(--hs-line);
           border-radius: 12px;
           box-shadow: 0 1px 2px rgba(33, 51, 67, .05);
           transition: transform .3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .3s ease, border-color .3s ease;
         }
-        .hs-price__card:hover {
+                .hs-price__card:hover {
           transform: translateY(-4px);
           box-shadow: 0 18px 44px -24px rgba(33, 51, 67, .35);
         }
-        .hs-price__card--popular {
+                .hs-price__card--popular {
           background: linear-gradient(180deg, var(--hs-orange-soft) 0%, var(--hs-white) 42%);
           border: 1.5px solid var(--hs-orange);
           box-shadow: 0 22px 54px -30px rgba(255, 92, 53, .55), 0 2px 10px rgba(33, 51, 67, .04);
         }
-        .hs-price__card--popular:hover {
+                .hs-price__card--popular:hover {
           box-shadow: 0 28px 62px -28px rgba(255, 92, 53, .6), 0 4px 16px rgba(33, 51, 67, .06);
         }
 
-        .hs-price__name-row {
+        .hs-price__eyebrow-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 10px;
-          margin-bottom: 8px;
+          margin-bottom: 10px;
         }
-        .hs-price__name {
-          margin: 0;
-          font-size: 21px;
+        .hs-price__eyebrow {
+          font-size: 10.5px;
           font-weight: 700;
-          letter-spacing: -0.02em;
-          color: var(--hs-navy);
+          letter-spacing: .12em;
+          text-transform: uppercase;
+          color: var(--hs-orange-active);
         }
         .hs-price__tag {
           padding: 3px 8px;
@@ -614,6 +634,7 @@ export const PricingSection = () => {
           color: var(--hs-muted);
           font-size: 10.5px;
           font-weight: 650;
+          white-space: nowrap;
         }
         .hs-price__tag--popular {
           background: var(--hs-orange-soft);
@@ -621,9 +642,24 @@ export const PricingSection = () => {
           color: var(--hs-orange-active);
         }
 
-        .hs-price__figures {
-          padding: 18px 0;
-          margin: 14px 0 24px;
+        .hs-price__name {
+          margin: 0;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          color: var(--hs-navy);
+        }
+        .hs-price__headline {
+          margin: 4px 0 0;
+          font-size: 14px;
+          font-weight: 650;
+          letter-spacing: .01em;
+          color: var(--hs-muted);
+        }
+
+                .hs-price__figures {
+          padding: 13px 0;
+          margin: 13px 0 14px;
           border-top: 1px solid var(--hs-line);
           border-bottom: 1px solid var(--hs-line);
         }
@@ -637,19 +673,21 @@ export const PricingSection = () => {
           letter-spacing: -0.02em;
           color: var(--hs-navy);
         }
-        .hs-price__unit { font-size: 12.5px; font-weight: 600; color: var(--hs-muted); }
+        .hs-price__unit { font-size: 13.5px; font-weight: 600; color: var(--hs-muted); }
         .hs-price__billing {
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           gap: 5px;
-          margin-top: 8px;
-          font-size: 12px;
+          margin-top: 7px;
+          font-size: 12.5px;
           font-weight: 600;
+          line-height: 1.45;
           color: var(--hs-forest);
         }
+        .hs-price__billing svg { flex: 0 0 auto; margin-top: 2px; }
         .hs-price__gst {
-          margin-top: 6px;
-          font-size: 11.5px;
+          margin-top: 5px;
+          font-size: 12px;
           font-weight: 600;
           letter-spacing: .01em;
           color: var(--hs-muted);
@@ -657,52 +695,72 @@ export const PricingSection = () => {
 
         /* ── plan limits ───────────────────────────────────────── */
         .hs-price__limits {
-          display: flex;
-          flex-direction: column;
-          gap: 9px;
-          margin-bottom: 26px;
-          padding: 14px 15px;
-          background: var(--hs-canvas);
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1px;
+          margin-bottom: 13px;
+          padding: 1px;
+          background: var(--hs-line);
           border: 1px solid var(--hs-line);
           border-radius: 8px;
+          overflow: hidden;
         }
-        .hs-price__card--popular .hs-price__limits {
-          background: rgba(255, 255, 255, .72);
-        }
+        .hs-price__card--popular .hs-price__limits { background: var(--hs-orange-line); }
         .hs-price__limit {
           display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 14px;
-          font-size: 12.5px;
-          line-height: 1.35;
+          flex-direction: column;
+          gap: 3px;
+          padding: 8px 10px;
+          background: var(--hs-canvas);
         }
+        .hs-price__card--popular .hs-price__limit { background: rgba(255, 255, 255, .9); }
+        .hs-price__limit--wide,
+        .hs-price__limit:last-child:nth-child(odd) { grid-column: 1 / -1; }
         .hs-price__limit-label {
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: .07em;
+          text-transform: uppercase;
           color: var(--hs-muted);
-          font-weight: 600;
         }
         .hs-price__limit-value {
-          color: var(--hs-navy);
+          font-size: 13px;
           font-weight: 700;
-          text-align: right;
+          line-height: 1.35;
+          color: var(--hs-navy);
         }
 
-        /* ── feature groups ───────────────────────────────────── */
-        .hs-price__group + .hs-price__group { margin-top: 20px; }
-        .hs-price__group-title {
+        /* ── inheritance banner ────────────────────────────────── */
+        .hs-price__inherits {
+          display: flex;
+          align-items: flex-start;
+          gap: 9px;
+          margin-bottom: 12px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          background: var(--hs-orange-soft);
+          border: 1px solid var(--hs-orange-line);
+          font-size: 12.5px;
+          font-weight: 600;
+          line-height: 1.45;
+          color: var(--hs-navy-soft);
+        }
+
+        /* ── features ──────────────────────────────────────────── */
+        .hs-price__features { margin-bottom: 20px; }
+        .hs-price__features-label {
           margin: 0 0 10px;
-          font-size: 10.5px;
+          font-size: 11px;
           font-weight: 700;
           letter-spacing: .10em;
           text-transform: uppercase;
           color: var(--hs-navy);
-          opacity: .5;
+          opacity: .45;
         }
-        .hs-price__features { margin-bottom: 30px; }
         .hs-price__features ul {
           display: flex;
           flex-direction: column;
-          gap: 11px;
+          gap: 8px;
           margin: 0;
           padding: 0;
           list-style: none;
@@ -710,19 +768,19 @@ export const PricingSection = () => {
         .hs-price__features li {
           display: flex;
           align-items: flex-start;
-          gap: 10px;
-          font-size: 13.5px;
-          line-height: 1.5;
+          gap: 9px;
+          font-size: 14px;
+          line-height: 1.45;
           color: var(--hs-navy-soft);
         }
         .hs-price__tick {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 18px;
-          height: 18px;
+          width: 16px;
+          height: 16px;
           flex: 0 0 auto;
-          margin-top: 1px;
+          margin-top: 3px;
           border-radius: 50%;
           background: var(--hs-canvas);
           color: var(--hs-navy);
@@ -736,13 +794,14 @@ export const PricingSection = () => {
           justify-content: center;
           gap: 8px;
           width: 100%;
-          padding: 14px 20px;
+          margin-top: auto;
+          padding: 12px 18px;
           border-radius: 5px;
           border: 1.5px solid var(--hs-line-strong);
           background: var(--hs-white);
           color: var(--hs-navy);
           font-family: inherit;
-          font-size: 14px;
+          font-size: 14.5px;
           font-weight: 700;
           cursor: pointer;
           transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
@@ -765,175 +824,118 @@ export const PricingSection = () => {
           box-shadow: 0 14px 32px -12px rgba(255, 92, 53, .8);
         }
 
-        /* ── AI credits calculator ─────────────────────────────── */
-        .hs-creds {
-          display: grid;
-          grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-          gap: clamp(20px, 2.6vw, 34px);
-          margin-top: 24px;
-          padding: clamp(20px, 2.6vw, 30px);
-          border: 1px solid var(--hs-line);
-          border-radius: 12px;
-          background: var(--hs-canvas);
+        /* ── AI calling credits (Premium only) ────────────────── */
+        .hs-cred {
+          margin-bottom: 14px;
+          padding: 11px;
+          border: 1px solid var(--hs-orange-line);
+          border-radius: 8px;
+          background: var(--hs-white);
         }
-        .hs-creds__eyebrow {
-          display: inline-block;
-          margin-bottom: 10px;
-          font-size: 10.5px;
+        .hs-cred__head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 8px;
+          margin-bottom: 9px;
+        }
+        .hs-cred__eyebrow {
+          font-size: 10px;
           font-weight: 700;
-          letter-spacing: .10em;
+          letter-spacing: .09em;
           text-transform: uppercase;
           color: var(--hs-orange-active);
         }
-        .hs-creds__title {
-          margin: 0 0 10px;
-          font-family: var(--hs-serif);
-          font-weight: 400;
-          font-size: clamp(19px, 2vw, 24px);
-          line-height: 1.3;
-          letter-spacing: -0.01em;
-          color: var(--hs-navy);
-        }
-        .hs-creds__lede {
-          margin: 0 0 14px;
-          font-size: 13px;
-          line-height: 1.7;
-          color: var(--hs-muted);
-        }
-        .hs-creds__list {
-          display: flex;
-          flex-direction: column;
-          gap: 7px;
-          margin: 0;
-          padding: 0;
-          list-style: none;
-        }
-        .hs-creds__list li {
-          display: flex;
-          align-items: flex-start;
-          gap: 8px;
-          font-size: 12.5px;
-          line-height: 1.5;
-          color: var(--hs-navy-soft);
-        }
-        .hs-creds__list svg { flex: 0 0 auto; margin-top: 3px; color: var(--hs-forest); }
-
-        .hs-creds__panel {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-          padding: 18px;
-          border: 1px solid var(--hs-line);
-          border-radius: 10px;
-          background: var(--hs-white);
-        }
-        .hs-creds__panel-label {
+        .hs-cred__rate {
           font-size: 10.5px;
           font-weight: 700;
-          letter-spacing: .08em;
-          text-transform: uppercase;
           color: var(--hs-muted);
         }
-        .hs-creds__stepper {
+        .hs-cred__stepper {
           display: grid;
-          grid-template-columns: 40px minmax(0, 1fr) 40px;
+          grid-template-columns: 30px minmax(0, 1fr) 30px;
           align-items: center;
-          gap: 10px;
+          gap: 8px;
         }
-        .hs-creds__step-btn {
+        .hs-cred__btn {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 40px;
-          height: 40px;
-          border-radius: 8px;
+          width: 30px;
+          height: 30px;
+          border-radius: 6px;
           border: 1.5px solid var(--hs-line-strong);
           background: var(--hs-white);
           color: var(--hs-navy);
           cursor: pointer;
           transition: background .18s ease, border-color .18s ease, color .18s ease;
         }
-        .hs-creds__step-btn:hover:not(:disabled) {
+        .hs-cred__btn:hover:not(:disabled) {
           background: var(--hs-forest);
           border-color: var(--hs-forest);
           color: #fff;
         }
-        .hs-creds__step-btn:disabled { opacity: .4; cursor: not-allowed; }
-        .hs-creds__pack { text-align: center; }
-        .hs-creds__credits {
+        .hs-cred__btn:disabled { opacity: .35; cursor: not-allowed; }
+        .hs-cred__mid {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+          text-align: center;
+        }
+        .hs-cred__count {
+          font-size: 13px;
+          font-weight: 700;
+          line-height: 1.3;
+          color: var(--hs-navy);
+        }
+        .hs-cred__count em {
+          font-style: normal;
+          font-weight: 700;
+          color: var(--hs-forest);
+        }
+        .hs-cred__meta {
+          font-size: 11px;
+          font-weight: 600;
+          line-height: 1.35;
+          color: var(--hs-muted);
+        }
+        .hs-cred__note {
+          margin: 8px 0 0;
+          font-size: 10.5px;
+          line-height: 1.45;
+          text-align: center;
+          color: var(--hs-muted);
+        }
+
+        /* Premium grand total — plan + credits */
+        .hs-price__total {
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          margin-top: 8px;
+          padding-top: 8px;
+          border-top: 1px dashed var(--hs-line);
+          font-size: 12px;
+          font-weight: 700;
+          color: var(--hs-navy-soft);
+        }
+        .hs-price__total strong {
           font-family: var(--hs-serif);
-          font-size: clamp(24px, 2.4vw, 30px);
+          font-size: 20px;
           font-weight: 600;
           line-height: 1;
           letter-spacing: -0.02em;
           color: var(--hs-navy);
         }
-        .hs-creds__credits span {
-          font-family: var(--hs-ui);
-          font-size: 12px;
-          font-weight: 600;
-          letter-spacing: 0;
-          color: var(--hs-muted);
-        }
-        .hs-creds__bonus {
-          margin-top: 5px;
-          font-size: 12px;
-          font-weight: 700;
-          color: var(--hs-forest);
-        }
-        .hs-creds__minutes {
-          text-align: center;
-          font-size: 11.5px;
-          font-weight: 600;
-          color: var(--hs-muted);
-        }
-        .hs-creds__total {
-          display: flex;
-          align-items: baseline;
-          justify-content: center;
-          flex-wrap: wrap;
-          gap: 6px;
-          padding-top: 10px;
-          border-top: 1px solid var(--hs-line);
-          font-size: 12px;
-          font-weight: 600;
-          color: var(--hs-muted);
-        }
-        .hs-creds__total strong {
-          font-family: var(--hs-serif);
-          font-size: 28px;
-          font-weight: 600;
-          letter-spacing: -0.02em;
-          color: var(--hs-navy);
-        }
-        .hs-creds__unit { font-size: 11px; }
-        .hs-creds__cta {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          width: 100%;
-          margin-top: 4px;
-          padding: 12px 18px;
-          border-radius: 5px;
-          border: 1.5px solid var(--hs-orange);
-          background: var(--hs-orange);
-          color: #fff;
-          font-family: inherit;
-          font-size: 13.5px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background .18s ease, border-color .18s ease;
-        }
-        .hs-creds__cta:hover { background: var(--hs-orange-hover); border-color: var(--hs-orange-hover); }
 
         /* ── trust strip + note ────────────────────────────────── */
         .hs-price__note {
-          margin: 24px auto 0;
-          max-width: 760px;
+          margin: 20px auto 0;
+          max-width: 780px;
           text-align: center;
-          font-size: 12.5px;
-          line-height: 1.65;
+          font-size: 13px;
+          line-height: 1.6;
           color: var(--hs-muted);
         }
         .hs-price__trust {
@@ -941,9 +943,9 @@ export const PricingSection = () => {
           align-items: center;
           justify-content: center;
           flex-wrap: wrap;
-          gap: 24px;
-          margin-top: clamp(28px, 3.4vw, 44px);
-          padding: 16px 24px;
+          gap: 18px 24px;
+          margin-top: clamp(22px, 2.6vw, 32px);
+          padding: 14px 20px;
           border: 1px solid var(--hs-line);
           border-radius: 10px;
           background: var(--hs-canvas);
@@ -1067,6 +1069,11 @@ export const PricingSection = () => {
           background: var(--hs-navy);
           border-color: var(--hs-navy);
         }
+
+        /* ── responsive ────────────────────────────────────────── */
+        @media (max-width: 1140px) {
+          .pricing-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; gap: 28px; }
+        }
         @media (max-width: 900px) {
           .hs-setup { grid-template-columns: 1fr; gap: 20px; }
           .hs-setup__price {
@@ -1076,22 +1083,13 @@ export const PricingSection = () => {
             border-top: 1px solid var(--hs-line);
           }
           .hs-setup__list { grid-template-columns: 1fr; }
-          .hs-creds { grid-template-columns: 1fr; }
-        }
-
-        /* ── grid ──────────────────────────────────────────────── */
-        .pricing-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 24px;
-          align-items: stretch;
-          width: 100%;
-        }
-        @media (max-width: 1140px) {
-          .pricing-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; gap: 28px; }
         }
         @media (max-width: 680px) {
           .pricing-grid { grid-template-columns: 1fr; max-width: 100%; gap: 20px; }
+          .hs-price__card { padding: 24px 20px; }
+          .hs-seats { flex-direction: column; align-items: stretch; gap: 12px; }
+          .hs-seats__stepper { min-width: 0; }
+          .hs-price__limits { grid-template-columns: 1fr; }
         }
       `}</style>
     </section>
