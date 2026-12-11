@@ -77,15 +77,14 @@ body:has(.crm-shell) {
 }
 
 /* ── Typography ─────────────────────────────────────────────────────────── */
+/* Letter-spacing only: colours stay with each component, so headings on dark
+   panels (pop-ups, hero banners) keep their white text. */
 .crm-shell h1 {
-  color: var(--crm-ink);
   letter-spacing: -0.025em;
-  font-weight: 800;
 }
 
 .crm-shell h2,
 .crm-shell h3 {
-  color: var(--crm-ink);
   letter-spacing: -0.015em;
 }
 
