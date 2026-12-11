@@ -33,7 +33,7 @@ const GST_RATE = 0.18;
 const MIN_USERS = 5;
 const PRESET_SEATS = [5, 10, 20, 50, 100];
 
-// ── CRM Subscription Plans (Exclusive of 18% GST, Minimum 5 Users) ──────────
+// ── CRM Subscription Plans (GST-Inclusive Per-User Rate, Minimum 5 Users) ───
 const PLANS = [
   {
     id: 'basic',
