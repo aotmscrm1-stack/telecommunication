@@ -870,7 +870,7 @@ export default function InternshipLetter() {
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+      <div className="crm-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
         <div>
           <div className="flex items-center gap-3">
             <span style={{ padding: 8, borderRadius: 10, background: '#eefdf5', color: '#047857', display: 'flex' }}>

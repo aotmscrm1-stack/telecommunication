@@ -275,11 +275,11 @@ export default function DemoBookings() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', background: T.bg, padding: '24px 20px 48px', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ minHeight: '100vh', padding: '24px 20px 48px' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
 
         {/* ── HEADER ── */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, marginBottom: 20 }}>
+        <div className="crm-hero" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, marginBottom: 20 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <div

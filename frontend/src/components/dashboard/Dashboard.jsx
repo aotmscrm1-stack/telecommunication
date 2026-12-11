@@ -16,6 +16,7 @@ import TeamLanyardRail from '../ui/team-lanyard-rail';
 import GradientWaves from './GradientWaves';
 import EmployeeProfileModal from './EmployeeProfileModal';
 import DemoBookingsPanel from './DemoBookingsPanel';
+import CallAnalyticsPanel from './CallAnalyticsPanel';
 import AotmsSpinner from '../common/AotmsSpinner';
 import {
   FaUsers, FaMoneyBillWave, FaChartLine, FaCalendarCheck, FaPhone,
@@ -1696,6 +1697,8 @@ export default function Dashboard() {
     return [
       {
         id: 'leads',
+        accent: 'from-sky-500 to-blue-600',
+        accentColor: '#0ea5e9',
         Icon: FaUserGroup,
         iconBg: 'rgba(2, 132, 199, 0.10)',
         iconColor: '#0284c7',
@@ -1711,6 +1714,8 @@ export default function Dashboard() {
       },
       {
         id: 'attendance',
+        accent: 'from-emerald-400 to-teal-600',
+        accentColor: '#10b981',
         Icon: FaMapLocationDot,
         iconBg: 'rgba(2, 132, 199, 0.10)',
         iconColor: '#0284c7',
@@ -1726,6 +1731,8 @@ export default function Dashboard() {
       },
       {
         id: 'demos',
+        accent: 'from-violet-500 to-indigo-600',
+        accentColor: '#6366f1',
         Icon: FaVideo,
         iconBg: 'rgba(2, 132, 199, 0.10)',
         iconColor: '#0284c7',
@@ -1741,6 +1748,8 @@ export default function Dashboard() {
       },
       {
         id: 'telephony',
+        accent: 'from-orange-400 to-rose-500',
+        accentColor: '#f97316',
         Icon: FaHeadset,
         iconBg: 'rgba(2, 132, 199, 0.10)',
         iconColor: '#0284c7',
@@ -1756,6 +1765,8 @@ export default function Dashboard() {
       },
       {
         id: 'velocity',
+        accent: 'from-amber-400 to-orange-600',
+        accentColor: '#f59e0b',
         Icon: FaChartPie,
         iconBg: 'rgba(2, 132, 199, 0.10)',
         iconColor: '#0284c7',
@@ -1781,41 +1792,68 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen p-6 sm:p-7 relative overflow-x-hidden" style={{ background: '#f8fafc', color: T.ink, fontFamily: 'Inter, sans-serif' }}>
+    <div className="min-h-screen p-5 sm:p-7 relative overflow-x-hidden" style={{ color: T.ink }}>
 
       <div className="relative z-10">
 
-        {/* HEADER */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-[16px] sm:text-[17px] font-extrabold tracking-tight text-slate-900">
-              Welcome back, <span style={{ color: '#f97316' }}>{user?.name || 'Ameen'}!</span>
-            </h1>
-            <p className="text-[12px] mt-0.5" style={{ color: T.muted }}>
-              Here's what's happening in your workspace today.
-            </p>
+        {/* HERO HEADER */}
+        <div className="relative overflow-hidden rounded-[26px] mb-6 px-6 py-6 sm:px-8 sm:py-7 text-white bg-gradient-to-br from-[#0b1430] via-[#0f1f4d] to-[#1e1b4b] shadow-[0_30px_60px_-30px_rgba(15,31,77,0.8)]">
+          <div className="pointer-events-none absolute -top-24 -right-10 w-80 h-80 rounded-full bg-orange-500/30 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 left-10 w-96 h-96 rounded-full bg-sky-500/25 blur-3xl" />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-30"
+            style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.18) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'linear-gradient(90deg, transparent, black 40%, black 70%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, black 40%, black 70%, transparent)' }}
+          />
+          <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-sky-200/90 bg-white/10 border border-white/15 rounded-full px-3 py-1 backdrop-blur">
+                <span className="relative flex w-2 h-2">
+                  <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+                  <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-400" />
+                </span>
+                Live workspace · {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </div>
+              <h1 className="mt-3 text-2xl sm:text-[30px] leading-tight font-extrabold tracking-tight !text-white">
+                Welcome back, <span className="bg-gradient-to-r from-orange-300 via-amber-200 to-orange-400 bg-clip-text text-transparent">{user?.name || 'Ameen'}</span>
+              </h1>
+              <p className="text-[13.5px] mt-1.5 text-slate-300 max-w-xl">
+                Here's what's happening across leads, calls and your team today.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}
+                onClick={fetchData}
+                title="Refresh real-time data"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition disabled:opacity-50 text-slate-900 bg-gradient-to-r from-orange-300 to-amber-200 shadow-lg shadow-orange-500/30"
+                disabled={isSyncing}>
+                {isSyncing ? <AotmsSpinner size={14} /> : <FaRotate className="w-3.5 h-3.5" />}
+                <span>{isSyncing ? 'Syncing...' : 'Live Sync'}</span>
+              </motion.button>
+              <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer transition text-white bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur">
+                <FaFilter className="w-3.5 h-3.5 text-orange-300" /> Filters
+              </motion.button>
+              <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer transition text-white bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur">
+                <FaFileLines className="w-3.5 h-3.5 text-orange-300" /> Exports
+              </motion.button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}
-              onClick={fetchData}
-              title="Refresh real-time data"
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer transition disabled:opacity-50"
-              disabled={isSyncing}
-              style={{ background: '#ffffff', border: `1px solid ${T.line}`, color: '#0284c7', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-              {isSyncing ? <AotmsSpinner size={14} /> : <FaRotate className="w-3.5 h-3.5" style={{ color: '#0284c7' }} />}
-              <span>{isSyncing ? 'Syncing...' : 'Live Sync'}</span>
-            </motion.button>
-            <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer transition"
-              style={{ background: '#ffffff', border: `1px solid ${T.line}`, color: '#334155', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-              <FaFilter className="w-3.5 h-3.5" style={{ color: T.orange }} /> Filters
-            </motion.button>
-            <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer transition"
-              style={{ background: '#ffffff', border: `1px solid ${T.line}`, color: '#334155', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-              <FaFileLines className="w-3.5 h-3.5" style={{ color: T.orange }} /> Exports
-            </motion.button>
+          {/* Quick stats strip */}
+          <div className="relative mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
+            {realtimeModuleCards.filter((c) => ['leads', 'telephony', 'attendance', 'velocity'].includes(c.id)).map((c) => (
+              <div key={c.id} className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3 backdrop-blur">
+                <div className="flex items-center gap-2 text-[11px] text-slate-300 font-semibold">
+                  <span className={`w-6 h-6 rounded-lg bg-gradient-to-br ${c.accent} flex items-center justify-center`}>
+                    <c.Icon className="w-3 h-3 text-white" />
+                  </span>
+                  {c.title}
+                </div>
+                <div className="mt-1.5 text-xl font-extrabold tabular-nums tracking-tight">{c.value}</div>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -1862,21 +1900,26 @@ export default function Dashboard() {
                   boxShadow: '0 20px 32px -8px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(249, 115, 22, 0.08)'
                 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                className="bg-white rounded-[24px] p-5 sm:p-5.5 min-h-[265px] sm:min-h-[280px] flex flex-col justify-between transition-all duration-200 relative group cursor-pointer"
+                className="bg-white/95 backdrop-blur rounded-[24px] p-5 sm:p-5.5 min-h-[265px] sm:min-h-[280px] flex flex-col justify-between transition-all duration-200 relative group cursor-pointer overflow-hidden"
                 style={{
-                  border: '1px solid #e2e8f0',
-                  boxShadow: '0 3px 18px -2px rgba(0, 0, 0, 0.04), 0 1px 4px -1px rgba(0, 0, 0, 0.02)'
+                  border: '1px solid rgba(15, 23, 42, 0.08)',
+                  boxShadow: '0 1px 0 rgba(255,255,255,0.9) inset, 0 10px 30px -14px rgba(15, 23, 42, 0.18), 0 30px 60px -40px rgba(22, 119, 200, 0.35)'
                 }}
                 onClick={() => navigate(card.path)}
               >
-                <div>
+                <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${card.accent}`} />
+                <div
+                  className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full opacity-[0.12] blur-2xl transition-opacity duration-300 group-hover:opacity-25"
+                  style={{ background: card.accentColor }}
+                />
+                <div className="relative">
                   {/* Top Row: Blue Icon badge & Save bookmark button */}
                   <div className="flex items-center justify-between mb-3.5">
                     <div
-                      className="w-11 h-11 rounded-full flex items-center justify-center font-bold text-[15px] shadow-xs transition-all duration-300 group-hover:scale-110 shrink-0 bg-white border border-sky-100 group-hover:border-sky-300 group-hover:shadow-md"
-                      style={{ background: '#ffffff' }}
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br ${card.accent} transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3`}
+                      style={{ boxShadow: `0 10px 22px -10px ${card.accentColor}` }}
                     >
-                      <card.Icon className="w-5 h-5 transition-transform duration-200" style={{ color: '#0284c7' }} />
+                      <card.Icon className="w-5 h-5 text-white" />
                     </div>
                     <button
                       type="button"
@@ -1917,9 +1960,9 @@ export default function Dashboard() {
                 </div>
 
                 {/* Bottom Row: Metric & White Pill Button with Extra Padding, Blue Icon and Orange Hover */}
-                <div className="flex items-end justify-between pt-3.5 border-t border-slate-100 mt-auto gap-2">
+                <div className="relative flex items-end justify-between pt-3.5 border-t border-slate-100 mt-auto gap-2">
                   <div className="min-w-0">
-                    <div className="text-[21px] sm:text-[23px] font-black tracking-tight text-slate-900 leading-tight truncate">
+                    <div className="text-[24px] sm:text-[27px] font-extrabold tracking-tight text-slate-900 leading-tight truncate tabular-nums">
                       {card.value}
                     </div>
                     <div className="text-[11px] font-medium text-slate-400 mt-0.5 truncate" title={card.subtitle}>
@@ -1964,6 +2007,9 @@ export default function Dashboard() {
             );
           })}
         </div>
+
+        {/* ── CALL ANALYTICS (from synced call recordings) ───── */}
+        {!isCounsellor(user) && <CallAnalyticsPanel />}
 
         {/* ── TEAM MEMBERS (IMAGE STYLE - SINGLE COLUMN, 4 CARDS + PLUS) ───── */}
         {!isCounsellor(user) && isAdmin && (

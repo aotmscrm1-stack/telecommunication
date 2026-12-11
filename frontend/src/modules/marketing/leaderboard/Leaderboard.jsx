@@ -317,7 +317,7 @@ export default function Leaderboard() {
   const allTabs = [...TABS, 'CUSTOM'];
 
   return (
-    <div className="lb-shell" style={{ padding: 24, background: BG, minHeight: '100vh', maxWidth: '100%', overflowX: 'hidden', boxSizing: 'border-box' }}>
+    <div className="lb-shell" style={{ padding: 24, minHeight: '100vh', maxWidth: '100%', overflowX: 'hidden', boxSizing: 'border-box' }}>
       <style>{`
         @media (max-width: 640px) {
           .lb-shell { padding: 14px !important; }
@@ -332,9 +332,9 @@ export default function Leaderboard() {
       )}
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
+      <div className="crm-hero" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 22, fontWeight: 800, color: TEXT_MAIN }}>🏆 Leaderboard</span>
+          <h1 style={{ margin: 0 }}>🏆 Leaderboard</h1>
           <button onClick={fetchData} disabled={loading} style={{ background: 'none', border: 'none', cursor: loading ? 'not-allowed' : 'pointer', padding: 4 }} title="Refresh">
             {loading ? (
               <AotmsSpinner size={16} />

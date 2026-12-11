@@ -357,7 +357,7 @@ export default function Departments() {
       {/* ══════════════════════════════════════════════
           HEADER BANNER
           ══════════════════════════════════════════════ */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10 bg-white p-8 rounded-3xl border border-slate-200 shadow-lg relative overflow-hidden">
+      <div className="crm-hero flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10 bg-white p-8 rounded-3xl border border-slate-200 shadow-lg relative overflow-hidden">
         <div className="relative z-10">
           <div className="flex items-center gap-2.5 text-xs uppercase tracking-widest text-slate-500 font-bold mb-2">
             <span className="p-1.5 rounded-lg bg-sky-100 text-sky-600 shadow-sm"><FaSitemap className="w-4 h-4" /></span>
