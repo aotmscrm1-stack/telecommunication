@@ -265,6 +265,7 @@ body:has(.crm-shell) {
    Any page header tagged "crm-hero" becomes a dark premium banner. Light
    controls inside it (tab switchers, white buttons) are adapted to glass. */
 .crm-shell .crm-hero,
+.crm-shell .crm-hero.bg-white.border.rounded-xl.shadow-xs,
 .crm-shell .crm-hero.bg-white.border.rounded-xl,
 .crm-shell .crm-hero.bg-white.border.rounded-2xl,
 .crm-shell .crm-hero.bg-white.border.rounded-3xl,
@@ -304,15 +305,30 @@ body:has(.crm-shell) {
   -webkit-mask-image: linear-gradient(90deg, transparent, black 45%, black 75%, transparent);
 }
 
-.crm-shell .crm-hero h1 {
+.crm-shell .crm-hero h1,
+.crm-shell .crm-hero h2 {
   color: #fff !important;
   font-size: clamp(21px, 2.2vw, 27px) !important;
   font-weight: 800 !important;
   letter-spacing: -0.025em !important;
 }
 
-.crm-shell .crm-hero h1 * {
+.crm-shell .crm-hero h1 *,
+.crm-shell .crm-hero h2 * {
   color: inherit !important;
+}
+
+/* Icon tiles built as centred boxes with inline styles */
+.crm-shell .crm-hero div[style*='border-radius'][style*='justify-content: center'] {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 45%, #6366f1 100%) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px -10px rgba(249, 115, 22, 0.8) !important;
+}
+
+.crm-shell .crm-hero div[style*='border-radius'][style*='justify-content: center'] svg {
+  color: #fff !important;
+  stroke: currentColor;
 }
 
 .crm-shell .crm-hero p,
@@ -330,6 +346,7 @@ body:has(.crm-shell) {
 }
 
 /* Icon tiles next to the title */
+.crm-shell .crm-hero > div > .rounded-xl.bg-gradient-to-tr:first-child,
 .crm-shell .crm-hero span[style*='border-radius'],
 .crm-shell .crm-hero span[style*='borderRadius'] {
   background: linear-gradient(135deg, #fb923c 0%, #f97316 45%, #6366f1 100%) !important;

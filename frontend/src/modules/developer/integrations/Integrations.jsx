@@ -136,7 +136,7 @@ export default function Integrations() {
         }
       `}</style>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
+      <div className="crm-hero" style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
         <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--theme-text-strongest)' }}>Integrations</h2>
         <div style={{ flex: 1, minWidth: 200 }}>
           <input

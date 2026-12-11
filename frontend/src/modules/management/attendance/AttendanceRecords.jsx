@@ -1061,7 +1061,7 @@ export default function AttendanceRecords() {
       
       {/* ──── 1. Top Header & Title Bar ────────────────────────────────────────────────────────────────────────────────── */}
       <div
-        className="attendance-top-header"
+        className="attendance-top-header crm-hero"
         style={{
           display: 'flex',
           alignItems: 'center',

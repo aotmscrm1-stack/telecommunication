@@ -37,7 +37,7 @@ export default function AccessTokens() {
           .at-shell div[style*="display: flex"] > * { min-width: 0; }
         }
       `}</style>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
+      <div className="crm-hero" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.ink }}>Access Tokens ({meta.used}/{meta.max})</h2>
           <p style={{ margin: '4px 0 0', color: C.sub, fontSize: 14 }}>Generate access tokens to authenticate API requests</p>
