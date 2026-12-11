@@ -1198,9 +1198,9 @@ export default function Navbar() {
               </nav>
 
               {/* Right actions */}
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2 xl:gap-3 shrink-0">
                 {!isMobile && (
-                  <div className="text-right hidden sm:block">
+                  <div className="text-right hidden xl:block">
                     <div className="text-xs font-semibold leading-tight nav-glow-text" style={{ color: C.text }}>{timeStr}</div>
                     <div className="text-[10px] font-medium" style={{ color: C.textMuted }}>{dateStr}</div>
                   </div>
