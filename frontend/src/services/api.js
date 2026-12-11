@@ -29,6 +29,9 @@ let baseURL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://loc
 if (baseURL.startsWith('http') && !baseURL.endsWith('/api') && !baseURL.endsWith('/api/')) {
   baseURL = baseURL.replace(/\/$/, '') + '/api';
 }
+// Collapse accidental double slashes in the configured URL (e.g. "https://host//api").
+// They cause a redirect, which browsers refuse on cross-origin preflight requests.
+baseURL = baseURL.replace(/([^:/])\/{2,}/g, '$1/');
 const api = axios.create({ baseURL });
 
 api.interceptors.request.use((config) => {
