@@ -6,6 +6,7 @@ import {
   FaDownload, FaXmark, FaCircleCheck, FaUserGroup, FaNoteSticky, FaSpinner,
 } from 'react-icons/fa6';
 import { demoBookingsAPI } from '../../../services/api';
+import PremiumStat from '../../../components/common/PremiumStat';
 
 const T = {
   bg: '#f8fafc',
@@ -79,48 +80,7 @@ function StatusPill({ status }) {
 }
 
 function StatCard({ label, value, hint, icon: Icon, tone }) {
-  return (
-    <motion.div
-      whileHover={{ y: -3 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-      style={{
-        background: T.card,
-        border: `1px solid ${T.line}`,
-        borderRadius: 20,
-        padding: '16px 18px',
-        boxShadow: '0 3px 18px -6px rgba(0, 0, 0, 0.06)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 14,
-      }}
-    >
-      <div
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 14,
-          background: tone.bg,
-          border: `1px solid ${tone.border}`,
-          color: tone.color,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
-      >
-        <Icon style={{ width: 18, height: 18 }} />
-      </div>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: T.muted }}>
-          {label}
-        </div>
-        <div style={{ fontSize: 22, fontWeight: 800, color: T.ink, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-          {value}
-        </div>
-        {hint && <div style={{ fontSize: 11, color: T.muted, fontWeight: 500 }}>{hint}</div>}
-      </div>
-    </motion.div>
-  );
+  return <PremiumStat icon={Icon} label={label} value={value} hint={hint} color={tone?.color} />;
 }
 
 export default function DemoBookings() {

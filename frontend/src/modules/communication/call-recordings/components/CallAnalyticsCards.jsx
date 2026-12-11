@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import PremiumStat from '../../../../components/common/PremiumStat';
 import { PhoneCall, PhoneIncoming, Unlink, Clock, Activity, CheckCircle2 } from 'lucide-react';
 
 function formatDuration(totalSeconds) {
@@ -88,73 +89,17 @@ const CallAnalyticsCards = memo(function CallAnalyticsCards({ summary, loading, 
       marginBottom: '20px'
     }}>
       {cards.map((card) => {
-        const Icon = card.icon;
         const isInteractive = Boolean(onCardClick && ['all', 'completed', 'unlinked'].includes(card.id));
         return (
-          <div
+          <PremiumStat
             key={card.title}
+            icon={card.icon}
+            label={card.title}
+            value={loading ? '…' : card.value}
+            hint={card.subtext}
+            color={card.color}
             onClick={isInteractive ? () => onCardClick(card.id) : undefined}
-            title={isInteractive ? `Click to filter by ${card.title}` : undefined}
-            style={{
-              background: '#ffffff',
-              padding: '16px 18px',
-              borderRadius: '14px',
-              border: `1px solid ${card.borderColor || '#e2e8f0'}`,
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              transition: 'transform 0.15s, box-shadow 0.15s',
-              position: 'relative',
-              overflow: 'hidden',
-              cursor: isInteractive ? 'pointer' : 'default'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{
-                fontSize: '11px',
-                fontWeight: 500,
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-                color: '#64748b'
-              }}>
-                {card.title}
-              </span>
-              <div style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                background: card.bgColor,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: card.color
-              }}>
-                <Icon style={{ width: '16px', height: '16px' }} />
-              </div>
-            </div>
-
-            <div>
-              <div style={{
-                fontSize: '22px',
-                fontWeight: 600,
-                color: '#0f172a',
-                fontVariantNumeric: 'tabular-nums',
-                letterSpacing: '-0.02em',
-                lineHeight: 1.2
-              }}>
-                {loading ? '—' : card.value}
-              </div>
-              <div style={{
-                fontSize: '11px',
-                color: '#64748b',
-                marginTop: '4px',
-                fontWeight: 500
-              }}>
-                {card.subtext}
-              </div>
-            </div>
-          </div>
+          />
         );
       })}
     </div>

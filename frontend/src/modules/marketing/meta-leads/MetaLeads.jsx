@@ -21,6 +21,7 @@ import {
 } from 'react-icons/fi';
 import { RiMegaphoneLine, RiFolderChartLine } from 'react-icons/ri';
 import { FaWhatsapp } from 'react-icons/fa';
+import PremiumStat from '../../../components/common/PremiumStat';
 
 // ── Design Tokens (Exact Match to Campaigns.jsx & CampaignDetail.jsx) ─────────
 const ORANGE = '#ea580c';
@@ -170,20 +171,8 @@ function MiniStatus({ status }) {
   );
 }
 
-function StatCard({ label, value, color = TEXT, bg = '#fff', borderColor = BORDER }) {
-  return (
-    <div style={{
-      background: bg,
-      borderRadius: 10,
-      padding: '7px 8px',
-      border: `1px solid ${borderColor}`,
-      textAlign: 'center',
-      boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
-    }}>
-      <div style={{ fontSize: 10.5, color: MUTED, marginBottom: 1, fontWeight: 400 }}>{label}</div>
-      <div style={{ fontSize: 14, fontWeight: 700, color }}>{value ?? '—'}</div>
-    </div>
-  );
+function StatCard({ label, value, color = TEXT }) {
+  return <PremiumStat compact label={label} value={value} color={color} />;
 }
 
 // Stacked Assignee Avatars (Matching Campaigns.jsx)
@@ -2557,24 +2546,14 @@ export default function MetaLeads() {
             suffix: '%'
           },
         ].map((stat, i) => (
-          <div
+          <PremiumStat
             key={i}
-            className={`p-3.5 rounded-xl border shadow-xs flex items-center gap-3 transition-all hover:-translate-y-0.5 hover:shadow-sm ${stat.cardBg} ${stat.cardBorder}`}
-          >
-            <div
-              className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 border shadow-2xs ${stat.iconBg}`}
-            >
-              {stat.icon}
-            </div>
-            <div>
-              <div className={`text-xl font-bold tracking-tight ${stat.textColor}`}>
-                {stat.value}{stat.suffix.startsWith('%') ? '%' : ''}
-              </div>
-              <div className="text-xs font-medium text-slate-500">
-                {stat.label}
-              </div>
-            </div>
-          </div>
+            iconNode={stat.icon}
+            label={stat.label}
+            value={`${stat.value}${stat.suffix.startsWith('%') ? '%' : ''}`}
+            hint={stat.suffix.startsWith('%') ? undefined : stat.suffix.trim()}
+            tone={['blue', 'orange', 'green', 'purple'][i]}
+          />
         ))}
       </div>
 

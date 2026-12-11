@@ -26,6 +26,7 @@ import {
   FolderPlus,
   Trash2
 } from 'lucide-react';
+import PremiumStat from '../../../components/common/PremiumStat';
 
 // ─── White, Orange, Blue Design Tokens ────────────────────────────────────────
 const ORANGE = '#ea580c';
@@ -105,20 +106,8 @@ function MiniStatus({ status }) {
 }
 
 // ─── Stat card ───────────────────────────────────────────────────────────────
-function StatCard({ label, value, color = TEXT, bg = '#fff', borderColor = BORDER }) {
-  return (
-    <div style={{
-      background: bg,
-      borderRadius: 10,
-      padding: '7px 8px',
-      border: `1px solid ${borderColor}`,
-      textAlign: 'center',
-      boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
-    }}>
-      <div style={{ fontSize: 10.5, color: MUTED, marginBottom: 1, fontWeight: 400 }}>{label}</div>
-      <div style={{ fontSize: 15, fontWeight: 600, color }}>{value ?? '—'}</div>
-    </div>
-  );
+function StatCard({ label, value, color = TEXT }) {
+  return <PremiumStat compact label={label} value={value} color={color} />;
 }
 
 // ─── AI Calling Panel ────────────────────────────────────────────────────────

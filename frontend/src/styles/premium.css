@@ -400,3 +400,96 @@ body:has(.crm-shell) {
   background: rgba(255, 255, 255, 0.95) !important;
   color: #0f172a !important;
 }
+
+/* ── Pop-ups & drawers (all modules) ──────────────────────────────────────
+   Same language as the lead-saved pop-up: deep blurred backdrop, rounded glass
+   panel, dark navy header with warm/cool glows. Scoped to logged-in pages via
+   body:has(.crm-shell) so portalled pop-ups are covered too. */
+body:has(.crm-shell) .fixed.inset-0[class*='bg-slate-9'],
+body:has(.crm-shell) .fixed.inset-0[class*='bg-black'] {
+  background:
+    radial-gradient(700px 420px at 80% 10%, rgba(249, 115, 22, 0.12), transparent 60%),
+    radial-gradient(700px 480px at 10% 90%, rgba(14, 165, 233, 0.12), transparent 60%),
+    rgba(2, 6, 23, 0.62) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl[class*='rounded'],
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl[class*='rounded'] {
+  border-radius: 26px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow:
+    0 40px 90px -30px rgba(2, 6, 23, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+  overflow: hidden;
+}
+
+/* Header strip → dark navy banner */
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-b:first-child,
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl > div.border-b:first-child {
+  position: relative;
+  isolation: isolate;
+  color: #fff !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  background:
+    radial-gradient(320px 160px at 100% 0%, rgba(249, 115, 22, 0.35), transparent 70%),
+    radial-gradient(360px 200px at 0% 120%, rgba(14, 165, 233, 0.3), transparent 70%),
+    linear-gradient(135deg, #0b1430 0%, #0f1f4d 55%, #1e1b4b 100%) !important;
+}
+
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-b:first-child :is(h1, h2, h3, h4, p, span, div, label):not([class*='bg-']),
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl > div.border-b:first-child :is(h1, h2, h3, h4, p, span, div, label):not([class*='bg-']) {
+  color: inherit;
+}
+
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-b:first-child :is(h1, h2, h3, h4, .font-bold, .font-semibold, .font-extrabold):not([class*='bg-']),
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl > div.border-b:first-child :is(h1, h2, h3, h4, .font-bold, .font-semibold, .font-extrabold):not([class*='bg-']) {
+  color: #ffffff !important;
+}
+
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-b:first-child :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500, .text-gray-600, p):not([class*='bg-']),
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl > div.border-b:first-child :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500, .text-gray-600, p):not([class*='bg-']) {
+  color: #cbd5e1 !important;
+}
+
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-b:first-child :is(.text-blue-700, .text-blue-600, .text-sky-700, .text-sky-600, .text-emerald-600, .text-orange-600),
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl > div.border-b:first-child :is(.text-blue-700, .text-blue-600, .text-sky-700, .text-sky-600, .text-emerald-600, .text-orange-600) {
+  color: #fdba74 !important;
+}
+
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-b:first-child button:not([class*='bg-']),
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl > div.border-b:first-child button:not([class*='bg-']) {
+  color: #e2e8f0 !important;
+}
+
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-b:first-child button:not([class*='bg-']):hover,
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl > div.border-b:first-child button:not([class*='bg-']):hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
+}
+
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-b:first-child button.bg-white,
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl > div.border-b:first-child button.bg-white {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Footer strips get a soft tint and roomy buttons */
+body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl > div.border-t:last-child {
+  background: linear-gradient(180deg, #f8fafc, #f1f5f9) !important;
+  border-top-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Smooth entrance for every pop-up panel */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-2xl[class*='rounded'] {
+    animation: crm-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+
+@keyframes crm-pop {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}

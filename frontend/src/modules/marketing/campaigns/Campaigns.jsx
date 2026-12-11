@@ -13,6 +13,7 @@ import {
   FiShuffle, FiTarget, FiActivity, FiEye, FiArrowUpRight, FiFilter
 } from 'react-icons/fi';
 import { RiMegaphoneLine, RiFolderChartLine } from 'react-icons/ri';
+import PremiumStat from '../../../components/common/PremiumStat';
 
 // ── White, Blue, Orange Theme Design Tokens ──────────────────────────────────
 const T = {
@@ -826,26 +827,14 @@ export default function Campaigns() {
             suffix: '%'
           },
         ].map((stat, i) => (
-          <div
+          <PremiumStat
             key={i}
-            className="p-3.5 rounded-xl border bg-white shadow-xs flex items-center gap-3 transition-transform hover:-translate-y-0.5"
-            style={{ borderColor: T.border }}
-          >
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: stat.bg, border: `1px solid ${stat.border}` }}
-            >
-              {stat.icon}
-            </div>
-            <div>
-              <div className="text-xl font-semibold text-slate-800">
-                {stat.value}{stat.suffix.startsWith('%') ? '%' : ''}
-              </div>
-              <div className="text-xs font-normal text-slate-500">
-                {stat.label}
-              </div>
-            </div>
-          </div>
+            iconNode={stat.icon}
+            label={stat.label}
+            value={`${stat.value}${stat.suffix.startsWith('%') ? '%' : ''}`}
+            hint={stat.suffix.startsWith('%') ? undefined : stat.suffix.trim()}
+            tone={['blue', 'orange', 'green', 'purple'][i]}
+          />
         ))}
       </div>
 

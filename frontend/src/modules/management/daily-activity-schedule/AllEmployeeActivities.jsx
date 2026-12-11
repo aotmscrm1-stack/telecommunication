@@ -23,6 +23,8 @@ import { canDeleteDailyActivitySchedule } from '../../../utils/permissions';
 import ActivityScheduleDetailModal from './ActivityScheduleDetailModal';
 import ActivityScheduleFormModal from './ActivityScheduleFormModal';
 import StagingReviewModal from './StagingReviewModal';
+import PremiumStat from '../../../components/common/PremiumStat';
+import { FaUsers, FaCircleCheck, FaCircleMinus, FaHourglassHalf } from 'react-icons/fa6';
 
 export function compareEmployeeId(aId, bId) {
   const strA = String(aId || '').trim();
@@ -195,22 +197,10 @@ export default function AllEmployeeActivities({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Total Staff</span>
-          <span className="text-2xl font-bold text-slate-900">{totalEmployees}</span>
-        </div>
-        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider block">Configured</span>
-          <span className="text-2xl font-bold text-emerald-700">{configuredCount}</span>
-        </div>
-        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Unconfigured</span>
-          <span className="text-2xl font-bold text-slate-700">{unconfiguredCount}</span>
-        </div>
-        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
-          <span className="text-[11px] font-semibold text-amber-600 uppercase tracking-wider block">Pending Review</span>
-          <span className="text-2xl font-bold text-amber-700">{pendingStagingCount}</span>
-        </div>
+        <PremiumStat icon={FaUsers} label="Total staff" value={totalEmployees} tone="blue" />
+        <PremiumStat icon={FaCircleCheck} label="Configured" value={configuredCount} tone="green" />
+        <PremiumStat icon={FaCircleMinus} label="Unconfigured" value={unconfiguredCount} tone="slate" />
+        <PremiumStat icon={FaHourglassHalf} label="Pending review" value={pendingStagingCount} tone="amber" />
       </div>
 
       {/* Controls Bar */}
