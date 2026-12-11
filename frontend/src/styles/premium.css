@@ -77,15 +77,14 @@ body:has(.crm-shell) {
 }
 
 /* ── Typography ─────────────────────────────────────────────────────────── */
+/* Letter-spacing only: colours stay with each component, so headings on dark
+   panels (pop-ups, hero banners) keep their white text. */
 .crm-shell h1 {
-  color: var(--crm-ink);
   letter-spacing: -0.025em;
-  font-weight: 800;
 }
 
 .crm-shell h2,
 .crm-shell h3 {
-  color: var(--crm-ink);
   letter-spacing: -0.015em;
 }
 
@@ -117,8 +116,7 @@ body:has(.crm-shell) {
     linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 100%) !important;
   border-color: var(--crm-line-strong) !important;
   box-shadow: var(--crm-card-shadow) !important;
-  backdrop-filter: saturate(1.4) blur(6px);
-  -webkit-backdrop-filter: saturate(1.4) blur(6px);
+  /* no backdrop-filter here: it would trap fixed pop-ups inside cards */
   transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
 }
 
@@ -252,7 +250,10 @@ body:has(.crm-shell) {
 /* ── Page entrance ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
   .crm-shell .animate-fade-in > * {
-    animation: crm-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    /* "backwards" (not "both"): no transform is left on the page after the
+       animation, otherwise fixed pop-ups position against the page instead of
+       the screen and open off-screen. */
+    animation: crm-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
 }
 
