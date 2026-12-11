@@ -470,6 +470,7 @@ export default function Navbar() {
           icon: FaPhoneVolume,
           path: '/ai-calling',
           isDirect: true,
+          badge: 'Soon',
           
         }
       ],
@@ -481,7 +482,7 @@ export default function Navbar() {
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'AI' },
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
       ]
     },
     {
@@ -558,6 +559,7 @@ export default function Navbar() {
           icon: FaPhoneVolume,
           path: '/ai-calling',
           isDirect: true,
+          badge: 'Soon',
         },
         ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [{
           id: 'performance',
@@ -577,7 +579,7 @@ export default function Navbar() {
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'AI' },
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
         ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [
           { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
           { label: 'Report', path: '/reports', icon: FaChartPie },
@@ -662,7 +664,7 @@ export default function Navbar() {
       icon: FaBullhorn,
       items: [
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume },
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
       ]
     }] : []),
     ...(canAccessDigitalCalendar(user) ? [{
@@ -746,6 +748,7 @@ export default function Navbar() {
           icon: FaPhoneVolume,
           path: '/ai-calling',
           isDirect: true,
+          badge: 'Soon',
         },
         ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [{
           id: 'performance',
@@ -765,7 +768,7 @@ export default function Navbar() {
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'AI' },
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
         ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [
           { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
           { label: 'Report', path: '/reports', icon: FaChartPie },
@@ -776,7 +779,7 @@ export default function Navbar() {
       icon: FaBullhorn,
       items: [
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon, badge: 'Assigned Leads' },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'AI' }
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' }
       ]
     },
     {
