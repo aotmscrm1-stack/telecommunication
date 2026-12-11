@@ -144,8 +144,15 @@ const leadSchema = new mongoose.Schema({
   lastWaBroadcastAt: { type: Date, default: null },
   lastWaAgentReplyAt: { type: Date, default: null },
   // =================================================================================
+
+  // ── Recycle bin (soft delete) ──────────────────────────────────────────────
+  // Deleted leads keep all their data and can be restored from the Lead Bin.
+  deletedAt: { type: Date, default: null },
+  deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  deleteReason: { type: String, default: '' },
 }, { timestamps: true });
 
+leadSchema.index({ deletedAt: 1 });
 leadSchema.index({ phone: 1 });
 leadSchema.index({ assignedTo: 1 });
 leadSchema.index({ status: 1 });
@@ -158,5 +165,30 @@ leadSchema.index({ lastWaMessageAt: -1 }); // NEW — inbox list ordering
 leadSchema.index({ lastWaInboundAt: -1 }); // NEW — derived Pending lookups
 leadSchema.index({ lastWaBroadcastAt: -1 }); // NEW — inbox All tab bucket
 leadSchema.index({ lastWaAgentReplyAt: -1 }); // NEW — inbox Replies tab bucket
+
+// ── Recycle bin: hide binned leads everywhere by default ──────────────────────
+// Every query and aggregation on leads skips binned ones unless it opts in with
+// .setOptions({ includeDeleted: true }) (queries) or
+// Lead.aggregate(pipeline).option({ includeDeleted: true }) (aggregations).
+const BIN_QUERY_HOOKS = [
+  'find', 'findOne', 'findOneAndUpdate', 'findOneAndReplace', 'findOneAndDelete',
+  'countDocuments', 'count', 'distinct', 'updateOne', 'updateMany', 'deleteOne', 'deleteMany',
+];
+
+leadSchema.pre(BIN_QUERY_HOOKS, function hideBinned() {
+  if (this.getOptions().includeDeleted) return;
+  const filter = this.getFilter() || {};
+  if (Object.prototype.hasOwnProperty.call(filter, 'deletedAt')) return;
+  this.where({ deletedAt: null });
+});
+
+leadSchema.pre('aggregate', function hideBinnedInAggregate() {
+  if (this.options && this.options.includeDeleted) return;
+  const pipeline = this.pipeline();
+  const first = pipeline[0] && Object.keys(pipeline[0])[0];
+  // These stages must stay first; match right after them instead.
+  const mustBeFirst = ['$geoNear', '$search', '$searchMeta', '$vectorSearch', '$collStats', '$indexStats'];
+  pipeline.splice(mustBeFirst.includes(first) ? 1 : 0, 0, { $match: { deletedAt: null } });
+});
 
 module.exports = mongoose.model('Lead', leadSchema);

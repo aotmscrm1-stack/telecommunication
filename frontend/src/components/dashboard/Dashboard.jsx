@@ -12,7 +12,7 @@ import geoTracker from '../../services/geoTracker';
 import LiveMap from '../tracking/LiveMap';
 import StatusBadge from '../common/StatusBadge';
 import AnalyticsBento from '../ui/analytics-bento';
-import TeamLanyardRail from '../ui/team-lanyard-rail';
+import TeamRoster from './TeamRoster';
 import GradientWaves from './GradientWaves';
 import EmployeeProfileModal from './EmployeeProfileModal';
 import DemoBookingsPanel from './DemoBookingsPanel';
@@ -201,86 +201,26 @@ function TeamMembersCard({
   const [activeLanyardIndex, setActiveLanyardIndex] = useState(null);
   const [flippedLanyardIndex, setFlippedLanyardIndex] = useState(null);
 
-  const fallbackEmployees = [
-    {
-      _id: 'tm-1',
-      employeeId: 'AOTMS-01',
-      name: 'Jaiden Keebler',
-      role: 'UI/UX Designer',
-      department: 'Design & Product',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=240&auto=format&fit=crop&q=80',
-      email: 'jaiden.k@aotms.com',
-      phone: '+91 98765 43210',
-      approvalStatus: 'accepted',
-    },
-    {
-      _id: 'tm-2',
-      employeeId: 'AOTMS-02',
-      name: 'Norris Shields',
-      role: 'Web developer',
-      department: 'Engineering',
-      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&auto=format&fit=crop&q=80',
-      email: 'norris.s@aotms.com',
-      phone: '+91 98765 43211',
-      approvalStatus: 'accepted',
-    },
-    {
-      _id: 'tm-3',
-      employeeId: 'AOTMS-03',
-      name: 'Savanah Hegmann',
-      role: 'Frontend developer',
-      department: 'Engineering',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&auto=format&fit=crop&q=80',
-      email: 'savanah.h@aotms.com',
-      phone: '+91 98765 43212',
-      approvalStatus: 'accepted',
-    },
-    {
-      _id: 'tm-4',
-      employeeId: 'AOTMS-04',
-      name: 'Marcus Vance',
-      role: 'Product Specialist',
-      department: 'Product Strategy',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&auto=format&fit=crop&q=80',
-      email: 'marcus.v@aotms.com',
-      phone: '+91 98765 43213',
-      approvalStatus: 'accepted',
-    },
-  ];
-
+  // Real staff only: no placeholder people, photos, emails or phone numbers.
   const fullList = useMemo(() => {
-    if (employees && employees.length > 0) {
-      const realList = employees.map((e, idx) => {
-        const fb = fallbackEmployees[idx % fallbackEmployees.length];
-        return {
-          _id: e._id || `emp-${idx}`,
-          employeeId: e.employeeId || e.raw?.employeeId || fb.employeeId || `AOTMS-${String(idx + 1).padStart(2, '0')}`,
-          name: e.name || fb.name,
-          displayName: e.displayName || e.name || fb.name,
-          role: e.designation || e.role || fb.role,
-          designation: e.designation || fb.role,
-          department: e.department || fb.department,
-          avatar: (e.avatar && typeof e.avatar === 'string' && e.avatar.trim() !== '') ? e.avatar : fb.avatar,
-          email: e.email || `${(e.name || fb.name).toLowerCase().replace(/\s+/g, '.')}@aotms.com`,
-          phone: e.phone || '+91 98765 43210',
-          status: e.status || (e.isOnline ? 'Online' : 'Active'),
-          approvalStatus: e.approvalStatus || e.raw?.approvalStatus || 'pending',
-          raw: e,
-        };
-      });
-
-      realList.sort((a, b) => sortEmployeesByCode(a.employeeId, b.employeeId, a.name, b.name));
-
-      if (realList.length < 4) {
-        const padded = [...realList];
-        for (let i = realList.length; i < 4; i++) {
-          padded.push(fallbackEmployees[i]);
-        }
-        return padded;
-      }
-      return realList;
-    }
-    return fallbackEmployees;
+    const realList = (employees || []).map((e, idx) => ({
+      ...e,
+      _id: e._id || `emp-${idx}`,
+      employeeId: e.employeeId || e.raw?.employeeId || '',
+      name: e.name || e.displayName || 'Staff member',
+      displayName: e.displayName || e.name || 'Staff member',
+      role: e.designation || e.role || '',
+      designation: e.designation || e.role || '',
+      department: e.department || '',
+      avatar: (e.avatar && typeof e.avatar === 'string' && e.avatar.trim() !== '') ? e.avatar : '',
+      email: e.email || '',
+      phone: e.phone || '',
+      status: e.status || (e.isOnline ? 'Online' : 'Active'),
+      approvalStatus: e.approvalStatus || e.raw?.approvalStatus || 'pending',
+      raw: e,
+    }));
+    realList.sort((a, b) => sortEmployeesByCode(a.employeeId, b.employeeId, a.name, b.name));
+    return realList;
   }, [employees]);
 
   // Overall counts for size metrics
@@ -314,9 +254,7 @@ function TeamMembersCard({
         name: emp.name || emp.displayName || 'Staff Member',
         role: empRole,
         team: `AOTMS · ${empDept} (${emp.employeeId || 'ID'})`,
-        image: (emp.avatar && typeof emp.avatar === 'string' && emp.avatar.trim() !== '')
-          ? emp.avatar
-          : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=320&auto=format&fit=crop&q=80',
+        image: (emp.avatar && typeof emp.avatar === 'string' && emp.avatar.trim() !== '') ? emp.avatar : '',
         bio: `${emp.name} is a staff member in ${empDept}. Status: ${statusLabel}. Employee ID: ${emp.employeeId || 'AOTMS'}.`,
         tags: [
           empDept,
@@ -475,13 +413,13 @@ function TeamMembersCard({
               onClick={() => setViewMode('lanyard')}
               className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 viewMode === 'lanyard'
-                  ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs'
+                  ? 'bg-slate-900 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="Interactive 3D Lanyard Badges Rail"
+              title="Team roster with today's status and calls"
             >
               <FaIdBadge className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Lanyard Rail</span>
+              <span className="hidden sm:inline">Roster</span>
             </button>
             <button
               type="button"
@@ -561,69 +499,15 @@ function TeamMembersCard({
 
       {/* ── TEAM CONTENT: Lanyard Rail (Default Style) or Cards Row ───── */}
       {activeTotal > 0 && viewMode === 'lanyard' && (
-        <div className="mt-3 rounded-[24px] bg-white/80 border border-slate-200/70 shadow-xs overflow-hidden">
-          <TeamLanyardRail
-            items={lanyardMembers}
-            autoplay={false}
-            active={activeLanyardIndex}
-            onActiveChange={setActiveLanyardIndex}
-            flipped={flippedLanyardIndex}
-            onFlippedChange={setFlippedLanyardIndex}
-            eyebrow="Interactive Staff Badges"
-            heading="Team Lanyard Rail"
-            caption={
-              selectedLanyardMember
-                ? `${selectedLanyardMember.name} — ${selectedLanyardMember.role} (${selectedLanyardMember.department || 'AOTMS'})`
-                : "Brush along the rail to meet someone, pull a badge down, click to flip it."
-            }
-            action={
-              selectedLanyardMember && (
-                <div className="flex items-center gap-2 mt-1 flex-wrap justify-center">
-                  <button
-                    type="button"
-                    onClick={() => onSelectEmployee?.(selectedLanyardMember.raw || selectedLanyardMember)}
-                    className="inline-flex items-center gap-2 rounded-full bg-slate-900 hover:bg-orange-600 text-white px-4 py-2 text-xs font-bold shadow-sm transition-all cursor-pointer hover:shadow-md"
-                  >
-                    <FaEye className="w-3.5 h-3.5 text-orange-400" />
-                    <span>View Profile</span>
-                  </button>
-                  {isAdmin && onMapEmployee && (
-                    <button
-                      type="button"
-                      onClick={() => onMapEmployee?.(selectedLanyardMember.raw || selectedLanyardMember)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3.5 py-2 text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <FaMapLocationDot className="w-3.5 h-3.5 text-sky-600" />
-                      <span>Locate</span>
-                    </button>
-                  )}
-                  {selectedLanyardMember.approvalStatus === 'pending' && isAdmin && (
-                    <button
-                      type="button"
-                      onClick={(e) => handleQuickAccept(selectedLanyardMember, e)}
-                      disabled={processingId === selectedLanyardMember._id}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm transition-all cursor-pointer"
-                    >
-                      <FaCircleCheck className="w-3.5 h-3.5" />
-                      <span>Approve Staff</span>
-                    </button>
-                  )}
-                  {selectedLanyardMember.approvalStatus === 'pending' && isAdmin && (
-                    <button
-                      type="button"
-                      onClick={(e) => handleOpenReject(selectedLanyardMember, e)}
-                      disabled={processingId === selectedLanyardMember._id}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3.5 py-2 text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <FaXmark className="w-3.5 h-3.5 text-rose-600" />
-                      <span>Reject</span>
-                    </button>
-                  )}
-                </div>
-              )
-            }
-          />
-        </div>
+        <TeamRoster
+          employees={filteredList}
+          isAdmin={isAdmin}
+          processingId={processingId}
+          onView={(emp) => onSelectEmployee?.(emp)}
+          onLocate={onMapEmployee ? (emp) => onMapEmployee(emp) : undefined}
+          onApprove={handleQuickAccept}
+          onReject={handleOpenReject}
+        />
       )}
 
       {activeTotal > 0 && viewMode === 'cards' && (
@@ -1753,10 +1637,10 @@ export default function Dashboard() {
         Icon: FaHeadset,
         iconBg: 'rgba(2, 132, 199, 0.10)',
         iconColor: '#0284c7',
-        company: 'Cloud Telephony',
-        timeAgo: "Today's logs",
+        company: 'Tele-calling',
+        timeAgo: "Today's calls",
         title: 'Voice Call Outreach',
-        tags: ['VoIP Live', `${vCallers} Staff Active`],
+        tags: ['Tele-calling team', 'From call recordings'],
         value: `${vToday} Calls`,
         subtitle: `${vTotal} total calls logged`,
         btnLabel: 'Dialer',

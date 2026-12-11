@@ -139,7 +139,7 @@ export default function Contacts({ onOpenBlast }) {
 
   const getApiBase = () => {
     if (import.meta.env.VITE_API_URL) {
-      return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
+      return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '').replace(/\/+$/, '');
     }
     if (import.meta.env.VITE_API_BASE_URL) {
       return import.meta.env.VITE_API_BASE_URL;
@@ -522,7 +522,7 @@ export default function Contacts({ onOpenBlast }) {
       )}
 
       {/* Header Bar */}
-      <div className="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div className="crm-hero p-4 sm:p-5 rounded-xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-2xs shrink-0">
             <BookUser className="w-4 h-4" />

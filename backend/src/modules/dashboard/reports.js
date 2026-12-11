@@ -510,13 +510,12 @@ router.get('/lead-view-filters', protect, async (req, res) => {
 router.get('/employees-live-activity', protect, authorize('manager', 'admin'), async (req, res) => {
   try {
     const nowUtc = new Date();
-    const todayDateObj = new Date(nowUtc.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-
-    const yesterdayDateObj = new Date(todayDateObj);
-    yesterdayDateObj.setDate(yesterdayDateObj.getDate() - 1);
-
-    const tomorrowDateObj = new Date(todayDateObj);
-    tomorrowDateObj.setDate(tomorrowDateObj.getDate() + 1);
+    // getLocalDateAndDay() converts to India time itself, so pass real instants.
+    // (Converting first added +5:30 twice: after 18:30 IST "today" became tomorrow.)
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const todayDateObj = nowUtc;
+    const yesterdayDateObj = new Date(nowUtc.getTime() - DAY_MS);
+    const tomorrowDateObj = new Date(nowUtc.getTime() + DAY_MS);
 
     const { dateStr: todayStr, dayStr: todayDay } = getLocalDateAndDay(todayDateObj);
     const { dateStr: yesterdayStr, dayStr: yesterdayDay } = getLocalDateAndDay(yesterdayDateObj);
@@ -843,13 +842,12 @@ router.get('/employee-call-records/:employeeId', protect, authorize('manager', '
     if (!user) return res.status(404).json({ ok: false, message: 'Employee not found' });
 
     const nowUtc = new Date();
-    const todayDateObj = new Date(nowUtc.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-
-    const yesterdayDateObj = new Date(todayDateObj);
-    yesterdayDateObj.setDate(yesterdayDateObj.getDate() - 1);
-
-    const tomorrowDateObj = new Date(todayDateObj);
-    tomorrowDateObj.setDate(tomorrowDateObj.getDate() + 1);
+    // getLocalDateAndDay() converts to India time itself, so pass real instants.
+    // (Converting first added +5:30 twice: after 18:30 IST "today" became tomorrow.)
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const todayDateObj = nowUtc;
+    const yesterdayDateObj = new Date(nowUtc.getTime() - DAY_MS);
+    const tomorrowDateObj = new Date(nowUtc.getTime() + DAY_MS);
 
     const { dateStr: todayStr, dayStr: todayDay } = getLocalDateAndDay(todayDateObj);
     const { dateStr: yesterdayStr, dayStr: yesterdayDay } = getLocalDateAndDay(yesterdayDateObj);

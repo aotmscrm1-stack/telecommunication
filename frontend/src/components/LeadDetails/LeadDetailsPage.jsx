@@ -2226,7 +2226,7 @@ export default function LeadDetailsPage({
   };
 
   const handleDeleteLead = async () => {
-    if (!confirm('Are you sure you want to delete this lead? This action cannot be undone.')) return;
+    if (!confirm('Move this lead to the Lead Bin? You can restore it later from Marketing → Leads → Lead Bin.')) return;
     try {
       const targetMetaId = metaLeadId || (isMeta ? id : null);
       if (targetMetaId) {

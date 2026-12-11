@@ -498,6 +498,88 @@ router.post('/', protect, async (req, res) => {
 });
 
 // GET /api/leads/random — Fetch a random lead document and ID
+// ── Lead Bin (recycle bin) ──────────────────────────────────────────────────
+// Deleted leads are kept with deletedAt set and can be restored. Only admins
+// can empty the bin permanently.
+const BIN_FILTER = { deletedAt: { $ne: null } };
+const asIdList = (ids) => (Array.isArray(ids) ? ids : [ids])
+  .filter((id) => mongoose.Types.ObjectId.isValid(id))
+  .map((id) => new mongoose.Types.ObjectId(String(id)));
+
+// GET /api/leads/bin?page=&limit=&search=
+router.get('/bin', protect, authorize('manager', 'admin'), async (req, res) => {
+  try {
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 200);
+    const filter = { ...BIN_FILTER };
+    if (req.query.search) {
+      const rx = new RegExp(String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ name: rx }, { phone: rx }, { email: rx }];
+    }
+    const [leads, total] = await Promise.all([
+      Lead.find(filter)
+        .setOptions({ includeDeleted: true })
+        .sort({ deletedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .select('name phone email status leadSource assignedTo deletedAt deletedBy deleteReason createdAt totalCalls')
+        .populate('assignedTo', 'name')
+        .populate('deletedBy', 'name')
+        .lean(),
+      Lead.countDocuments(filter).setOptions({ includeDeleted: true }),
+    ]);
+    res.json({ leads, total, page, pages: Math.ceil(total / limit) });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/leads/bin/move  { ids: [], reason } — move leads to the bin
+router.post('/bin/move', protect, authorize('manager', 'admin'), async (req, res) => {
+  try {
+    const ids = asIdList(req.body.ids);
+    if (!ids.length) return res.status(400).json({ message: 'No leads selected' });
+    const result = await Lead.updateMany(
+      { _id: { $in: ids } },
+      { $set: { deletedAt: new Date(), deletedBy: req.user._id, deleteReason: String(req.body.reason || '').slice(0, 200) } }
+    );
+    res.json({ moved: result.modifiedCount });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/leads/bin/restore  { ids: [] } — put leads back
+router.post('/bin/restore', protect, authorize('manager', 'admin'), async (req, res) => {
+  try {
+    const ids = asIdList(req.body.ids);
+    if (!ids.length) return res.status(400).json({ message: 'No leads selected' });
+    const result = await Lead.updateMany(
+      { _id: { $in: ids }, ...BIN_FILTER },
+      { $set: { deletedAt: null, deletedBy: null, deleteReason: '' } }
+    ).setOptions({ includeDeleted: true });
+    res.json({ restored: result.modifiedCount });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/leads/bin/purge  { ids: [] } — permanently delete (admin only)
+router.post('/bin/purge', protect, authorize('admin'), async (req, res) => {
+  try {
+    const ids = asIdList(req.body.ids);
+    if (!ids.length) return res.status(400).json({ message: 'No leads selected' });
+    const result = await Lead.deleteMany({ _id: { $in: ids }, ...BIN_FILTER }).setOptions({ includeDeleted: true });
+    try {
+      const Notification = require('../../../database/models/Notification');
+      await Notification.deleteMany({ lead: { $in: ids } });
+    } catch (_) {}
+    res.json({ purged: result.deletedCount });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 router.get('/random', protect, async (req, res) => {
   try {
     const CallRecording = require('../../../database/models/CallRecording');
@@ -1206,15 +1288,13 @@ router.put('/:id/status', protect, async (req, res) => {
 // DELETE /api/leads/clear-all — Empty all leads (Admin & Manager Only)
 router.delete('/clear-all', protect, authorize('admin', 'manager'), async (req, res) => {
   try {
-    const leadDel = await Lead.deleteMany({});
-    const followupDel = await FollowUp.deleteMany({});
-    emitCrmSync(CRM_EVENTS.LEADS_CHANGED, { action: 'clearAll' });
-    emitCrmSync(CRM_EVENTS.KPIS_CHANGED);
+    // Moves every lead to the Lead Bin (restorable) instead of erasing them.
+    const leadDel = await Lead.updateMany({}, { $set: { deletedAt: new Date(), deletedBy: req.user._id, deleteReason: 'Clear all' } });
     res.json({
       success: true,
-      message: `Cleared all ${leadDel.deletedCount} leads from the database.`,
-      deletedCount: leadDel.deletedCount,
-      followupsDeleted: followupDel.deletedCount
+      message: `Moved all ${leadDel.modifiedCount} leads to the Lead Bin.`,
+      deletedCount: leadDel.modifiedCount,
+      followupsDeleted: 0
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -1280,12 +1360,12 @@ router.delete('/:id', protect, authorize('employee', 'caller', 'manager', 'admin
     if ((req.user.role === 'employee' || req.user.role === 'caller') && lead.assignedTo?.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'You can only delete leads assigned to you' });
     }
-    await Lead.findByIdAndDelete(req.params.id);
-    try {
-      const Notification = require('../../../database/models/Notification');
-      await Notification.deleteMany({ lead: req.params.id });
-    } catch (_) {}
-    res.json({ message: 'Lead deleted' });
+    // Move to the Lead Bin instead of deleting; restore from /api/leads/bin.
+    lead.deletedAt = new Date();
+    lead.deletedBy = req.user._id;
+    lead.deleteReason = String(req.body?.reason || '').slice(0, 200);
+    await lead.save();
+    res.json({ message: 'Lead moved to bin', binned: true });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
