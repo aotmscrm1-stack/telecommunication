@@ -1,51 +1,20 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaMicrophoneLines, FaPlay, FaStop } from 'react-icons/fa6';
+import voiceDemoLines from './voiceDemoLines.json';
 
 /**
- * Demo of the upcoming AI voice agent. Uses the browser's built-in speech
- * synthesis (no server, no cost) to speak a sample counselling call in several
- * languages. The waveform only moves while the agent is speaking and the live
- * caption shows what is being said.
+ * Demo of the upcoming AI voice agent, speaking a sample counselling call in
+ * several languages with a live caption.
  *
- * Voice quality and which languages are available depend on the visitor's
- * browser/OS. Languages without an installed voice are still captioned but
- * marked "no voice on this device".
+ * Audio: each line plays a pre-recorded natural voice file from
+ *   public/voice-demo/<lang>-<n>.mp3   (e.g. te-IN-1.mp3, te-IN-2.mp3)
+ * generated once with a neural TTS service (see
+ * backend/scripts/generate-voice-demo.js). If a file is missing, the line falls
+ * back to the browser's built-in speech voice so the demo still works.
  */
 
-const LANGUAGES = [
-  {
-    code: 'en-IN',
-    label: 'English',
-    lines: [
-      'Hello! This is Priya, calling from your institute about the course enquiry you made.',
-      'Are you looking for a weekday batch or a weekend batch?',
-    ],
-  },
-  {
-    code: 'hi-IN',
-    label: 'हिन्दी',
-    lines: [
-      'नमस्ते! मैं प्रिया बोल रही हूँ। आपने हमारे कोर्स के बारे में पूछा था।',
-      'क्या आप इस हफ़्ते फ्री डेमो क्लास में आना चाहेंगे?',
-    ],
-  },
-  {
-    code: 'te-IN',
-    label: 'తెలుగు',
-    lines: [
-      'నమస్కారం! నేను ప్రియ మాట్లాడుతున్నాను. మీరు మా కోర్సు గురించి అడిగారు.',
-      'ఈ వారం ఉచిత డెమో క్లాస్‌కి రాగలరా?',
-    ],
-  },
-  {
-    code: 'ta-IN',
-    label: 'தமிழ்',
-    lines: [
-      'வணக்கம்! நான் பிரியா பேசுகிறேன். எங்கள் கோர்ஸ் பற்றி கேட்டிருந்தீர்கள்.',
-    ],
-  },
-];
+const LANGUAGES = voiceDemoLines;
 
 const BARS = Array.from({ length: 32 }, (_, i) => i);
 
@@ -82,13 +51,36 @@ export default function VoiceAgentDemo() {
 
   const stop = useCallback(() => {
     runId.current += 1;
+    if (audioRef.current) { try { audioRef.current.pause(); } catch (_) {} audioRef.current = null; }
     if (hasSpeech()) window.speechSynthesis.cancel();
     setSpeaking(false);
     setMissing(false);
   }, []);
 
-  const speakLine = (text, code, id) => new Promise((resolve) => {
-    if (id !== runId.current) return resolve(false);
+  const audioRef = useRef(null);
+
+  const playFile = (src, id) => new Promise((resolve) => {
+    const audio = new Audio(src);
+    audioRef.current = audio;
+    let started = false;
+    audio.onplaying = () => { started = true; };
+    audio.onended = () => resolve(id === runId.current ? 'ok' : 'stopped');
+    audio.onerror = () => resolve(started ? (id === runId.current ? 'ok' : 'stopped') : 'missing');
+    audio.play().catch(() => resolve('missing'));
+  });
+
+  const speakLine = async (text, code, id, lineNo) => {
+    if (id !== runId.current) return false;
+    setCaption(text);
+    setMissing(false);
+    const result = await playFile(`/voice-demo/${code}-${lineNo}.mp3`, id);
+    if (result === 'ok') return true;
+    if (result === 'stopped') return false;
+    return speakWithBrowser(text, code, id);
+  };
+
+  const speakWithBrowser = (text, code, id) => new Promise((resolve) => {
+    if (id !== runId.current || !hasSpeech()) return resolve(false);
     const voice = pickVoice(voices, code);
     setCaption(text);
     setMissing(!voice);
@@ -108,10 +100,6 @@ export default function VoiceAgentDemo() {
   });
 
   const play = async (startIdx = 0, onlyOne = false) => {
-    if (!hasSpeech()) {
-      setCaption('Voice playback is not supported in this browser.');
-      return;
-    }
     stop();
     const id = runId.current;
     setSpeaking(true);
@@ -119,8 +107,8 @@ export default function VoiceAgentDemo() {
     for (const i of order) {
       if (id !== runId.current) return;
       setLangIdx(i);
-      for (const line of LANGUAGES[i].lines) {
-        const ok = await speakLine(line, LANGUAGES[i].code, id);
+      for (const [n, line] of LANGUAGES[i].lines.entries()) {
+        const ok = await speakLine(line, LANGUAGES[i].code, id, n + 1);
         if (!ok) return;
       }
     }
