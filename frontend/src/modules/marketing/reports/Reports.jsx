@@ -12,6 +12,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, Area, AreaChart
 } from 'recharts';
+import PremiumStat from '../../../components/common/PremiumStat';
 
 // ── Sunset Warm Marketing Palette ─────────────────────────────────────────────
 const O = {
@@ -78,40 +79,7 @@ function fmtDuration(sec) {
 
 // ── Metric Stat Card ──────────────────────────────────────────────────────────
 function StatCard({ icon: Icon, label, value, sub, theme = 'orange' }) {
-  const themes = {
-    orange: { bg: '#fff0e8', text: O.deep, border: '#ffd8be' },
-    green:  { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0' },
-    blue:   { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe' },
-    purple: { bg: '#fdf4ff', text: '#9333ea', border: '#f5d0fe' },
-  };
-  const t = themes[theme] || themes.orange;
-
-  return (
-    <div
-      className="p-4 rounded-2xl border bg-white shadow-sm transition-transform hover:-translate-y-0.5"
-      style={{ borderColor: O.line }}
-    >
-      <div className="flex items-start justify-between">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ background: t.bg, border: `1px solid ${t.border}`, color: t.text }}
-        >
-          <Icon className="w-5 h-5" />
-        </div>
-        <span className="text-[11px] font-semibold text-stone-400 bg-stone-50 px-2 py-0.5 rounded-md border border-stone-100">
-          {sub}
-        </span>
-      </div>
-      <div className="mt-3">
-        <div className="text-2xl font-black" style={{ color: O.ink }}>
-          {value}
-        </div>
-        <div className="text-xs font-semibold text-stone-500 mt-0.5">
-          {label}
-        </div>
-      </div>
-    </div>
-  );
+  return <PremiumStat icon={Icon} label={label} value={value} hint={sub} tone={theme} />;
 }
 
 // ── Leaderboard Tab Component ─────────────────────────────────────────────────

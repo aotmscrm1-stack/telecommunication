@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import AotmsSpinner from '../../../components/common/AotmsSpinner';
+import PremiumStat from '../../../components/common/PremiumStat';
+import { FaPhone, FaClock, FaIndianRupeeSign, FaUsers } from 'react-icons/fa6';
 
 const PURPLE = 'var(--theme-primary)';
 const PURPLE_LIGHT = 'var(--theme-surface-tint2)';
@@ -373,17 +375,13 @@ export default function Leaderboard() {
       {!loading && filtered.length > 0 && (
         <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
           {[
-            { icon: '📞', label: 'Total Calls', value: totalCalls, color: PURPLE },
-            { icon: '⏱️', label: 'Total Duration', value: fmtDuration(totalDuration), color: '#0891b2' },
-            { icon: '💰', label: 'Total Sales', value: totalSales, color: GREEN },
-            { icon: '👥', label: 'Active Employees', value: filtered.length, color: 'var(--theme-primary)' },
+            { icon: FaPhone, label: 'Total Calls', value: totalCalls, tone: 'orange' },
+            { icon: FaClock, label: 'Total Talk Time', value: fmtDuration(totalDuration), tone: 'blue' },
+            { icon: FaIndianRupeeSign, label: 'Total Sales', value: totalSales, tone: 'green' },
+            { icon: FaUsers, label: 'Active Callers', value: filtered.length, tone: 'purple' },
           ].map(s => (
-            <div key={s.label} style={{ flex: '1 1 120px', background: '#fff', border: '1px solid var(--theme-border-tint)', borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12, maxWidth: '100%', overflow: 'hidden', boxSizing: 'border-box' }}>
-              <span style={{ fontSize: 22 }}>{s.icon}</span>
-              <div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: s.color }}>{s.value}</div>
-                <div style={{ fontSize: 11, color: TEXT_MUTED, fontWeight: 500 }}>{s.label}</div>
-              </div>
+            <div key={s.label} style={{ flex: '1 1 180px', minWidth: 0 }}>
+              <PremiumStat icon={s.icon} label={s.label} value={s.value} tone={s.tone} />
             </div>
           ))}
         </div>

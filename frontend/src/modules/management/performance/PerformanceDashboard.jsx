@@ -26,6 +26,7 @@ import {
 import { useAuth } from '../../../context/AuthContext';
 import AotmsSpinner from '../../../components/common/AotmsSpinner';
 import { performanceAPI } from '../../../services/api';
+import PremiumStat from '../../../components/common/PremiumStat';
 
 const PRIMARY_COLOR = '#1677C8';
 
@@ -1146,24 +1147,16 @@ export default function PerformanceDashboard() {
           const active = activeFilter === key;
           const t = cardTones[tone];
           return (
-            <button
+            <PremiumStat
               key={key}
+              icon={Icon}
+              label={label}
+              value={value}
+              hint={hint}
+              tone={{ slate: 'slate', emerald: 'green', rose: 'rose', amber: 'amber', purple: 'purple' }[tone]}
               onClick={() => setActiveFilter(active ? 'ALL' : key)}
-              className={`group rounded-xl border bg-white p-4 text-left transition ${
-                active
-                  ? `shadow-sm ring-2 ${t.ring}`
-                  : 'border-slate-200 hover:border-slate-300 hover:shadow-sm'
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                  {label}
-                </span>
-                <Icon className={`h-4 w-4 ${t.icon}`} />
-              </div>
-              <div className={`mt-2 text-2xl font-bold ${t.text}`}>{value}</div>
-              <div className="mt-0.5 truncate text-[11px] text-slate-400">{hint}</div>
-            </button>
+              className={active ? `ring-2 ${t.ring}` : ''}
+            />
           );
         })}
       </div>

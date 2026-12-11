@@ -2268,7 +2268,7 @@ export default function CallRecordings() {
             )}
           </div>
           <p style={{ fontSize: '13px', color: C.textSoft, margin: '4px 0 0 0' }}>
-            Digital Calendar sidebar filters & structured Call Records Table with real-time audio playback, caller tags, and AI Whisper transcript.
+            Every call recorded on your team's phones, with playback, lead linking and AI transcripts.
           </p>
         </div>
 
