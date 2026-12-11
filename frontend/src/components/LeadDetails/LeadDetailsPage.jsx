@@ -2197,6 +2197,7 @@ export default function LeadDetailsPage({
       // Meta leads store the demo on their own record, so the date/mode is not lost.
       await metaLeadsAPI.update(targetMetaId, {
         status: 'Demo Scheduled',
+        callOutcome: 'Demo Scheduled',
         note: demoNote,
         demoScheduledDate: demoScheduledDate.toISOString(),
         demoMode,
@@ -2297,6 +2298,8 @@ export default function LeadDetailsPage({
       ? 'Audio Recording'
       : item._followup
       ? 'Call Back reminder'
+      : item._demo
+      ? 'Scheduled Demo'
       : (item.isMetaNote ? 'Campaign Note' : 'Lead Note');
 
     if (!window.confirm(`Are you sure you want to delete this ${itemLabel}? This action cannot be undone.`)) {
@@ -2882,15 +2885,13 @@ export default function LeadDetailsPage({
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5">
             {[
               { icon: Phone, label: 'CALL NOW', action: () => setShowInitiateCallModal(true), bg: 'bg-emerald-50 hover:bg-emerald-100/90 text-emerald-800 border border-emerald-300 shadow-2xs', iconColor: 'text-emerald-700', disabled: isBlocked },
               { icon: Clock, label: 'CALLBACK LATER', action: () => setShowCallbackModal(true), bg: 'bg-sky-50 hover:bg-sky-100/90 text-sky-800 border border-sky-300 shadow-2xs', iconColor: 'text-sky-700', disabled: isBlocked },
               { icon: MessageCircle, label: 'SEND TEMPLATE', action: () => setShowSendTemplateModal(true), bg: 'bg-teal-50 hover:bg-teal-100/90 text-teal-800 border border-teal-300 shadow-2xs', iconColor: 'text-teal-700', disabled: isBlocked },
-              // Meta Leads quick action is Demo (its own form); regular leads keep Add Note.
-              isMeta
-                ? { icon: Calendar, label: 'DEMO', action: () => setShowDemoModal(true), bg: 'bg-indigo-50 hover:bg-indigo-100/90 text-indigo-800 border border-indigo-300 shadow-2xs', iconColor: 'text-indigo-700', disabled: isBlocked }
-                : { icon: Plus, label: 'ADD NOTE', action: () => setShowNoteModal(true), bg: 'bg-blue-50 hover:bg-blue-100/90 text-blue-800 border border-blue-300 shadow-2xs', iconColor: 'text-blue-700', disabled: isBlocked },
+              { icon: Calendar, label: 'DEMO', action: () => setShowDemoModal(true), bg: 'bg-indigo-50 hover:bg-indigo-100/90 text-indigo-800 border border-indigo-300 shadow-2xs', iconColor: 'text-indigo-700', disabled: isBlocked },
+              { icon: Plus, label: 'ADD NOTE', action: () => setShowNoteModal(true), bg: 'bg-blue-50 hover:bg-blue-100/90 text-blue-800 border border-blue-300 shadow-2xs', iconColor: 'text-blue-700', disabled: isBlocked },
             ].map(({ icon: Icon, label, action, bg, iconColor, disabled }) => (
               <motion.button
                 key={label}
@@ -2907,7 +2908,7 @@ export default function LeadDetailsPage({
           </div>
         </div>
 
-        {/* ─── Down: Activity & Calling History (Only Notes, Call Back, Audio Record) ─── */}
+        {/* ─── Down: Activity & Calling History (Notes, Demo, Call Back, Audio Record) ─── */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
             <div>
@@ -2915,53 +2916,102 @@ export default function LeadDetailsPage({
                 <Clock className="w-4 h-4 text-blue-600" /> Activity & Calling History
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Notes, scheduled callbacks, and call audio recordings
+                Scheduled demos, notes, callbacks, and call audio recordings
               </p>
             </div>
           </div>
 
           {(() => {
-            // 1. NOTES: Combine candidate/lead remarks, agent notes, and campaign notes (deduplicated)
-            const metaCallNotes = (lead.callNotes || metaLeadData?.callNotes || [])
+            const isDemoEntry = (text, outcome) => {
+              const t = String(text || '').trim().toLowerCase();
+              const o = String(outcome || '').trim().toLowerCase();
+              return o === 'demo scheduled' || t.startsWith('demo scheduled');
+            };
+
+            // 1. Combine Meta callNotes and Regular activities (excluding status_change)
+            const metaEntries = (lead.callNotes || metaLeadData?.callNotes || [])
               .filter(cn => cn
                 && String(cn.outcome || '').toLowerCase() !== 'status_change'
                 && !String(cn.note || '').toLowerCase().startsWith('status changed'))
-              .map((cn, idx) => ({
-                _id: cn._id || `meta-note-${idx}`,
-                type: 'note',
-                description: String(cn.note || cn.outcome || 'Note recorded'),
-                createdAt: cn.date,
-                // Legacy rows stored a role label in `userName`; the populated user wins.
-                performedBy: { name: personDisplayName(cn.user) || personDisplayName(cn.userName) || 'Agent' },
-                isMetaNote: true,
-              }));
+              .map((cn, idx) => {
+                const desc = String(cn.note || cn.outcome || 'Note recorded');
+                const isDemo = isDemoEntry(desc, cn.outcome);
+                return {
+                  _id: cn._id || `meta-note-${idx}`,
+                  _demo: isDemo,
+                  type: isDemo ? 'demo' : 'note',
+                  description: desc,
+                  createdAt: cn.date,
+                  // Legacy rows stored a role label in `userName`; the populated user wins.
+                  performedBy: { name: personDisplayName(cn.user) || personDisplayName(cn.userName) || 'Agent' },
+                  isMetaNote: true,
+                };
+              });
 
-            const regularNotes = (lead.activities || [])
+            const regularEntries = (lead.activities || [])
               .filter(a => a.type === 'note')
               .filter(a => !String(a.description || a.note || '').toLowerCase().startsWith('status changed'))
-              .map((a, idx) => ({
-                ...a,
-                _id: a._id || `reg-note-${idx}`,
-                type: 'note',
-                description: String(a.description || a.note || 'Note added'),
-                performedBy: typeof a.performedBy === 'object' && a.performedBy !== null
-                  ? { name: a.performedBy.name || 'Agent' }
-                  : { name: typeof a.performedBy === 'string' ? a.performedBy : 'Agent' },
-              }));
+              .map((a, idx) => {
+                const desc = String(a.description || a.note || 'Note added');
+                const isDemo = isDemoEntry(desc, a.outcome);
+                return {
+                  ...a,
+                  _id: a._id || `reg-note-${idx}`,
+                  _demo: isDemo,
+                  type: isDemo ? 'demo' : 'note',
+                  description: desc,
+                  performedBy: typeof a.performedBy === 'object' && a.performedBy !== null
+                    ? { name: a.performedBy.name || 'Agent' }
+                    : { name: typeof a.performedBy === 'string' ? a.performedBy : 'Agent' },
+                };
+              });
 
-            const seenNoteIds = new Set();
-            const seenNoteFingerprints = new Set();
-            const allNotes = [...metaCallNotes, ...regularNotes].filter(n => {
-              const idStr = n._id ? String(n._id) : '';
-              if (idStr && !idStr.startsWith('meta-note-') && !idStr.startsWith('reg-note-')) {
-                if (seenNoteIds.has(idStr)) return false;
-                seenNoteIds.add(idStr);
+            const dedupeEntries = (list) => {
+              const seenIds = new Set();
+              const seenFps = new Set();
+              return list.filter(n => {
+                const idStr = n._id ? String(n._id) : '';
+                if (idStr && !idStr.startsWith('meta-note-') && !idStr.startsWith('reg-note-')) {
+                  if (seenIds.has(idStr)) return false;
+                  seenIds.add(idStr);
+                }
+                const fp = `${String(n.description || '').trim()}|${n.createdAt ? new Date(n.createdAt).toISOString().slice(0, 16) : ''}`;
+                if (seenFps.has(fp)) return false;
+                seenFps.add(fp);
+                return true;
+              });
+            };
+
+            const combinedEntries = dedupeEntries([...metaEntries, ...regularEntries]);
+            const allDemos = combinedEntries.filter(e => e._demo);
+            const allNotes = combinedEntries.filter(e => !e._demo);
+
+            // If a demoScheduledDate exists on the lead/metaLead without a matching demo entry, show it too
+            const fallbackDemoDate = metaLeadData?.demoScheduledDate || lead?.demoScheduledDate;
+            if (fallbackDemoDate && allDemos.length === 0) {
+              const dObj = new Date(fallbackDemoDate);
+              if (!isNaN(dObj.getTime())) {
+                const fallbackMode = metaLeadData?.demoMode || lead?.demoMode || '';
+                const fallbackLink = metaLeadData?.demoLink || lead?.demoLink || '';
+                const fallbackLoc = metaLeadData?.demoLocation || lead?.demoLocation || '';
+                const parts = [
+                  `Demo scheduled on ${format(dObj, 'dd MMM yyyy, hh:mm a')}`,
+                  fallbackMode ? `Mode: ${fallbackMode}` : '',
+                  fallbackLink ? `Link: ${fallbackLink}` : '',
+                  fallbackLoc ? `Venue: ${fallbackLoc}` : '',
+                ].filter(Boolean);
+                allDemos.push({
+                  _id: `demo-fallback-${lead?._id || metaLeadData?._id || '1'}`,
+                  _demo: true,
+                  _syntheticDemo: true,
+                  type: 'demo',
+                  description: parts.join(' • '),
+                  scheduledAt: fallbackDemoDate,
+                  createdAt: metaLeadData?.updatedAt || lead?.updatedAt || fallbackDemoDate,
+                  performedBy: { name: 'Agent' },
+                });
               }
-              const fp = `${String(n.description || '').trim()}|${n.createdAt ? new Date(n.createdAt).toISOString().slice(0, 16) : ''}`;
-              if (seenNoteFingerprints.has(fp)) return false;
-              seenNoteFingerprints.add(fp);
-              return true;
-            });
+            }
 
             // 2. CALL BACK: Scheduled callbacks / followups
             const allFollowups = (leadFollowups || []).map(f => ({
@@ -2986,20 +3036,22 @@ export default function LeadDetailsPage({
               rec,
             }));
 
-            const activeTab = ['all', 'note', 'followup', 'recordings'].includes(activityFilter) ? activityFilter : 'all';
+            const activeTab = ['all', 'demo', 'note', 'followup', 'recordings'].includes(activityFilter) ? activityFilter : 'all';
 
             const tabs = [
-              { key: 'all', label: 'All Items', count: allNotes.length + allFollowups.length + allRecordings.length },
+              { key: 'all', label: 'All Items', count: allDemos.length + allNotes.length + allFollowups.length + allRecordings.length },
+              { key: 'demo', label: 'Demo', count: allDemos.length },
               { key: 'note', label: 'Notes', count: allNotes.length },
               { key: 'followup', label: 'Call Back', count: allFollowups.length },
               { key: 'recordings', label: 'Audio Records', count: allRecordings.length },
             ];
 
+            const demoItems = (activeTab === 'all' || activeTab === 'demo') ? allDemos : [];
             const noteItems = (activeTab === 'all' || activeTab === 'note') ? allNotes : [];
             const followupItems = (activeTab === 'all' || activeTab === 'followup') ? allFollowups : [];
             const recordingItems = (activeTab === 'all' || activeTab === 'recordings') ? allRecordings : [];
 
-            const allItems = [...noteItems, ...followupItems, ...recordingItems].sort(
+            const allItems = [...demoItems, ...noteItems, ...followupItems, ...recordingItems].sort(
               (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
             );
 
@@ -3035,7 +3087,7 @@ export default function LeadDetailsPage({
                   <div className="text-center py-12 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
                     <Clock className="w-10 h-10 text-slate-300 mx-auto mb-2" />
                     <h4 className="text-sm font-bold text-slate-700">No items found</h4>
-                    <p className="text-slate-400 text-xs font-normal">No notes, callbacks, or audio records match the selected filter.</p>
+                    <p className="text-slate-400 text-xs font-normal">No demos, notes, callbacks, or audio records match the selected filter.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -3212,6 +3264,73 @@ export default function LeadDetailsPage({
 
                               <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium mt-2">
                                 <span className="truncate max-w-[140px]">Filled By: <strong className="text-slate-800">{a.filledByName || a.performedBy?.name || 'Agent'}</strong></span>
+                                <span>{a.createdAt ? format(new Date(a.createdAt), 'dd MMM, hh:mm a') : ''}</span>
+                              </div>
+                            </div>
+                          </motion.div>
+                        );
+                      }
+
+                      // 2.5. DEMO SCHEDULE CARD
+                      if (a._demo) {
+                        const demoSegments = String(a.description || '')
+                          .split(' • ')
+                          .map(s => s.trim())
+                          .filter(Boolean);
+                        const demoScheduleHeadline = demoSegments[0] || 'Demo Scheduled';
+                        const demoDetails = demoSegments.slice(1);
+                        return (
+                          <motion.div
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.18, delay: i * 0.02 }}
+                            key={`${a.type || 'demo'}-${a._id || i}-${i}`}
+                            onClick={() => setSelectedCallSummaryActivity(a)}
+                            className="bg-white rounded-2xl border border-indigo-200/90 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between overflow-hidden group hover:border-indigo-300"
+                          >
+                            <div className="h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-violet-500 w-full" />
+                            <div className="p-4 flex-1 flex flex-col justify-between">
+                              <div>
+                                <div className="flex items-center justify-between gap-2 mb-3">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                    <Calendar className="w-3.5 h-3.5 text-indigo-600" /> Demo Scheduled
+                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    {canDeleteHistory && !a._syntheticDemo && (
+                                      <button
+                                        type="button"
+                                        title="Delete Demo Entry (Admin Only)"
+                                        disabled={deletingActivityId === a._id}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDeleteActivityItem(a);
+                                        }}
+                                        className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors border border-transparent hover:border-rose-200 disabled:opacity-50 cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="bg-indigo-50/70 border border-indigo-200/70 rounded-xl px-3 py-2 text-xs font-bold text-indigo-900 mb-2.5 flex items-center gap-2">
+                                  <Calendar className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                                  <span className="truncate">{demoScheduleHeadline}</span>
+                                </div>
+
+                                {demoDetails.length > 0 && (
+                                  <div className="bg-slate-50 border border-slate-100 rounded-xl p-2.5 space-y-1 mb-1">
+                                    {demoDetails.map((seg, sIdx) => (
+                                      <div key={sIdx} className="text-xs text-slate-700 leading-relaxed break-words">
+                                        {seg}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium mt-2">
+                                <span className="truncate max-w-[140px]">By: <strong className="text-slate-800">{a.performedBy?.name || 'Agent'}</strong></span>
                                 <span>{a.createdAt ? format(new Date(a.createdAt), 'dd MMM, hh:mm a') : ''}</span>
                               </div>
                             </div>
