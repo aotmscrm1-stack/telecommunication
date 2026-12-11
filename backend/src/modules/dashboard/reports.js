@@ -9,7 +9,7 @@ const EmployeeLocation = require('../../database/models/EmployeeLocation');
 const { liveLocations } = require('../../modules/management/live-tracking/trackingSocket');
 const { getOfficeConfig } = require('../../config/officeConfig');
 const { protect, authorize } = require('../../core/middleware/auth');
-const { callStatsByUser, callTotals, istDayStart } = require('../../core/utils/callStats');
+const { callStatsByUser, callTotals, callTrend, istDayStart } = require('../../core/utils/callStats');
 const router = express.Router();
 
 /**
@@ -139,6 +139,17 @@ router.get('/leaderboard', protect, async (req, res) => {
     else populated.sort((a, b) => b.totalCalls - a.totalCalls);
 
     res.json({ leaderboard: populated, period, from: start, to: end });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/reports/calls-trend?days=14 — calls per India-time day (recordings + CRM)
+router.get('/calls-trend', protect, async (req, res) => {
+  try {
+    const isEmployee = req.user.role === 'employee' || req.user.role === 'caller';
+    const trend = await callTrend({ days: req.query.days, userId: isEmployee ? req.user._id : undefined });
+    res.json({ trend });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
