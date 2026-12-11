@@ -487,20 +487,20 @@ export default function AllLeads() {
         {/* Main Content Area (Sidebar + Table) */}
         <div className="flex flex-col md:flex-row items-stretch gap-3.5 flex-1 min-h-0">
           {/* Responsive Filter View Sidebar (Horizontal on Mobile, Vertical on Desktop) */}
-          <div className="w-full md:w-52 flex-shrink-0 bg-white rounded-xl border border-slate-200 shadow-xs p-2.5 sm:p-3 flex md:flex-col overflow-x-auto md:overflow-y-auto gap-1">
-            <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400 px-2 py-1 hidden md:block">
+          <div className="w-full md:w-56 flex-shrink-0 bg-white rounded-[20px] border border-slate-200/90 shadow-[0_14px_32px_-22px_rgba(15,23,42,0.4)] p-2.5 sm:p-3 flex md:flex-col overflow-x-auto md:overflow-y-auto gap-1">
+            <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-400 px-2 py-1 hidden md:block">
               {isAdmin ? 'Pipeline Filters' : 'My Workspace'}
             </div>
             {filterOptions.map(opt => (
               <button
                 key={opt.key}
                 onClick={() => setFilter(opt.key)}
-                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-left whitespace-nowrap flex-shrink-0 md:flex-shrink ${filter === opt.key
-                    ? 'bg-blue-600 text-white shadow-xs'
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-[12.5px] font-semibold transition-all text-left whitespace-nowrap flex-shrink-0 md:flex-shrink ${filter === opt.key
+                    ? 'text-white bg-gradient-to-br from-[#0f1f4d] to-[#1e1b4b] shadow-[0_8px_18px_-8px_rgba(15,31,77,0.6)]'
                     : 'text-slate-600 hover:bg-slate-50'
                   }`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${filter === opt.key ? 'bg-white' : 'bg-slate-300'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${filter === opt.key ? 'bg-orange-300' : 'bg-slate-300'}`} />
                 {opt.label}
               </button>
             ))}
@@ -508,7 +508,7 @@ export default function AllLeads() {
             {/* Team Members List for Manager/Admin */}
             {isAdmin && callers.length > 0 && (
               <div className="md:mt-3 md:pt-2.5 md:border-t md:border-slate-100 flex md:flex-col gap-1 items-center md:items-stretch">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400 px-2 py-1 hidden md:block">
+                <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-400 px-2 py-1 hidden md:block">
                   Team Members
                 </div>
                 <div className="flex md:flex-col overflow-x-auto md:overflow-y-auto md:max-h-44 gap-1 pr-1">
@@ -516,12 +516,12 @@ export default function AllLeads() {
                     <button
                       key={c._id}
                       onClick={() => setFilter(c._id)}
-                      className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-all text-left whitespace-nowrap flex-shrink-0 md:flex-shrink ${filter === c._id
-                          ? 'bg-orange-50 text-orange-700 border border-orange-200'
+                      className={`flex items-center gap-2 px-2 py-1.5 rounded-xl text-[12px] font-semibold transition-all text-left whitespace-nowrap flex-shrink-0 md:flex-shrink ${filter === c._id
+                          ? 'bg-orange-50 text-orange-700 ring-1 ring-orange-200'
                           : 'text-slate-600 hover:bg-slate-50'
                         }`}
                     >
-                      <div className="w-4.5 h-4.5 rounded-full text-white flex items-center justify-center text-[9px] font-medium bg-orange-500 flex-shrink-0">
+                      <div className="w-6 h-6 rounded-lg text-white flex items-center justify-center text-[10px] font-bold bg-gradient-to-br from-orange-400 to-rose-500 flex-shrink-0">
                         {c.name[0]?.toUpperCase()}
                       </div>
                       <span className="truncate">{c.name}</span>
@@ -533,7 +533,7 @@ export default function AllLeads() {
           </div>
 
           {/* Main Leads Table Container (White background with Slate border) */}
-          <div className="flex-1 min-w-0 bg-white rounded-xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
+          <div className="flex-1 min-w-0 bg-white rounded-[20px] border border-slate-200/90 shadow-[0_14px_32px_-22px_rgba(15,23,42,0.4)] flex flex-col overflow-hidden">
             {/* Controls Bar: Search & Status / Source Filters */}
             <div className="flex items-center gap-2 p-2.5 sm:p-3 border-b border-slate-200 flex-shrink-0 flex-wrap bg-white">
               <div className="relative flex-1 min-w-[180px]">
@@ -543,7 +543,7 @@ export default function AllLeads() {
                   placeholder="Search leads by name or phone..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 bg-slate-50/70 text-slate-800 font-normal"
+                  className="w-full pl-8 pr-3 py-2 text-[12.5px] border border-slate-200 rounded-xl focus:outline-none bg-slate-50/70 text-slate-800 font-normal"
                 />
               </div>
 
@@ -639,8 +639,11 @@ export default function AllLeads() {
                             >
                               <Star className="w-3.5 h-3.5" fill={lead.isStarred ? 'currentColor' : 'none'} />
                             </button>
+                            <span className="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-[11px] font-extrabold text-white bg-gradient-to-br from-sky-500 to-indigo-600 shadow-[0_6px_14px_-8px_rgba(79,70,229,0.8)]">
+                              {String(lead.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || '?'}
+                            </span>
                             <div>
-                              <div className="font-medium text-xs text-slate-800">{lead.name}</div>
+                              <div className="font-semibold text-[13px] text-slate-900">{lead.name}</div>
                               <div className="text-[11px] font-normal text-slate-400">
                                 {lead.phone ? (
                                   <a
