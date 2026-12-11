@@ -75,6 +75,7 @@ const PLANS = [
       'Multilingual Call Transcription & Live Tracking',
       'B2B Finance Docs, Payslips & HR Letters',
     ],
+    note: 'After the included free conversations are used, each additional conversation is billed at ₹1.20.',
   },
   {
     id: 'premium',
@@ -323,6 +324,10 @@ function PlanCard({ plan, users, onGetStarted }) {
             ))}
           </ul>
         </div>
+
+        {plan.note && (
+          <p className="hs-price__note-line">{plan.note}</p>
+        )}
       </div>
 
       <button
@@ -1128,6 +1133,12 @@ export const PricingSection = () => {
           color: var(--hs-navy);
         }
         .hs-price__tick--popular { background: var(--hs-orange-soft); color: var(--hs-orange-active); }
+        .hs-price__note-line {
+          margin: 0 0 14px;
+          font-size: 12px;
+          line-height: 1.5;
+          color: var(--hs-muted);
+        }
 
         .hs-price__cta {
           display: flex;
