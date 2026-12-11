@@ -42,7 +42,7 @@ const PLANS = [
     headline: 'Manual CRM',
     tag: 'Essential CRM',
     popular: false,
-    baseRate: 499,
+    baseRate: 599,
     inherits: null,
     featuresLabel: 'Included in Basic',
     features: [
@@ -62,7 +62,7 @@ const PLANS = [
     headline: 'CRM + WhatsApp Automation',
     tag: 'Most Popular',
     popular: true,
-    baseRate: 699,
+    baseRate: 799,
     inherits: 'Everything in Basic Plan included',
     featuresLabel: 'Added in Standard',
     features: [
@@ -84,7 +84,7 @@ const PLANS = [
     headline: 'Complete CRM + AI Calling',
     tag: 'Full Automation',
     popular: false,
-    baseRate: 899,
+    baseRate: 999,
     inherits: 'Everything in Basic & Standard included',
     featuresLabel: 'Added in Premium',
     features: [
@@ -251,13 +251,15 @@ function StatusPill({ value }) {
 }
 
 function PlanCard({ plan, users, onGetStarted }) {
-  const basePerUser = plan.baseRate;
-  const gstPerUser = basePerUser * GST_RATE;
-  const finalPerUser = basePerUser + gstPerUser;
+  // baseRate is the GST-INCLUSIVE per-user price; derive the pre-GST base + tax.
+  const inclusivePerUser = plan.baseRate;
+  const basePerUser = Math.round((inclusivePerUser / (1 + GST_RATE)) * 100) / 100;
+  const gstPerUser = Math.round((inclusivePerUser - basePerUser) * 100) / 100;
+  const finalPerUser = inclusivePerUser;
 
-  const monthlyBase = basePerUser * users;
-  const monthlyGst = monthlyBase * GST_RATE;
-  const monthlyTotal = monthlyBase + monthlyGst;
+  const monthlyBase = Math.round(basePerUser * users * 100) / 100;
+  const monthlyGst = Math.round(gstPerUser * users * 100) / 100;
+  const monthlyTotal = Math.round((monthlyBase + monthlyGst) * 100) / 100;
 
   return (
     <SpotlightCard
@@ -283,7 +285,7 @@ function PlanCard({ plan, users, onGetStarted }) {
             <span className="hs-price__unit">/ user / mo</span>
           </div>
           <div className="hs-price__gst">
-            Base ₹{fmt(basePerUser)} + 18% GST (₹{fmtDec(gstPerUser)}) · Incl. GST
+            Base ₹{fmtDec(basePerUser)} + 18% GST (₹{fmtDec(gstPerUser)}) · Incl. GST
           </div>
 
           <div className="hs-price__team-box">
@@ -500,9 +502,9 @@ export const PricingSection = () => {
                   <tr>
                     <th>Module</th>
                     <th>Feature</th>
-                    <th>Basic (₹499/u)</th>
-                    <th>Standard (₹699/u)</th>
-                    <th>Premium (₹899/u)</th>
+                    <th>Basic (₹599/u)</th>
+                    <th>Standard (₹799/u)</th>
+                    <th>Premium (₹999/u)</th>
                   </tr>
                 </thead>
                 <tbody>
