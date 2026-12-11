@@ -483,15 +483,15 @@ body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-x
 }
 
 /* Small icon tiles in pop-up headers */
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > div.border-b:first-child [class*='rounded'][class*='bg-'][class*='-50'][class*=' w-'],
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child [class*='rounded'][class*='bg-'][class*='-50'][class*=' w-'] {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > div.border-b:first-child [class*='rounded'][class*='bg-'][class*='-50'][class*='w-'],
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child [class*='rounded'][class*='bg-'][class*='-50'][class*='w-'] {
   background: linear-gradient(135deg, #fb923c 0%, #f97316 45%, #6366f1 100%) !important;
   color: #fff !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > div.border-b:first-child [class*='rounded'][class*='bg-'][class*='-50'][class*=' w-'] svg,
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child [class*='rounded'][class*='bg-'][class*='-50'][class*=' w-'] svg {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > div.border-b:first-child [class*='rounded'][class*='bg-'][class*='-50'][class*='w-'] svg,
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child [class*='rounded'][class*='bg-'][class*='-50'][class*='w-'] svg {
   color: #fff !important;
 }
 
