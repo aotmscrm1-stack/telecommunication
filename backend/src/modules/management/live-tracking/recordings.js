@@ -157,15 +157,21 @@ router.post('/', protect, upload.single('audio'), async (req, res) => {
           resolvedMetaLeadName = matchedMeta.fullName || matchedMeta.rawData?.full_name || matchedMeta.rawData?.name || 'Meta Lead';
           resolvedMetaLeadPhone = matchedMeta.phone || matchedMeta.normalizedPhone || validPhone;
           resolvedLinkType = 'meta_lead';
-        } else {
-          // Auto-create a new Lead for this new call recording phone number
+        } else if (!/^\.?trashed-/i.test(req.file.originalname || '')) {
+          // Auto-create a new Lead for this new call recording phone number.
+          // Skipped for recordings the caller deleted on the phone (".trashed-…"):
+          // they are still stored, but should not add leads to the pipeline.
           try {
             const rawBase = path.basename(req.file.originalname || '', path.extname(req.file.originalname || ''));
             const cleanedLabel = rawBase
+              .replace(/^\.?trashed-\d+-/i, '')           // Android recycle-bin prefix
               .replace(/(?:call\s*recording|recording|call|audio)/gi, '')
-              .replace(/[\d_+\-()]+/g, ' ')
+              .replace(/[\d_+\-().]+/g, ' ')
+              .replace(/\s+/g, ' ')
               .trim();
-            const newLeadName = cleanedLabel.length >= 2 ? cleanedLabel : `Call Lead ${validPhone}`;
+            // Only use the label if it contains real letters (a contact name);
+            // otherwise filenames like "98765_2026-12-11_14.38.24" gave ". . .".
+            const newLeadName = /[A-Za-z\u0900-\u0D7F]{2,}/.test(cleanedLabel) ? cleanedLabel : `Call Lead ${validPhone}`;
             const createdLead = await Lead.create({
               name: newLeadName,
               phone: validPhone,
