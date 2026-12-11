@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { canViewDashboard, isLimitedStaff, canAccessEmailBlast, canViewCallRecordings, isCEO, isHR, isCounsellor, isTelecaller, canAccessDigitalCalendar, canAccessMarketingLeads, canAccessDailyActivity, isDigitalMarketing } from '../utils/permissions';
 import { ProtectedRoute } from './guards';
+import AICallingComingSoon from '../modules/marketing/ai-calling/AICallingComingSoon';
 import AotmsSpinner from '../components/common/AotmsSpinner';
 
 const RouteSpinner = () => (
@@ -246,7 +247,7 @@ export function AppRoutes() {
         <Route path="campaigns/:id" element={<StaffRestrictedRoute><CampaignDetail /></StaffRestrictedRoute>} />
         <Route path="meta-leads" element={<MetaLeadsRoute><MetaLeads /></MetaLeadsRoute>} />
         <Route path="marketing/meta-leads" element={<MetaLeadsRoute><MetaLeads /></MetaLeadsRoute>} />
-        <Route path="ai-calling" element={<MetaLeadsRoute><MetaLeads /></MetaLeadsRoute>} />
+        <Route path="ai-calling" element={<MetaLeadsRoute><AICallingComingSoon /></MetaLeadsRoute>} />
         <Route path="leaderboard" element={<AdminOnlyRoute><Leaderboard /></AdminOnlyRoute>} />
         <Route path="reports" element={<AdminOnlyRoute><Reports /></AdminOnlyRoute>} />
         <Route path="contacts" element={<StaffRestrictedRoute><Contacts /></StaffRestrictedRoute>} />
