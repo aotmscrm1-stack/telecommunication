@@ -199,23 +199,17 @@ router.get('/realtime-kpis', protect, async (req, res) => {
     const totalDemos = Math.max(demosScheduledInLeads, demosInFollowups);
 
     // 4. VOICE / TELEPHONY METRICS
-    const callsAgg = await Lead.aggregate([
-      { $unwind: '$activities' },
-      { $match: { 'activities.type': 'call' } },
-      {
-        $group: {
-          _id: null,
-          totalCalls: { $sum: 1 },
-          totalDuration: { $sum: '$activities.callDuration' },
-          todayCalls: {
-            $sum: {
-              $cond: [{ $gte: ['$activities.createdAt', todayStart] }, 1, 0]
-            }
-          }
-        }
-      }
+    // Includes calls recorded on staff phones (CallRecording), not only CRM-logged calls.
+    const { callTotals, istDayStart } = require('../../../core/utils/callStats');
+    const [allCalls, todayCallTotals] = await Promise.all([
+      callTotals(),
+      callTotals({ start: istDayStart() }),
     ]);
-    const callStats = callsAgg[0] || { totalCalls: 0, totalDuration: 0, todayCalls: 0 };
+    const callStats = {
+      totalCalls: allCalls.count,
+      totalDuration: allCalls.duration,
+      todayCalls: todayCallTotals.count,
+    };
 
     // 5. DEAL WIN VELOCITY
     // Real calculation: Closed deals = Won + Lost. Win velocity = (Won / Closed) * 100

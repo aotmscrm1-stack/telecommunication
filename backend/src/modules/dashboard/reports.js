@@ -9,6 +9,7 @@ const EmployeeLocation = require('../../database/models/EmployeeLocation');
 const { liveLocations } = require('../../modules/management/live-tracking/trackingSocket');
 const { getOfficeConfig } = require('../../config/officeConfig');
 const { protect, authorize } = require('../../core/middleware/auth');
+const { callStatsByUser, callTotals, istDayStart } = require('../../core/utils/callStats');
 const router = express.Router();
 
 /**
@@ -94,7 +95,7 @@ router.get('/leaderboard', protect, async (req, res) => {
       start = new Date(startDate); start.setHours(0, 0, 0, 0);
       end = new Date(endDate); end.setHours(23, 59, 59, 999);
     } else if (period === 'day') {
-      start = new Date(); start.setHours(0, 0, 0, 0);
+      start = istDayStart();
     } else if (period === 'week') {
       start = new Date(); start.setDate(now.getDate() - now.getDay()); start.setHours(0, 0, 0, 0);
     } else if (period === 'month') {
@@ -108,26 +109,8 @@ router.get('/leaderboard', protect, async (req, res) => {
     }
     
 
-    const dateMatch = period === 'custom'
-      ? { 'activities.createdAt': { $gte: start, $lte: end } }
-      : { 'activities.createdAt': { $gte: start } };
-
-    const sortField = sortBy === 'duration' ? 'totalDuration' : sortBy === 'sales' ? 'sales' : 'totalCalls';
-
-    const stats = await Lead.aggregate([
-      { $unwind: '$activities' },
-      { $match: { 'activities.type': 'call', ...dateMatch } },
-      {
-        $group: {
-          _id: '$activities.performedBy',
-          totalCalls: { $sum: 1 },
-          totalDuration: { $sum: '$activities.callDuration' },
-          connectedCalls: { $sum: { $cond: [{ $eq: ['$activities.callStatus', 'connected'] }, 1, 0] } },
-          firstCall: { $min: '$activities.createdAt' },
-          lastCall: { $max: '$activities.createdAt' },
-        }
-      },
-    ]);
+    // Calls come from CRM-logged calls AND synced phone recordings.
+    const stats = await callStatsByUser({ start, end: period === 'custom' ? end : undefined });
 
     const userIds = stats.map(s => s._id).filter(Boolean);
     const users = await User.find({ _id: { $in: userIds } }).select('name email avatar role').lean();
@@ -165,21 +148,13 @@ router.get('/leaderboard', protect, async (req, res) => {
 router.get('/calls-summary', protect, async (req, res) => {
   try {
     const isEmployee = req.user.role === 'employee' || req.user.role === 'caller';
-    const matchQuery = isEmployee ? { 'activities.performedBy': req.user._id } : {};
-    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+    const userId = isEmployee ? req.user._id : undefined;
+    const todayStart = istDayStart();
     const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 7);
 
-    const [todayStats, weekStats, statusBreakdown] = await Promise.all([
-      Lead.aggregate([
-        { $unwind: '$activities' },
-        { $match: { 'activities.type': 'call', 'activities.createdAt': { $gte: todayStart }, ...matchQuery } },
-        { $group: { _id: null, count: { $sum: 1 }, duration: { $sum: '$activities.callDuration' }, connected: { $sum: { $cond: [{ $eq: ['$activities.callStatus', 'connected'] }, 1, 0] } } } }
-      ]),
-      Lead.aggregate([
-        { $unwind: '$activities' },
-        { $match: { 'activities.type': 'call', 'activities.createdAt': { $gte: weekStart }, ...matchQuery } },
-        { $group: { _id: null, count: { $sum: 1 }, duration: { $sum: '$activities.callDuration' } } }
-      ]),
+    const [today, week, statusBreakdown] = await Promise.all([
+      callTotals({ start: todayStart, userId }),
+      callTotals({ start: weekStart, userId }),
       Lead.aggregate([
         { $match: isEmployee ? { assignedTo: req.user._id } : {} },
         { $group: { _id: '$status', count: { $sum: 1 } } }
@@ -187,8 +162,8 @@ router.get('/calls-summary', protect, async (req, res) => {
     ]);
 
     res.json({
-      today: todayStats[0] || { count: 0, duration: 0, connected: 0 },
-      week: weekStats[0] || { count: 0, duration: 0 },
+      today,
+      week: { count: week.count, duration: week.duration },
       statusBreakdown
     });
   } catch (err) {
@@ -1014,4 +989,4 @@ router.get('/employee-call-records/:employeeId', protect, authorize('manager', '
   }
 });
 
-module.exports = router;
+module.exports = router;
