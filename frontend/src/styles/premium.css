@@ -426,7 +426,7 @@ body:has(.crm-shell) .fixed.inset-0 .bg-white.shadow-xl[class*='rounded'] {
 }
 
 /* Header strip → dark navy banner (direct child, or inside a padded wrapper) */
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) {
   position: relative;
   isolation: isolate;
   color: #fff !important;
@@ -438,50 +438,50 @@ body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-x
 }
 
 /* Header inside a padded wrapper: bleed to the panel edges */
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > div:first-child > div.border-b:first-child {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child {
   margin: -24px -24px 18px !important;
   padding: 18px 24px !important;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) :is(h1, h2, h3, h4, p, span, div, label):not([class*='bg-']) {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) :is(h1, h2, h3, h4, p, span, div, label):not([class*='bg-']) {
   color: inherit;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) :is(h1, h2, h3, h4, .font-bold, .font-semibold, .font-extrabold, .font-medium):not([class*='bg-']) {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) :is(h1, h2, h3, h4, .font-bold, .font-semibold, .font-extrabold, .font-medium):not([class*='bg-']) {
   color: #ffffff !important;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500, .text-gray-600, p):not([class*='bg-']) {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500, .text-gray-600, p):not([class*='bg-']) {
   color: #cbd5e1 !important;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) :is(.text-blue-700, .text-blue-600, .text-sky-700, .text-sky-600, .text-emerald-600, .text-orange-600):not([class*='bg-']) {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) :is(.text-blue-700, .text-blue-600, .text-sky-700, .text-sky-600, .text-emerald-600, .text-orange-600):not([class*='bg-']) {
   color: #fdba74 !important;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) button:not([class*='bg-']) {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) button:not([class*='bg-']) {
   color: #e2e8f0 !important;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) button:not([class*='bg-']):hover {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) button:not([class*='bg-']):hover {
   background: rgba(255, 255, 255, 0.12) !important;
   color: #fff !important;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) button.bg-white {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) button.bg-white {
   background: rgba(255, 255, 255, 0.1) !important;
   color: #fff !important;
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
 /* Small icon tiles in pop-up headers */
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) [class*='rounded'][class*='bg-'][class*='-50'][class*=' w-'] {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) [class*='rounded'][class*='bg-'][class*='-50'][class*=' w-'] {
   background: linear-gradient(135deg, #fb923c 0%, #f97316 45%, #6366f1 100%) !important;
   color: #fff !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
-body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, div:first-child > div.border-b:first-child) [class*='rounded'][class*='bg-'][class*='-50'][class*=' w-'] svg {
+body:has(.crm-shell) .fixed.inset-0 :is(.bg-white.shadow-2xl, .bg-white.shadow-xl) > :is(div.border-b:first-child, :is(div:first-child, div:nth-child(2))[class*='p-'] > div.border-b:first-child) [class*='rounded'][class*='bg-'][class*='-50'][class*=' w-'] svg {
   color: #fff !important;
 }
 
