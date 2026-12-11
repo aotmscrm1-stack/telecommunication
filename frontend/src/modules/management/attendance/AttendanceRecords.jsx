@@ -40,6 +40,7 @@ import {
   LayoutGrid,
   List,
 } from 'lucide-react';
+import PremiumStat from '../../../components/common/PremiumStat';
 
 const GRADIENT = 'var(--btn-gradient, linear-gradient(90deg, #ffb37c 0%, #38bdf8 100%))';
 const TEXT_MAIN = '#0f172a';
@@ -1801,12 +1802,12 @@ export default function AttendanceRecords() {
         {[
           {
             id: 'my-status',
-            title: 'My Status',
+            title: isMD ? 'Present today' : 'My status',
             value: isMD
-              ? `${summary.presentToday} Present Today`
+              ? summary.presentToday
               : summary.presentToday
-              ? 'Present Today'
-              : 'Not Clocked In',
+              ? 'Present'
+              : 'Not in',
             description: isMD
               ? 'Overview of all active staff logged in today across company departments.'
               : 'Your personal real-time attendance clock-in state for today\'s scheduled shift.',
@@ -1856,157 +1857,17 @@ export default function AttendanceRecords() {
             actionLabel: 'Learn more',
             filter: 'ON_BREAK',
           },
-        ].map((card) => {
-          const isOrange = card.theme === 'orange';
-          return (
-            <div
-              key={card.id}
-              style={{
-                background: '#ffffff',
-                borderRadius: 18,
-                border: '1px solid #f1f5f9',
-                padding: '18px 18px 16px 18px',
-                boxShadow: '0 3px 14px -2px rgba(15, 23, 42, 0.04)',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                transition: 'all 0.2s ease',
-                position: 'relative',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 8px 22px -4px rgba(15, 23, 42, 0.08)';
-                e.currentTarget.style.borderColor = isOrange ? '#fed7aa' : '#bfdbfe';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 3px 14px -2px rgba(15, 23, 42, 0.04)';
-                e.currentTarget.style.borderColor = '#f1f5f9';
-              }}
-            >
-              {/* Top Row: Left Rounded Squircle Icon Badge + Right Round Action */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: 12,
-                    background: isOrange ? '#fff7ed' : '#eff6ff',
-                    border: `1px solid ${isOrange ? '#ffedd5' : '#dbeafe'}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {card.icon}
-                </div>
-
-                <div
-                  onClick={() => setStatusFilter(card.filter)}
-                  title="Filter records"
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: '50%',
-                    background: '#f8fafc',
-                    border: '1px solid #f1f5f9',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#94a3b8',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = isOrange ? '#fff7ed' : '#eff6ff';
-                    e.currentTarget.style.color = isOrange ? '#ea580c' : '#2563eb';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#f8fafc';
-                    e.currentTarget.style.color = '#94a3b8';
-                  }}
-                >
-                  <ArrowUpRight size={14} />
-                </div>
-              </div>
-
-              {/* Middle Content: Title, Value & Description */}
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <div style={{ fontSize: 14.5, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.01em', lineHeight: 1.3 }}>
-                  {card.splitText ? (
-                    <SplitText
-                      text={card.title}
-                      className="card-split-title"
-                      delay={45}
-                      duration={0.85}
-                      ease="power3.out"
-                      style={{
-                        fontSize: 14.5,
-                        fontWeight: 600,
-                        color: isOrange ? '#ea580c' : '#0f172a',
-                        letterSpacing: '-0.01em',
-                        display: 'inline-block',
-                      }}
-                    />
-                  ) : (
-                    card.title
-                  )}
-                </div>
-
-                <div
-                  style={{
-                    fontSize: 22,
-                    fontWeight: 700,
-                    color: isOrange ? '#ea580c' : '#1d4ed8',
-                    marginTop: 6,
-                    marginBottom: 4,
-                    letterSpacing: '-0.02em',
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
-                >
-                  {card.value}
-                </div>
-
-                <div style={{ fontSize: 11.5, color: '#64748b', lineHeight: 1.4, marginBottom: 14, flex: 1 }}>
-                  {card.description}
-                </div>
-              </div>
-
-              {/* Bottom Action: "Learn more" Style Pill Button */}
-              <button
-                onClick={() => setStatusFilter(card.filter)}
-                style={{
-                  width: '100%',
-                  padding: '9px 16px',
-                  borderRadius: 20,
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  color: '#475569',
-                  fontSize: 12.5,
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  transition: 'all 0.15s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = isOrange ? '#fff7ed' : '#eff6ff';
-                  e.currentTarget.style.color = isOrange ? '#ea580c' : '#1d4ed8';
-                  e.currentTarget.style.borderColor = isOrange ? '#fed7aa' : '#bfdbfe';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#f8fafc';
-                  e.currentTarget.style.color = '#475569';
-                  e.currentTarget.style.borderColor = '#e2e8f0';
-                }}
-              >
-                <span>{card.actionLabel}</span>
-              </button>
-            </div>
-          );
-        })}
+        ].map((card) => (
+          <PremiumStat
+            key={card.id}
+            iconNode={card.icon}
+            label={card.title}
+            value={card.value}
+            hint={statusFilter === card.filter && card.filter !== 'ALL' ? 'Filtered' : undefined}
+            tone={card.theme === 'orange' ? 'orange' : card.id === 'completed' ? 'green' : 'blue'}
+            onClick={() => setStatusFilter(card.filter)}
+          />
+        ))}
       </div>
 
       {/* ──── 3. Filters & Search Section (With Dedicated Employee Dropdown) ────── */}
