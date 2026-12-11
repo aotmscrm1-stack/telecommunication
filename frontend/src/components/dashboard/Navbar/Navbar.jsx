@@ -15,7 +15,7 @@ import {
   FaCode, FaBell, FaChevronDown, FaBars, FaXmark, FaRightFromBracket,
   FaUser, FaUserCheck, FaBook, FaCalendarDays,
   FaChartLine, FaMobileScreen, FaDownload, FaPhoneVolume, FaAward, FaGraduationCap,
-  FaFileSignature
+  FaFileSignature, FaTrashCan
 } from 'react-icons/fa6';
 import { SiGooglesheets } from 'react-icons/si';
 import { isCEO, isHR, isManager, canViewDashboard, canViewCallRecordings, isDigitalMarketing, canAccessDigitalCalendar, normalizeDesignation, canViewCallFollowups, canAccessMarketingLeads, canAccessDailyActivity, isTelecaller, isSalesMarketing } from '../../../utils/permissions';
@@ -466,6 +466,7 @@ export default function Navbar() {
   // 2. CEO & HR Management: Full navigation, Dashboard shown under Information.
   // 3. Remaining All: Dashboard is removed completely. Only Task/Daily Activity, Email CRM & Attendance.
   const hasDashboard = canViewDashboard(user);
+  const canUseLeadBin = ['admin', 'superadmin', 'manager'].includes(user?.role) || isCEO(user);
   const isSalesStaff = isSalesMarketing(user);
   const isMarketingStaff = !isSalesStaff && (isDigitalMarketing(user) || String(user?.department || '').trim().toLowerCase() === 'marketing');
   const isManagerStaff = (user?.role === 'manager' || isManager(user)) && !isMarketingStaff;
@@ -504,6 +505,7 @@ export default function Navbar() {
             { label: 'Add Leads', path: '/leads/new', icon: FaUserPlus },
             { label: 'All Leads', path: '/leads', icon: FaUsers },
             { label: 'Campaigns', path: '/campaigns', icon: FaBullhorn },
+            ...(canUseLeadBin ? [{ label: 'Lead Bin', path: '/leads/bin', icon: FaTrashCan }] : []),
           ]
         },
         {
@@ -538,6 +540,7 @@ export default function Navbar() {
         { label: 'Add Leads', path: '/leads/new', icon: FaUserPlus },
         { label: 'All Leads', path: '/leads', icon: FaUsers },
         { label: 'Campaigns', path: '/campaigns', icon: FaBullhorn },
+        ...(canUseLeadBin ? [{ label: 'Lead Bin', path: '/leads/bin', icon: FaTrashCan }] : []),
         { label: 'Contact', path: '/contacts', icon: FaBook },
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
@@ -594,6 +597,7 @@ export default function Navbar() {
             { label: 'Add Leads', path: '/leads/new', icon: FaUserPlus },
             { label: 'All Leads', path: '/leads', icon: FaUsers },
             { label: 'Campaigns', path: '/campaigns', icon: FaBullhorn },
+            ...(canUseLeadBin ? [{ label: 'Lead Bin', path: '/leads/bin', icon: FaTrashCan }] : []),
           ]
         },
         {
@@ -620,30 +624,18 @@ export default function Navbar() {
           path: '/ai-calling',
           isDirect: true,
           badge: 'Soon',
-        },
-        ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [{
-          id: 'performance',
-          title: 'Performance',
-          icon: FaChartLine,
-          items: [
-            { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
-            { label: 'Report', path: '/reports', icon: FaChartPie },
-          ]
-        }] : [])
+        }
       ],
       items: [
         { label: 'Add Leads', path: '/leads/new', icon: FaUserPlus },
         { label: 'All Leads', path: '/leads', icon: FaUsers },
         { label: 'Campaigns', path: '/campaigns', icon: FaBullhorn },
+        ...(canUseLeadBin ? [{ label: 'Lead Bin', path: '/leads/bin', icon: FaTrashCan }] : []),
         { label: 'Contact', path: '/contacts', icon: FaBook },
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
         { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
-        ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [
-          { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
-          { label: 'Report', path: '/reports', icon: FaChartPie },
-        ] : []),
       ]
     },
     {
@@ -783,6 +775,7 @@ export default function Navbar() {
             { label: 'Add Leads', path: '/leads/new', icon: FaUserPlus },
             { label: 'All Leads', path: '/leads', icon: FaUsers },
             { label: 'Campaigns', path: '/campaigns', icon: FaBullhorn },
+            ...(canUseLeadBin ? [{ label: 'Lead Bin', path: '/leads/bin', icon: FaTrashCan }] : []),
           ]
         },
         {
@@ -809,30 +802,18 @@ export default function Navbar() {
           path: '/ai-calling',
           isDirect: true,
           badge: 'Soon',
-        },
-        ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [{
-          id: 'performance',
-          title: 'Performance',
-          icon: FaChartLine,
-          items: [
-            { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
-            { label: 'Report', path: '/reports', icon: FaChartPie },
-          ]
-        }] : [])
+        }
       ],
       items: [
         { label: 'Add Leads', path: '/leads/new', icon: FaUserPlus },
         { label: 'All Leads', path: '/leads', icon: FaUsers },
         { label: 'Campaigns', path: '/campaigns', icon: FaBullhorn },
+        ...(canUseLeadBin ? [{ label: 'Lead Bin', path: '/leads/bin', icon: FaTrashCan }] : []),
         { label: 'Contact', path: '/contacts', icon: FaBook },
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
         { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
-        ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [
-          { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
-          { label: 'Report', path: '/reports', icon: FaChartPie },
-        ] : []),
       ]
     } : {
       title: 'Marketing',
@@ -863,6 +844,10 @@ export default function Navbar() {
         { label: 'Client Demos Booked', path: '/demo-bookings', icon: FaCalendarCheck },
         { label: 'Daily Activity Schedule', path: '/daily-activity-schedule', icon: FaCalendarCheck },
         { label: 'Performance & Compliance', path: '/performance', icon: FaAward },
+        ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [
+          { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
+          { label: 'Reports', path: '/reports', icon: FaChartPie },
+        ] : []),
         { label: 'Attendance', path: user?._id ? `/${user._id}/attendance-records` : '/attendance-records', icon: FaCalendarCheck },
         ...(canViewCallRecordings(user) ? [{ label: 'Call Recordings', path: '/recordings', icon: FaClock }] : []),
         { label: 'Live Tracking', path: '/admin/employee-tracking', icon: FaLocationDot, adminOnly: !isHR(user) && !isCEO(user) },

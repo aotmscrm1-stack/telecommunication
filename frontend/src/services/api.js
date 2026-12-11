@@ -107,6 +107,21 @@ export const leadsAPI = {
     emitCrmSync(CRM_EVENTS.KPIS_CHANGED);
     return res;
   },
+  // Lead Bin (recycle bin)
+  getBin: (params) => api.get('/leads/bin', { params }),
+  moveToBin: async (ids, reason) => {
+    const res = await api.post('/leads/bin/move', { ids, reason });
+    emitCrmSync(CRM_EVENTS.LEADS_CHANGED, { action: 'delete', ids });
+    emitCrmSync(CRM_EVENTS.KPIS_CHANGED);
+    return res;
+  },
+  restoreFromBin: async (ids) => {
+    const res = await api.post('/leads/bin/restore', { ids });
+    emitCrmSync(CRM_EVENTS.LEADS_CHANGED, { action: 'restore', ids });
+    emitCrmSync(CRM_EVENTS.KPIS_CHANGED);
+    return res;
+  },
+  purgeFromBin: (ids) => api.post('/leads/bin/purge', { ids }),
   logCall: async (id, data) => {
     const res = await api.post(`/leads/${id}/call`, data);
     emitCrmSync(CRM_EVENTS.LEADS_CHANGED, { action: 'logCall', id });

@@ -35,7 +35,7 @@ import Dashboard from '../modules/dashboard';
 import Tasks from '../modules/tasks';
 
 // Marketing Modules
-import { AllLeads, AddLead, BulkImport } from '../modules/marketing/leads';
+import { AllLeads, AddLead, BulkImport, LeadBin } from '../modules/marketing/leads';
 import { Campaigns, CampaignDetail } from '../modules/marketing/campaigns';
 import { Contact as Contacts } from '../modules/marketing/contacts';
 import { WhatsappBlast } from '../modules/marketing/whatsapp-blast';
@@ -147,6 +147,14 @@ const AdminOnlyRoute = ({ children }) => {
   return isStrictAdmin ? children : <Navigate to={getDefaultHomeRoute(user)} replace />;
 };
 
+// Lead Bin: admins, CEO and managers (matches the server's manager/admin rule).
+const LeadBinRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <RouteSpinner />;
+  const ok = ['admin', 'superadmin', 'manager'].includes(user?.role) || isCEO(user);
+  return ok ? children : <Navigate to={getDefaultHomeRoute(user)} replace />;
+};
+
 const StaffRestrictedRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <RouteSpinner />;
@@ -240,6 +248,7 @@ export function AppRoutes() {
         <Route path=":userId/digital-calendar" element={<DigitalCalendarRoute><DigitalCalendar /></DigitalCalendarRoute>} />
         <Route path="leads" element={<StaffRestrictedRoute><AllLeads /></StaffRestrictedRoute>} />
         <Route path="all-leads" element={<StaffRestrictedRoute><AllLeads /></StaffRestrictedRoute>} />
+        <Route path="leads/bin" element={<LeadBinRoute><LeadBin /></LeadBinRoute>} />
         <Route path="leads/new" element={<StaffRestrictedRoute><AddLead /></StaffRestrictedRoute>} />
         <Route path="leads/:id" element={<StaffRestrictedRoute><LeadProfile /></StaffRestrictedRoute>} />
         <Route path="leads/:id/edit" element={<StaffRestrictedRoute><AddLead /></StaffRestrictedRoute>} />

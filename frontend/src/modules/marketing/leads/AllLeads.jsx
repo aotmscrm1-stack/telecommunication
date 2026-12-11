@@ -345,7 +345,7 @@ export default function AllLeads() {
 
   const handleDelete = async (id, e) => {
     e.stopPropagation();
-    if (!confirm('Are you sure you want to delete this lead?')) return;
+    if (!confirm('Move this lead to the Lead Bin? You can restore it later from Marketing → Leads → Lead Bin.')) return;
     try {
       await leadsAPI.delete(id);
       fetchLeads();
@@ -704,7 +704,7 @@ export default function AllLeads() {
                                 <button
                                   onClick={e => handleDelete(lead._id, e)}
                                   className="p-1 rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                                  title="Delete Lead"
+                                  title="Move to Lead Bin"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
