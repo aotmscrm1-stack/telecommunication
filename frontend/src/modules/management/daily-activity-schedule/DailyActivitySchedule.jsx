@@ -49,7 +49,7 @@ export default function DailyActivitySchedule() {
     <div className="min-h-screen bg-slate-50/60 py-4 sm:py-6 px-3 sm:px-6">
       <div className="max-w-5xl mx-auto w-full space-y-5">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <div className="crm-hero flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center text-lg sm:text-xl font-bold shadow-sm shrink-0">
               <FaCalendarCheck />

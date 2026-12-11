@@ -2229,7 +2229,7 @@ export default function CallRecordings() {
   return (
     <div style={{ padding: '24px', maxWidth: '1800px', margin: '0 auto', fontFamily: 'inherit' }}>
       {/* ── HEADER ── */}
-      <div style={{
+      <div className="crm-hero" style={{
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',

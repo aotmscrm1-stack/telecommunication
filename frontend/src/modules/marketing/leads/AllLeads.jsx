@@ -385,7 +385,7 @@ export default function AllLeads() {
       {/* Responsive Container (Decreased Width, Max 7xl, Perfect Screen Fit) */}
       <div className="max-w-7xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-5 flex flex-col flex-1 space-y-4">
         {/* Page Header (White, Blue, Orange) */}
-        <div className="flex items-center justify-between flex-shrink-0 pb-3 border-b border-slate-200 flex-wrap gap-3">
+        <div className="crm-hero flex items-center justify-between flex-shrink-0 pb-3 border-b border-slate-200 flex-wrap gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white bg-blue-600 shadow-xs">
               <Users className="w-4.5 h-4.5" />

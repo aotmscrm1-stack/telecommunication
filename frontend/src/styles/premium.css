@@ -260,3 +260,114 @@ body:has(.crm-shell) {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* ── Module hero headers ──────────────────────────────────────────────────
+   Any page header tagged "crm-hero" becomes a dark premium banner. Light
+   controls inside it (tab switchers, white buttons) are adapted to glass. */
+.crm-shell .crm-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff !important;
+  padding: 22px 26px !important;
+  border-radius: 24px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background:
+    radial-gradient(420px 220px at 100% 0%, rgba(249, 115, 22, 0.35), transparent 70%),
+    radial-gradient(480px 260px at 0% 110%, rgba(14, 165, 233, 0.28), transparent 70%),
+    linear-gradient(135deg, #0b1430 0%, #0f1f4d 55%, #1e1b4b 100%) !important;
+  box-shadow: 0 28px 56px -30px rgba(15, 31, 77, 0.85) !important;
+  margin-bottom: 20px;
+}
+
+.crm-shell .crm-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.25;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(90deg, transparent, black 45%, black 75%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 45%, black 75%, transparent);
+}
+
+.crm-shell .crm-hero h1 {
+  color: #fff !important;
+  font-size: clamp(21px, 2.2vw, 27px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.crm-shell .crm-hero h1 * {
+  color: inherit !important;
+}
+
+.crm-shell .crm-hero p,
+.crm-shell .crm-hero .text-slate-400,
+.crm-shell .crm-hero .text-slate-500,
+.crm-shell .crm-hero .text-slate-600,
+.crm-shell .crm-hero .text-gray-500 {
+  color: #cbd5e1 !important;
+}
+
+.crm-shell .crm-hero .text-slate-700,
+.crm-shell .crm-hero .text-slate-800,
+.crm-shell .crm-hero .text-slate-900 {
+  color: #f1f5f9 !important;
+}
+
+/* Icon tiles next to the title */
+.crm-shell .crm-hero span[style*='border-radius'],
+.crm-shell .crm-hero span[style*='borderRadius'] {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 45%, #6366f1 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px -10px rgba(249, 115, 22, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.18) inset !important;
+  padding: 10px !important;
+  border-radius: 14px !important;
+}
+
+/* Tab switchers */
+.crm-shell .crm-hero .bg-slate-100,
+.crm-shell .crm-hero .bg-gray-100 {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.crm-shell .crm-hero .bg-slate-100 button:not(.bg-white),
+.crm-shell .crm-hero .bg-gray-100 button:not(.bg-white) {
+  color: #e2e8f0 !important;
+}
+
+.crm-shell .crm-hero .bg-slate-100 button.bg-white,
+.crm-shell .crm-hero .bg-gray-100 button.bg-white {
+  background: #fff !important;
+  color: #0f172a !important;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Secondary white buttons become glass */
+.crm-shell .crm-hero button.bg-white.border,
+.crm-shell .crm-hero a.bg-white.border {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(6px);
+}
+
+.crm-shell .crm-hero button.bg-white.border:hover,
+.crm-shell .crm-hero a.bg-white.border:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+.crm-shell .crm-hero button.bg-white.border svg,
+.crm-shell .crm-hero a.bg-white.border svg {
+  color: #fdba74 !important;
+}
+
+.crm-shell .crm-hero input,
+.crm-shell .crm-hero select {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: #0f172a !important;
+}

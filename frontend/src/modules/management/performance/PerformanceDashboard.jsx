@@ -1068,7 +1068,7 @@ export default function PerformanceDashboard() {
     <div className="min-h-screen bg-slate-50 px-4 py-5 sm:px-6 sm:py-6 md:px-10 md:py-8 lg:px-16 xl:px-24">
       <div className="mx-auto w-full max-w-[1500px] space-y-5 font-sans">
       {/* ── Header ─────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="crm-hero flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <span
             className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white shadow-sm"

@@ -191,6 +191,10 @@ export const reportsAPI = {
   getLeaderboard: (params) => api.get('/reports/leaderboard', { params }),
   callsSummary: () => api.get('/reports/calls-summary'),
   callsTrend: (params) => api.get('/reports/calls-trend', { params }),
+  // Used by the Reports page (were missing, so its call cards always showed 0).
+  summary: () => api.get('/reports/calls-summary'),
+  leadStatus: () => api.get('/reports/calls-summary')
+    .then((res) => ({ ...res, data: { breakdown: res.data?.statusBreakdown || [] } })),
   callsList: () => api.get('/reports/calls-list'),
   adminAnalysis: () => api.get('/reports/admin-analysis'),
   getAdminAnalysis: () => api.get('/reports/admin-analysis'),

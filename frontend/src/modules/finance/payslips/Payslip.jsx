@@ -561,7 +561,7 @@ export default function Payslip() {
     <div className="min-h-screen bg-slate-50/70" style={{ boxSizing: 'border-box', fontFamily: "'Inter', sans-serif" }}>
       <div className="max-w-6xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 space-y-5 pb-16">
         {/* ── Top Header Toolbar ──────────────────────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div className="crm-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
           <div>
             <div className="flex items-center gap-3">
               <span style={{ padding: 8, borderRadius: 10, background: '#eff6ff', color: '#1d4ed8', display: 'flex' }}>

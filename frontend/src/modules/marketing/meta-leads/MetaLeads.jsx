@@ -2459,7 +2459,7 @@ export default function MetaLeads() {
     <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-5" style={{ background: '#f8fafc', minHeight: '100vh' }}>
 
       {/* ── Top Header ──────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="crm-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
             <RiMegaphoneLine className="w-3.5 h-3.5" /> Meta Leads Outreach
