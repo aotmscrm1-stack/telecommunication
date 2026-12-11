@@ -41,8 +41,8 @@ const PLANS = [
     ],
     inherits: null,
     limits: () => [
-      { label: 'Leads & Campaigns', value: '2 campaigns · 1,000 leads' },
-      { label: 'Meta Sheet Integrations', value: '2 sheets · 500 leads each' },
+      { label: 'Campaigns', value: '2 campaigns' },
+      { label: 'Meta Sheet Integrations', value: '2 sheets' },
     ],
     featuresLabel: 'What you get',
     features: [
@@ -71,8 +71,8 @@ const PLANS = [
     ],
     inherits: 'Everything in Basic — every feature, unchanged',
     limits: ({ band }) => [
-      { label: 'Leads & Campaigns', value: '6 campaigns · 2,000 leads' },
-      { label: 'Meta Sheet Integrations', value: '6 sheets · 1,000 leads each' },
+      { label: 'Campaigns', value: '6 campaigns' },
+      { label: 'Meta Sheet Integrations', value: '6 sheets' },
       { label: 'WhatsApp Blasting', value: `${fmt(band.blasts)} contacts` },
       { label: 'Conversations', value: fmt(band.conversations) },
     ],
@@ -101,7 +101,7 @@ const PLANS = [
     ],
     inherits: 'Everything in Standard — every feature, unchanged',
     limits: ({ band }) => [
-      { label: 'Leads & Campaigns', value: 'Unlimited' },
+      { label: 'Campaigns', value: 'Unlimited' },
       { label: 'Meta Sheet Integrations', value: 'Unlimited' },
       { label: 'WhatsApp Blasting', value: `${fmt(band.blasts)} contacts` },
       { label: 'Conversations', value: fmt(band.conversations) },
