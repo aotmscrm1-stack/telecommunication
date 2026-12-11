@@ -4,6 +4,7 @@ import { ArrowLeft, Loader2, Check, User, Briefcase, Calendar, Users as UsersIco
 import { motion, AnimatePresence } from 'framer-motion';
 import api, { leadsAPI, campaignsAPI, usersAPI, coursesAPI, leadStagesAPI } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
+import LeadSavedDialog from './LeadSavedDialog';
 
 /* ─────────────────────────────────────────────────────────
    CONSTANTS
@@ -111,6 +112,7 @@ export default function AddLead() {
     const [saving, setSaving] = useState(false);
     const [step, setStep] = useState(1);
     const [errors, setErrors] = useState({});
+    const [savedDialog, setSavedDialog] = useState(null); // { variant, lead, id, message }
 
     const [campaigns, setCampaigns] = useState([]);
     const [users, setUsers] = useState([]);
@@ -233,14 +235,27 @@ export default function AddLead() {
                 campaign: selectedCampaign ? (selectedCampaign.isMeta ? selectedCampaign.name : selectedCampaign._id) : undefined,
                 assignedTo: form.assignedTo || undefined,
             };
-            if (isEdit) await leadsAPI.update(id, data);
-            else await leadsAPI.create(data);
-            if (!isEdit && selectedCampaign) {
-                alert(`Lead added and linked to campaign "${selectedCampaign.name}".`);
-            }
-            navigate('/leads');
+            const res = isEdit ? await leadsAPI.update(id, data) : await leadsAPI.create(data);
+            const saved = res?.data?.lead || res?.data || {};
+            const course = courses.find(c => c._id === form.courseInterest || c.name === form.courseInterest);
+            const assignee = users.find(u => u._id === form.assignedTo);
+            setSavedDialog({
+                variant: 'success',
+                id: saved._id || (isEdit ? id : null),
+                lead: {
+                    name: form.name.trim(),
+                    phone: data.phone,
+                    status: form.status,
+                    course: course?.name || course?.title || form.courseInterest || '',
+                    campaign: selectedCampaign?.name || '',
+                    assignee: assignee?.name || '',
+                    followUp: form.nextFollowupDate
+                        ? new Date(form.nextFollowupDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                        : '',
+                },
+            });
         } catch (err) {
-            alert(err.response?.data?.message || 'Failed to save lead');
+            setSavedDialog({ variant: 'error', message: err.response?.data?.message || 'Failed to save lead' });
         } finally { setSaving(false); }
     };
 
@@ -256,6 +271,25 @@ export default function AddLead() {
 
     return (
         <div className="min-h-screen py-8 px-4" style={{ background: T.bg }}>
+            <LeadSavedDialog
+                open={!!savedDialog}
+                variant={savedDialog?.variant}
+                isEdit={isEdit}
+                lead={savedDialog?.lead}
+                errorMessage={savedDialog?.message}
+                onGoToLeads={() => navigate('/leads')}
+                onViewLead={savedDialog?.id ? () => navigate(`/leads/${savedDialog.id}`) : undefined}
+                onAddAnother={isEdit ? undefined : () => {
+                    setForm(f => ({ ...f, name: '', phone: '', alternatePhone: '', email: '', location: '', lastQualification: '', nextFollowupDate: '', demoScheduledDate: '', demoDoneDate: '' }));
+                    setErrors({});
+                    setStep(1);
+                    setSavedDialog(null);
+                }}
+                onClose={() => {
+                    if (savedDialog?.variant === 'error') setSavedDialog(null);
+                    else navigate('/leads');
+                }}
+            />
             <div className="max-w-3xl mx-auto">
 
                 {/* HEADER */}
