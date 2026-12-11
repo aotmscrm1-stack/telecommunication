@@ -251,6 +251,27 @@ function MenuIconTile({ icon: Icon, active, small = false }) {
   );
 }
 
+function MobileMenuItem({ icon, label, badge, active, onClick, wide = false }) {
+  return (
+    <div
+      onClick={onClick}
+      className={`flex items-center gap-2 p-2 rounded-xl text-xs font-semibold cursor-pointer transition-all ${wide ? 'col-span-2' : ''}`}
+      style={{
+        background: active ? MENU.rowActiveBg : '#ffffff',
+        border: `1px solid ${active ? '#bfdbfe' : MENU.idleBorder}`,
+        color: active ? MENU.rowActiveText : '#0f172a',
+        boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+      }}
+      onMouseEnter={(e) => { if (!active) e.currentTarget.style.borderColor = MENU.hoverBorder; }}
+      onMouseLeave={(e) => { if (!active) e.currentTarget.style.borderColor = MENU.idleBorder; }}
+    >
+      <MenuIconTile icon={icon} active={active} small />
+      <span className="truncate">{label}</span>
+      {badge && <MenuBadge>{badge}</MenuBadge>}
+    </div>
+  );
+}
+
 function MenuBadge({ children }) {
   return (
     <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa' }}>
@@ -1550,56 +1571,46 @@ export default function Navbar() {
                       <span>{group.title}</span>
                     </div>
                     {group.sections ? (
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         {group.sections.map(sec => {
                           if (sec.isDirect) {
                             const DirectIcon = sec.icon;
                             return (
-                              <div
-                                key={sec.id}
-                                onClick={() => {
-                                  setMobileMenuOpen(false);
-                                  navigate(sec.path);
-                                }}
-                                className="flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold cursor-pointer"
-                                style={{ background: '#ffffff', color: C.blue }}
-                              >
-                                <div className="flex items-center gap-2">
-                                  <DirectIcon className="w-3.5 h-3.5" style={{ color: C.blue }} />
-                                  <span>{sec.title}</span>
-                                </div>
-                                {sec.badge && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">
-                                    {sec.badge}
-                                  </span>
-                                )}
+                              <div key={sec.id} className="grid grid-cols-2 gap-1.5">
+                                <MobileMenuItem
+                                  icon={DirectIcon}
+                                  label={sec.title}
+                                  badge={sec.badge}
+                                  active={location.pathname === sec.path}
+                                  wide
+                                  onClick={() => {
+                                    setMobileMenuOpen(false);
+                                    navigate(sec.path);
+                                  }}
+                                />
                               </div>
                             );
                           }
                           const SecIcon = sec.icon;
                           return (
-                            <div key={sec.id} className="p-2.5 rounded-xl bg-white flex flex-col gap-2">
-                              <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider px-1">
-                                <SecIcon className="w-3.5 h-3.5 text-sky-600" />
+                            <div key={sec.id} className="flex flex-col gap-1.5">
+                              <div className="flex items-center gap-2 text-[10.5px] font-bold text-slate-500 uppercase tracking-wider px-1 pt-1">
+                                <SecIcon className="w-3 h-3 text-sky-600" />
                                 <span>{sec.title}</span>
                               </div>
-                              <div className="grid grid-cols-2 gap-2">
-                                {sec.items.map(subItem => {
-                                  const SubIcon = subItem.icon;
-                                  return (
-                                    <div
-                                      key={subItem.path}
-                                      onClick={() => {
-                                        setMobileMenuOpen(false);
-                                        navigate(subItem.path);
-                                      }}
-                                      className="flex items-center gap-2 p-2 rounded-lg text-xs font-medium cursor-pointer hover:bg-orange-50 text-sky-700"
-                                    >
-                                      <SubIcon className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                                      <span className="truncate">{subItem.label}</span>
-                                    </div>
-                                  );
-                                })}
+                              <div className="grid grid-cols-2 gap-1.5">
+                                {sec.items.map(subItem => (
+                                  <MobileMenuItem
+                                    key={subItem.path}
+                                    icon={subItem.icon}
+                                    label={subItem.label}
+                                    active={location.pathname === subItem.path}
+                                    onClick={() => {
+                                      setMobileMenuOpen(false);
+                                      navigate(subItem.path);
+                                    }}
+                                  />
+                                ))}
                               </div>
                             </div>
                           );
@@ -1609,42 +1620,24 @@ export default function Navbar() {
                       <div className="grid grid-cols-2 gap-1.5">
                         {group.items
                           .filter(item => !item.adminOnly || user?.role === 'admin' || isCEO(user) || isHR(user) || isManager(user) || user?.role === 'manager' || item.path.includes('attendance'))
-                          .map(item => {
-                            const ItemIcon = item.icon;
-                            return (
-                              <div
-                                key={item.path}
-                                onClick={() => {
-                                  setMobileMenuOpen(false);
-                                  if (item.isExternal || item.path.startsWith('http')) {
-                                    window.open(item.path, '_blank');
-                                  } else {
-                                    navigate(item.path);
-                                  }
-                                }}
-                                className={`flex items-center gap-2 p-2 rounded-xl text-xs font-medium cursor-pointer transition-all nav-dropdown-item-glow ${group.items.length === 1 ? 'col-span-2' : ''}`}
-                                style={{
-                                  background: '#ffffff',
-                                  border: `1px solid ${C.border}`,
-                                  color: C.blue,
-                                }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.borderColor = C.orange;
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.borderColor = C.border;
-                                }}
-                              >
-                                <ItemIcon className="w-3.5 h-3.5 transition-colors" style={{ color: C.blue }} />
-                                <span className="truncate" style={{ color: C.blue }}>{item.label}</span>
-                                {item.badge && (
-                                  <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">
-                                    {item.badge}
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
+                          .map(item => (
+                            <MobileMenuItem
+                              key={item.path}
+                              icon={item.icon}
+                              label={item.label}
+                              badge={item.badge}
+                              active={location.pathname === item.path}
+                              wide={group.items.length === 1}
+                              onClick={() => {
+                                setMobileMenuOpen(false);
+                                if (item.isExternal || item.path.startsWith('http')) {
+                                  window.open(item.path, '_blank');
+                                } else {
+                                  navigate(item.path);
+                                }
+                              }}
+                            />
+                          ))}
                       </div>
                     )}
                   </div>
