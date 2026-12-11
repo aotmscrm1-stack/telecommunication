@@ -264,7 +264,11 @@ body:has(.crm-shell) {
 /* ── Module hero headers ──────────────────────────────────────────────────
    Any page header tagged "crm-hero" becomes a dark premium banner. Light
    controls inside it (tab switchers, white buttons) are adapted to glass. */
-.crm-shell .crm-hero {
+.crm-shell .crm-hero,
+.crm-shell .crm-hero.bg-white.border.rounded-xl,
+.crm-shell .crm-hero.bg-white.border.rounded-2xl,
+.crm-shell .crm-hero.bg-white.border.rounded-3xl,
+.crm-shell .crm-hero.bg-white.rounded-2xl.shadow-sm {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -277,7 +281,14 @@ body:has(.crm-shell) {
     radial-gradient(480px 260px at 0% 110%, rgba(14, 165, 233, 0.28), transparent 70%),
     linear-gradient(135deg, #0b1430 0%, #0f1f4d 55%, #1e1b4b 100%) !important;
   box-shadow: 0 28px 56px -30px rgba(15, 31, 77, 0.85) !important;
+  backdrop-filter: none !important;
   margin-bottom: 20px;
+}
+
+.crm-shell .crm-hero.bg-white.border.rounded-2xl:hover,
+.crm-shell .crm-hero.bg-white.rounded-2xl.shadow-sm:hover {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 28px 56px -30px rgba(15, 31, 77, 0.85) !important;
 }
 
 .crm-shell .crm-hero::after {
