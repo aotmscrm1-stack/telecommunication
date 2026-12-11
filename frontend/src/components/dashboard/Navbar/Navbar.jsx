@@ -6,6 +6,7 @@ import { followupsAPI, notificationsAPI } from '../../../services/api';
 import leadNoteReminderService, { personDisplayName, isGlobalReminderViewer, isExecutiveOnly } from '../../../services/leadNoteReminderService';
 import logoImg from '../../../assets/aotms-global-logo.png';
 import useBreakpoint from '../../../hooks/useBreakpoint';
+import { ReminderBell } from '../../reminders/ReminderCenter';
 import {
   FaHouse, FaListCheck, FaUserPlus, FaUsers, FaBullhorn,
   FaWhatsapp, FaEnvelopeOpenText, FaTrophy, FaChartPie, FaFileInvoiceDollar,
@@ -1244,6 +1245,12 @@ export default function Navbar() {
                     <FaDownload size={7} color="#ffffff" />
                   </span>
                 </motion.a>
+
+                {/* Reminders (call-backs due, notes pending) */}
+                <ReminderBell
+                  className="nav-glow-icon-btn"
+                  style={{ background: C.bgSoft, border: `1px solid ${C.border}` }}
+                />
 
                 {/* Notifications */}
                 <div ref={bellRef} className="relative">

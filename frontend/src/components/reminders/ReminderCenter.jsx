@@ -1,17 +1,14 @@
-import React, { useSyncExternalStore } from 'react';
-import { toast } from 'sonner';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { FaRegClock } from 'react-icons/fa6';
 
 /**
- * One bottom-right card holds EVERY pending reminder (call-backs that are due and
- * leads still waiting for a note) instead of a queue of near-identical popups. The
- * card has a per-row "Add Note" action and a single "Clear all" that dismisses the
- * whole list.
+ * Every pending reminder (call-backs that are due and leads still waiting for a
+ * note) is collected here. Instead of a floating card that covers the page, the
+ * navbar shows a <ReminderBell /> with a count; clicking it opens the list as a
+ * dropdown. Each row has an "Add Note" action and "Clear all" dismisses the list.
  *
- * The list lives in a tiny store so the panel can re-render while it is mounted
- * inside the sonner <Toaster> tree.
+ * The list lives in a tiny store so the bell and panel re-render when it changes.
  */
-
-const TOAST_ID = 'aotms-reminder-center';
 
 let items = [];
 const listeners = new Set();
@@ -31,7 +28,7 @@ const getSnapshot = () => items;
 
 export const getActiveReminders = () => items;
 
-/** Adds (or refreshes) reminders and opens the single panel. */
+/** Adds (or refreshes) reminders. The navbar bell shows the new count. */
 export function addReminders(nextItems = []) {
   const safe = (nextItems || []).filter((item) => item && item.key);
   if (!safe.length) return;
@@ -41,7 +38,6 @@ export function addReminders(nextItems = []) {
   items = Array.from(byKey.values());
 
   emit();
-  mountPanel();
 }
 
 export function removeReminder(key) {
@@ -50,39 +46,17 @@ export function removeReminder(key) {
   if (next.length === items.length) return;
   items = next;
   emit();
-  closePanelIfEmpty();
 }
 
 export function clearAllReminders() {
   if (!items.length) return;
   items = [];
   emit();
-  closePanelIfEmpty();
 }
 
-const closePanelIfEmpty = () => {
-  if (!items.length) {
-    try { toast.dismiss(TOAST_ID); } catch (_) {}
-  }
-};
+const useReminders = () => useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
-const mountPanel = () => {
-  try {
-    toast.custom(() => <ReminderPanel />, {
-      id: TOAST_ID,
-      position: 'bottom-right',
-      duration: Infinity,
-      unstyled: true,
-      className: '!p-0 !bg-transparent !border-0 !shadow-none !m-0 !w-auto',
-    });
-  } catch (_) {}
-};
-
-const handleClearAll = () => {
-  clearAllReminders();
-};
-
-const handleOpenNote = (item) => {
+const openNote = (item) => {
   removeReminder(item.key);
   try {
     window.dispatchEvent(
@@ -93,9 +67,18 @@ const handleOpenNote = (item) => {
   } catch (_) {}
 };
 
-function ReminderPanel() {
-  const list = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  if (!list.length) return null;
+function ReminderPanel({ onClose = () => {} }) {
+  const list = useReminders();
+  const handleClearAll = () => { clearAllReminders(); onClose(); };
+  const handleOpenNote = (item) => { openNote(item); onClose(); };
+
+  if (!list.length) {
+    return (
+      <div className="w-[318px] max-w-[92vw] bg-white border border-sky-200/90 rounded-2xl shadow-xl text-slate-500 text-xs font-sans px-4 py-6 text-center">
+        No pending reminders
+      </div>
+    );
+  }
 
   return (
     <div className="w-[318px] max-w-[92vw] bg-white border border-sky-200/90 rounded-2xl shadow-xl text-slate-800 select-none font-sans overflow-hidden">
@@ -118,7 +101,7 @@ function ReminderPanel() {
           </button>
           <button
             type="button"
-            onClick={handleClearAll}
+            onClick={onClose}
             className="text-slate-400 hover:text-slate-700 text-xs cursor-pointer leading-none p-1 rounded hover:bg-slate-100 transition-colors"
             title="Close"
           >
@@ -182,6 +165,55 @@ function ReminderPanel() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Navbar button: clock icon with a count badge; click to open the reminder list. */
+export function ReminderBell({ className = '', style = {} }) {
+  const list = useReminders();
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const count = list.length;
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all relative cursor-pointer ${className}`}
+        style={style}
+        title={count ? `${count} pending reminder${count === 1 ? '' : 's'}` : 'Reminders'}
+        aria-label={`Reminders${count ? `, ${count} pending` : ''}`}
+        aria-expanded={open}
+      >
+        <FaRegClock className="w-4 h-4" style={{ color: '#1d4ed8' }} />
+        {count > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold leading-[18px] text-center border-2 border-white">
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
+      </button>
+      {open && (
+        <div className="absolute right-0 top-11 z-[60]">
+          <ReminderPanel onClose={() => setOpen(false)} />
+        </div>
+      )}
     </div>
   );
 }
