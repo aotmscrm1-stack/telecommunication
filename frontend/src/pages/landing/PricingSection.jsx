@@ -40,10 +40,7 @@ const PLANS = [
       { users: 15, rate: 299 },
     ],
     inherits: null,
-    limits: () => [
-      { label: 'Campaigns', value: '2 campaigns' },
-      { label: 'Meta Sheet Integrations', value: '2 sheets' },
-    ],
+    limits: () => [],
     featuresLabel: 'What you get',
     features: [
       'Dashboard, departments & roles',
@@ -65,14 +62,12 @@ const PLANS = [
     tag: 'Most picked',
     popular: true,
     seats: [
-      { users: 5, rate: 699, blasts: 500, conversations: 5000 },
-      { users: 10, rate: 599, blasts: 1500, conversations: 15000 },
-      { users: 15, rate: 499, blasts: 2500, conversations: 25000 },
+      { users: 5, rate: 699, blasts: 500, conversations: 4000 },
+      { users: 10, rate: 599, blasts: 1500, conversations: 4000 },
+      { users: 15, rate: 499, blasts: 2500, conversations: 4000 },
     ],
     inherits: 'Everything in Basic — every feature, unchanged',
     limits: ({ band }) => [
-      { label: 'Campaigns', value: '6 campaigns' },
-      { label: 'Meta Sheet Integrations', value: '6 sheets' },
       { label: 'WhatsApp Blasting', value: `${fmt(band.blasts)} contacts` },
       { label: 'Conversations', value: fmt(band.conversations) },
     ],
@@ -86,6 +81,7 @@ const PLANS = [
       'AI transcripts & call summaries',
       'B2B quote, invoice & HR letters',
     ],
+    note: 'After the included free conversations are used, each additional conversation is billed at ₹1.20.',
   },
   {
     id: 'premium',
@@ -101,11 +97,8 @@ const PLANS = [
     ],
     inherits: 'Everything in Standard — every feature, unchanged',
     limits: ({ band }) => [
-      { label: 'Campaigns', value: 'Unlimited' },
-      { label: 'Meta Sheet Integrations', value: 'Unlimited' },
       { label: 'WhatsApp Blasting', value: `${fmt(band.blasts)} contacts` },
       { label: 'Conversations', value: fmt(band.conversations) },
-      { label: 'AI Calling', value: '7,500 mins / month' },
       { label: 'Support', value: 'Dedicated manager' },
     ],
     featuresLabel: 'Added in Premium',
@@ -120,6 +113,7 @@ const PLANS = [
       'Own private server',
       'Named manager, guaranteed reply',
     ],
+    note: 'After the included free conversations are used, each additional conversation is billed at ₹1.20.',
   },
 ];
 
@@ -134,7 +128,6 @@ function PlanCard({ plan, users, credit, onGetStarted }) {
   const band = seatBand(plan.seats, users);
   const ctx = { users, band };
   const total = users * band.rate;
-  const grandTotal = credit ? total + credit.price : total;
   const limits = plan.limits(ctx);
 
   return (
@@ -167,17 +160,9 @@ function PlanCard({ plan, users, credit, onGetStarted }) {
               ₹{fmt(total)} / month for {users} users
             </span>
           </div>
-
-          {credit && (
-            <div className="hs-price__total">
-              Total with credits <strong>₹{fmt(grandTotal)}</strong> / month
-            </div>
-          )}
-
-          <div className="hs-price__gst">Inclusive of 18% GST · billed annually</div>
         </div>
 
-        {/* AI calling credits — Premium only, feeds the total above */}
+        {/* AI calling credits — Premium only */}
         {credit && (
           <div className="hs-cred">
             <div className="hs-cred__head">
@@ -232,20 +217,18 @@ function PlanCard({ plan, users, credit, onGetStarted }) {
           </div>
         )}
 
-        {/* Plan limits — the numbers buyers compare first */}
-        <div className="hs-price__limits">
-          {limits.map((limit) => (
-            <div className="hs-price__limit" key={limit.label}>
-              <span className="hs-price__limit-label">{limit.label}</span>
-              <span className="hs-price__limit-value">{limit.value}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Feature bullets — one flat list per card */}
+        {/* Feature bullets — plan limits shown as points in one flat list */}
         <div className="hs-price__features">
           <p className="hs-price__features-label">{plan.featuresLabel}</p>
           <ul>
+            {limits.map((limit) => (
+              <li key={`limit-${limit.label}`}>
+                <span className={`hs-price__tick ${plan.popular ? 'hs-price__tick--popular' : ''}`}>
+                  <Check size={11} strokeWidth={3} />
+                </span>
+                <span>{limit.label}: {limit.value}</span>
+              </li>
+            ))}
             {plan.features.map((feat) => (
               <li key={feat}>
                 <span className={`hs-price__tick ${plan.popular ? 'hs-price__tick--popular' : ''}`}>
@@ -256,6 +239,10 @@ function PlanCard({ plan, users, credit, onGetStarted }) {
             ))}
           </ul>
         </div>
+
+        {plan.note && (
+          <p className="hs-price__note-line">{plan.note}</p>
+        )}
       </div>
 
       <button
@@ -786,6 +773,12 @@ export const PricingSection = () => {
           color: var(--hs-navy);
         }
         .hs-price__tick--popular { background: var(--hs-orange-soft); color: var(--hs-orange-active); }
+        .hs-price__note-line {
+          margin: 0 0 16px;
+          font-size: 12px;
+          line-height: 1.5;
+          color: var(--hs-muted);
+        }
 
         /* ── CTA ───────────────────────────────────────────────── */
         .hs-price__cta {
