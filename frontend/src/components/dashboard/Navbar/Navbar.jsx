@@ -6,6 +6,7 @@ import { followupsAPI, notificationsAPI } from '../../../services/api';
 import leadNoteReminderService, { personDisplayName, isGlobalReminderViewer, isExecutiveOnly } from '../../../services/leadNoteReminderService';
 import logoImg from '../../../assets/aotms-global-logo.png';
 import useBreakpoint from '../../../hooks/useBreakpoint';
+import { ReminderBell } from '../../reminders/ReminderCenter';
 import {
   FaHouse, FaListCheck, FaUserPlus, FaUsers, FaBullhorn,
   FaWhatsapp, FaEnvelopeOpenText, FaTrophy, FaChartPie, FaFileInvoiceDollar,
@@ -470,6 +471,7 @@ export default function Navbar() {
           icon: FaPhoneVolume,
           path: '/ai-calling',
           isDirect: true,
+          badge: 'Soon',
           
         }
       ],
@@ -481,7 +483,7 @@ export default function Navbar() {
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'AI' },
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
       ]
     },
     {
@@ -558,6 +560,7 @@ export default function Navbar() {
           icon: FaPhoneVolume,
           path: '/ai-calling',
           isDirect: true,
+          badge: 'Soon',
         },
         ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [{
           id: 'performance',
@@ -577,7 +580,7 @@ export default function Navbar() {
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'AI' },
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
         ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [
           { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
           { label: 'Report', path: '/reports', icon: FaChartPie },
@@ -662,7 +665,7 @@ export default function Navbar() {
       icon: FaBullhorn,
       items: [
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume },
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
       ]
     }] : []),
     ...(canAccessDigitalCalendar(user) ? [{
@@ -746,6 +749,7 @@ export default function Navbar() {
           icon: FaPhoneVolume,
           path: '/ai-calling',
           isDirect: true,
+          badge: 'Soon',
         },
         ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [{
           id: 'performance',
@@ -765,7 +769,7 @@ export default function Navbar() {
         { label: 'WhatsApp Blast', path: '/whatsapp-blast', icon: WhatsAppBlastIcon },
         { label: 'WhatsApp', path: '/whatsapp', icon: FaWhatsapp },
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'AI' },
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' },
         ...((user?.role === 'admin' || user?.role === 'superadmin' || isCEO(user)) ? [
           { label: 'Leaderboard', path: '/leaderboard', icon: FaTrophy },
           { label: 'Report', path: '/reports', icon: FaChartPie },
@@ -776,7 +780,7 @@ export default function Navbar() {
       icon: FaBullhorn,
       items: [
         { label: 'Meta Leads', path: '/meta-leads', icon: GoogleSheetsIcon, badge: 'Assigned Leads' },
-        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'AI' }
+        { label: 'AI Calling', path: '/ai-calling', icon: FaPhoneVolume, badge: 'Soon' }
       ]
     },
     {
@@ -1197,9 +1201,9 @@ export default function Navbar() {
               </nav>
 
               {/* Right actions */}
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2 xl:gap-3 shrink-0">
                 {!isMobile && (
-                  <div className="text-right hidden sm:block">
+                  <div className="text-right hidden xl:block">
                     <div className="text-xs font-semibold leading-tight nav-glow-text" style={{ color: C.text }}>{timeStr}</div>
                     <div className="text-[10px] font-medium" style={{ color: C.textMuted }}>{dateStr}</div>
                   </div>
@@ -1244,6 +1248,12 @@ export default function Navbar() {
                     <FaDownload size={7} color="#ffffff" />
                   </span>
                 </motion.a>
+
+                {/* Reminders (call-backs due, notes pending) */}
+                <ReminderBell
+                  className="nav-glow-icon-btn"
+                  style={{ background: C.bgSoft, border: `1px solid ${C.border}` }}
+                />
 
                 {/* Notifications */}
                 <div ref={bellRef} className="relative">

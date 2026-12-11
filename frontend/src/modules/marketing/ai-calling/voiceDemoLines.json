@@ -1,0 +1,33 @@
+[
+  {
+    "code": "en-IN",
+    "label": "English",
+    "lines": [
+      "Hello! This is Priya, calling from your institute about the course enquiry you made.",
+      "Are you looking for a weekday batch or a weekend batch?"
+    ]
+  },
+  {
+    "code": "hi-IN",
+    "label": "हिन्दी",
+    "lines": [
+      "नमस्ते! मैं प्रिया बोल रही हूँ। आपने हमारे कोर्स के बारे में पूछा था।",
+      "क्या आप इस हफ़्ते फ्री डेमो क्लास में आना चाहेंगे?"
+    ]
+  },
+  {
+    "code": "te-IN",
+    "label": "తెలుగు",
+    "lines": [
+      "నమస్కారం! నేను ప్రియ మాట్లాడుతున్నాను. మీరు మా కోర్సు గురించి అడిగారు.",
+      "ఈ వారం ఉచిత డెమో క్లాస్‌కి రాగలరా?"
+    ]
+  },
+  {
+    "code": "ta-IN",
+    "label": "தமிழ்",
+    "lines": [
+      "வணக்கம்! நான் பிரியா பேசுகிறேன். எங்கள் கோர்ஸ் பற்றி கேட்டிருந்தீர்கள்."
+    ]
+  }
+]
