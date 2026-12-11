@@ -24,7 +24,7 @@ function LayoutInner() {
   }, [location.pathname]);
 
   return (
-    <div style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif", background: '#f8fafc', minHeight: '100vh', overflowX: 'hidden' }}>
+    <div style={{ fontFamily: "'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif", minHeight: '100vh', overflowX: 'hidden' }}>
       {/* Global SVG Definitions for AOTMS Signature Orange & Blue Gradient */}
       <svg width="0" height="0" className="absolute pointer-events-none opacity-0" aria-hidden="true">
         <defs>
@@ -51,6 +51,7 @@ function LayoutInner() {
       <Navbar />
       <MandatoryAttendanceModal />
       <main
+        className="crm-shell"
         style={{
           marginLeft: 0,
           marginTop: navbarH,

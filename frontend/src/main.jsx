@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './theme.css'
 import './index.css'
+import '@fontsource-variable/plus-jakarta-sans'
+import './styles/premium.css'
 
 // This app ships no service worker of its own. An older deploy registered a
 // Workbox worker that is still controlling this origin in some browsers, which

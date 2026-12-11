@@ -1,0 +1,262 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   AOTMS CRM – premium skin
+   Applied to every logged-in page through <main class="crm-shell"> in
+   components/Layout/Layout.jsx. Modules keep their own Tailwind classes; this
+   layer upgrades the shared patterns they all use (white bordered cards,
+   tables, inputs, primary buttons, page titles) so the whole CRM gets a
+   deeper, more professional look without rewriting each page.
+   Remove the "crm-shell" class to switch it off.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --crm-ink: #0b1220;
+  --crm-ink-2: #1e293b;
+  --crm-muted: #64748b;
+  --crm-line: rgba(15, 23, 42, 0.07);
+  --crm-line-strong: rgba(15, 23, 42, 0.11);
+  --crm-brand: #1677c8;
+  --crm-brand-2: #4f46e5;
+  --crm-accent: #f97316;
+  --crm-card-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -12px rgba(15, 23, 42, 0.12),
+    0 24px 48px -32px rgba(22, 119, 200, 0.18);
+  --crm-card-shadow-hover:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 16px 36px -14px rgba(15, 23, 42, 0.18),
+    0 32px 64px -36px rgba(22, 119, 200, 0.28);
+  --crm-radius: 18px;
+}
+
+/* ── Canvas ─────────────────────────────────────────────────────────────── */
+body:has(.crm-shell) {
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(22, 119, 200, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(249, 115, 22, 0.08), transparent 55%),
+    radial-gradient(800px 600px at 50% 110%, rgba(79, 70, 229, 0.06), transparent 60%),
+    #f4f7fb !important;
+  background-attachment: fixed !important;
+}
+
+.crm-shell {
+  position: relative;
+  font-family: 'Plus Jakarta Sans Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--crm-ink-2);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01';
+  background: transparent !important;
+}
+
+.crm-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(to bottom, black, transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 70%);
+}
+
+.crm-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Page backgrounds set by modules give way to the canvas */
+.crm-shell .min-h-screen.bg-slate-50,
+.crm-shell .min-h-screen.bg-gray-50,
+.crm-shell .min-h-screen.bg-white,
+.crm-shell > div > div.bg-slate-50:first-child,
+.crm-shell > div > div.bg-gray-50:first-child {
+  background: transparent !important;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────── */
+.crm-shell h1 {
+  color: var(--crm-ink);
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.crm-shell h2,
+.crm-shell h3 {
+  color: var(--crm-ink);
+  letter-spacing: -0.015em;
+}
+
+.crm-shell .text-slate-900,
+.crm-shell .text-gray-900 {
+  color: var(--crm-ink) !important;
+}
+
+/* Big KPI numbers */
+.crm-shell .text-2xl.font-bold,
+.crm-shell .text-3xl.font-bold,
+.crm-shell .text-2xl.font-extrabold,
+.crm-shell .text-3xl.font-extrabold,
+.crm-shell .text-4xl.font-bold,
+.crm-shell .text-4xl.font-extrabold {
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+.crm-shell .bg-white.border.rounded-xl,
+.crm-shell .bg-white.border.rounded-2xl,
+.crm-shell .bg-white.border.rounded-3xl,
+.crm-shell .bg-white.rounded-2xl.shadow-sm,
+.crm-shell .bg-white.rounded-xl.shadow-sm,
+.crm-shell .bg-white.rounded-2xl.shadow-xs,
+.crm-shell .bg-white.rounded-xl.shadow-xs {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 100%) !important;
+  border-color: var(--crm-line-strong) !important;
+  box-shadow: var(--crm-card-shadow) !important;
+  backdrop-filter: saturate(1.4) blur(6px);
+  -webkit-backdrop-filter: saturate(1.4) blur(6px);
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.crm-shell .bg-white.border.rounded-2xl,
+.crm-shell .bg-white.border.rounded-3xl,
+.crm-shell .bg-white.rounded-2xl.shadow-sm,
+.crm-shell .bg-white.rounded-2xl.shadow-xs {
+  border-radius: var(--crm-radius) !important;
+}
+
+.crm-shell .bg-white.border.rounded-2xl:hover,
+.crm-shell .bg-white.rounded-2xl.shadow-sm:hover {
+  box-shadow: var(--crm-card-shadow-hover) !important;
+  border-color: rgba(22, 119, 200, 0.18) !important;
+}
+
+/* Inner panels inside cards */
+.crm-shell .bg-slate-50.border,
+.crm-shell .bg-gray-50.border {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+  border-color: var(--crm-line) !important;
+}
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+.crm-shell table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.crm-shell thead tr {
+  background: linear-gradient(180deg, #f8fafc 0%, #eef3f9 100%) !important;
+}
+
+.crm-shell thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+  color: #475569 !important;
+  border-bottom: 1px solid var(--crm-line-strong) !important;
+  white-space: nowrap;
+}
+
+.crm-shell tbody tr {
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.crm-shell tbody tr:hover {
+  background: linear-gradient(90deg, rgba(22, 119, 200, 0.05), rgba(249, 115, 22, 0.03)) !important;
+}
+
+.crm-shell tbody td {
+  border-color: var(--crm-line) !important;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.crm-shell button.bg-sky-600,
+.crm-shell button.bg-blue-600,
+.crm-shell a.bg-sky-600,
+.crm-shell a.bg-blue-600,
+.crm-shell button.bg-indigo-600 {
+  background-image: linear-gradient(135deg, #1677c8 0%, #2563eb 55%, #4f46e5 100%) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 18px -8px rgba(37, 99, 235, 0.55) !important;
+  border-color: transparent !important;
+}
+
+.crm-shell button.bg-orange-500,
+.crm-shell a.bg-orange-500,
+.crm-shell button.bg-orange-600 {
+  background-image: linear-gradient(135deg, #fb923c 0%, #f97316 50%, #ea580c 100%) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 8px 18px -8px rgba(249, 115, 22, 0.6) !important;
+}
+
+.crm-shell button.bg-sky-600:hover,
+.crm-shell button.bg-blue-600:hover,
+.crm-shell button.bg-orange-500:hover,
+.crm-shell button.bg-indigo-600:hover {
+  filter: brightness(1.06) saturate(1.05);
+  transform: translateY(-1px);
+}
+
+.crm-shell button.bg-white.border {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+/* ── Inputs ─────────────────────────────────────────────────────────────── */
+.crm-shell input[type='text'],
+.crm-shell input[type='search'],
+.crm-shell input[type='email'],
+.crm-shell input[type='tel'],
+.crm-shell input[type='number'],
+.crm-shell input[type='date'],
+.crm-shell select,
+.crm-shell textarea {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.crm-shell input:focus,
+.crm-shell select:focus,
+.crm-shell textarea:focus {
+  border-color: rgba(22, 119, 200, 0.55) !important;
+  box-shadow: 0 0 0 4px rgba(22, 119, 200, 0.12) !important;
+  outline: none !important;
+}
+
+/* ── Pills / chips ──────────────────────────────────────────────────────── */
+.crm-shell .rounded-full.bg-emerald-50,
+.crm-shell .rounded-full.bg-green-50 {
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.12) inset;
+}
+
+/* ── Scrollbars ─────────────────────────────────────────────────────────── */
+.crm-shell ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.crm-shell ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+.crm-shell ::-webkit-scrollbar-thumb:hover {
+  background: rgba(22, 119, 200, 0.45);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+}
+
+/* ── Page entrance ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .crm-shell .animate-fade-in > * {
+    animation: crm-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes crm-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
