@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import VoiceAgentDemo from './VoiceAgentDemo';
 import {
   FaPhoneVolume, FaRobot, FaLanguage, FaChartLine, FaArrowRight,
-  FaBolt, FaMicrophoneLines, FaCircleCheck,
+  FaBolt, FaCircleCheck,
 } from 'react-icons/fa6';
 
 const FEATURES = [
@@ -35,8 +36,6 @@ const STEPS = [
   'AI calls within minutes and asks your questions',
   'Interested leads go to a telecaller with a summary',
 ];
-
-const BARS = Array.from({ length: 28 }, (_, i) => i);
 
 const fadeUp = {
   hidden: { opacity: 0, y: 18 },
@@ -107,25 +106,9 @@ export default function AICallingComingSoon() {
             and hands the interested ones to your team. Available as an add-on to every plan.
           </motion.p>
 
-          {/* Voice waveform */}
-          <motion.div
-            variants={fadeUp} initial="hidden" animate="show" custom={4}
-            className="mt-8 mx-auto max-w-md flex items-center gap-3 rounded-2xl bg-white/80 backdrop-blur border border-slate-200 shadow-lg shadow-slate-200/60 px-4 py-3"
-          >
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center">
-              <FaMicrophoneLines className="w-4 h-4 text-white" />
-            </div>
-            <div className="flex-1 flex items-center justify-center gap-[3px] h-8" aria-hidden="true">
-              {BARS.map((i) => (
-                <motion.span
-                  key={i}
-                  className="w-[3px] rounded-full bg-gradient-to-t from-sky-500 to-orange-400"
-                  animate={{ height: ['20%', `${35 + ((i * 37) % 60)}%`, '20%'] }}
-                  transition={{ duration: 1.1 + (i % 5) * 0.15, repeat: Infinity, ease: 'easeInOut', delay: (i % 7) * 0.08 }}
-                />
-              ))}
-            </div>
-            <span className="text-[11px] font-semibold text-slate-500 shrink-0">AI agent on call</span>
+          {/* Voice agent demo */}
+          <motion.div variants={fadeUp} initial="hidden" animate="show" custom={4}>
+            <VoiceAgentDemo />
           </motion.div>
         </div>
 
