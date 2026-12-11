@@ -61,19 +61,70 @@ async function activityStatsByUser({ start, end, userId } = {}) {
   ]);
 }
 
-/** Per-caller stats from synced call recordings. */
+// Call-recorder apps name files like "9876543210_2026-09-17_14.38.24.178.aac".
+// That date is when the call happened (India time). When a phone syncs a backlog,
+// recordedAt is the upload time, so the filename date is preferred.
+const FILENAME_DATE_RE = /(20\d{2})-?(\d{2})-?(\d{2})[_ T-](\d{2})[.:-]?(\d{2})[.:-]?(\d{2})/;
+
+/** JS version of the same rule, for the upload route. Returns a Date or null. */
+function callDateFromFilename(name) {
+  const m = String(name || '').match(FILENAME_DATE_RE);
+  if (!m) return null;
+  const [, y, mo, d, h, mi, sec] = m.map(Number);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || sec > 59) return null;
+  const utcMs = Date.UTC(y, mo - 1, d, h, mi, sec) - IST_OFFSET_MS;
+  const date = new Date(utcMs);
+  if (Number.isNaN(date.getTime()) || date.getTime() > Date.now() + 24 * 3600 * 1000) return null;
+  return date;
+}
+
+/** Aggregation expression: call time from the filename, else recordedAt. */
+const CALL_AT_EXPR = {
+  $let: {
+    vars: { m: { $regexFind: { input: { $ifNull: ['$originalName', ''] }, regex: FILENAME_DATE_RE.source } } },
+    in: {
+      $cond: [
+        { $ne: ['$$m', null] },
+        {
+          $dateFromString: {
+            dateString: {
+              $concat: [
+                { $arrayElemAt: ['$$m.captures', 0] }, '-',
+                { $arrayElemAt: ['$$m.captures', 1] }, '-',
+                { $arrayElemAt: ['$$m.captures', 2] }, 'T',
+                { $arrayElemAt: ['$$m.captures', 3] }, ':',
+                { $arrayElemAt: ['$$m.captures', 4] }, ':',
+                { $arrayElemAt: ['$$m.captures', 5] },
+              ],
+            },
+            timezone: 'Asia/Kolkata',
+            onError: '$recordedAt',
+            onNull: '$recordedAt',
+          },
+        },
+        '$recordedAt',
+      ],
+    },
+  },
+};
+
+/** Per-caller stats from synced call recordings, dated by when the call happened. */
 async function recordingStatsByUser({ start, end, userId } = {}) {
-  const match = {};
-  if (start || end) {
-    match.recordedAt = {};
-    if (start) match.recordedAt.$gte = start;
-    if (end) match.recordedAt.$lte = end;
-  }
+  const pre = {};
   const uid = toId(userId);
-  if (uid) match.user = uid;
+  if (uid) pre.user = uid;
+
+  const dateMatch = {};
+  if (start || end) {
+    dateMatch.callAt = {};
+    if (start) dateMatch.callAt.$gte = start;
+    if (end) dateMatch.callAt.$lte = end;
+  }
 
   return CallRecording.aggregate([
-    { $match: match },
+    { $match: pre },
+    { $addFields: { callAt: CALL_AT_EXPR } },
+    { $match: dateMatch },
     {
       $group: {
         _id: '$user',
@@ -88,8 +139,8 @@ async function recordingStatsByUser({ start, end, userId } = {}) {
             ],
           },
         },
-        firstCall: { $min: '$recordedAt' },
-        lastCall: { $max: '$recordedAt' },
+        firstCall: { $min: '$callAt' },
+        lastCall: { $max: '$callAt' },
       },
     },
   ]);
@@ -135,8 +186,81 @@ async function callTotals(opts = {}) {
   );
 }
 
+/**
+ * Calls per India-time day for the last `days` days (recordings dated by
+ * filename call time). Per day the larger of CRM-logged calls and recordings
+ * is used, as in callStatsByUser.
+ */
+async function callTrend({ days = 14, userId } = {}) {
+  const n = Math.min(Math.max(parseInt(days, 10) || 14, 1), 90);
+  const start = istDayStart(new Date(Date.now() - (n - 1) * 24 * 3600 * 1000));
+  const uid = toId(userId);
+  const dayExpr = (field) => ({ $dateToString: { format: '%Y-%m-%d', date: field, timezone: 'Asia/Kolkata' } });
+
+  const [recRows, actRows] = await Promise.all([
+    CallRecording.aggregate([
+      { $match: uid ? { user: uid } : {} },
+      { $addFields: { callAt: CALL_AT_EXPR } },
+      { $match: { callAt: { $gte: start } } },
+      {
+        $group: {
+          _id: dayExpr('$callAt'),
+          calls: { $sum: 1 },
+          duration: { $sum: { $ifNull: ['$duration', 0] } },
+          connected: {
+            $sum: {
+              $cond: [
+                { $and: [{ $gt: [{ $ifNull: ['$duration', 0] }, 0] }, { $not: [{ $in: ['$callStatus', NOT_CONNECTED] }] }] },
+                1,
+                0,
+              ],
+            },
+          },
+          callers: { $addToSet: '$user' },
+        },
+      },
+    ]),
+    Lead.aggregate([
+      { $unwind: '$activities' },
+      { $match: { 'activities.type': 'call', 'activities.createdAt': { $gte: start }, ...(uid ? { 'activities.performedBy': uid } : {}) } },
+      {
+        $group: {
+          _id: dayExpr('$activities.createdAt'),
+          calls: { $sum: 1 },
+          duration: { $sum: { $ifNull: ['$activities.callDuration', 0] } },
+          connected: { $sum: { $cond: [{ $eq: ['$activities.callStatus', 'connected'] }, 1, 0] } },
+          callers: { $addToSet: '$activities.performedBy' },
+        },
+      },
+    ]),
+  ]);
+
+  const pick = new Map();
+  [...actRows, ...recRows].forEach((r) => {
+    const cur = pick.get(r._id);
+    if (!cur || r.calls > cur.calls) pick.set(r._id, r);
+  });
+
+  const out = [];
+  for (let i = 0; i < n; i += 1) {
+    const d = new Date(start.getTime() + i * 24 * 3600 * 1000 + IST_OFFSET_MS).toISOString().slice(0, 10);
+    const r = pick.get(d);
+    out.push({
+      date: d,
+      calls: r ? r.calls : 0,
+      connected: r ? r.connected : 0,
+      duration: r ? r.duration : 0,
+      callers: r ? (r.callers || []).filter(Boolean).length : 0,
+    });
+  }
+  return out;
+}
+
 module.exports = {
   istDayStart,
+  callTrend,
+  callDateFromFilename,
+  CALL_AT_EXPR,
   mergeByUser,
   activityStatsByUser,
   recordingStatsByUser,

@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const mongoose = require('mongoose');
 const CallRecording = require('../../../database/models/CallRecording');
+const { callDateFromFilename } = require('../../../core/utils/callStats');
 const Lead = require('../../../database/models/Lead');
 const MetaLead = require('../../../database/models/MetaLead');
 const Campaign = require('../../../database/models/Campaign');
@@ -186,9 +187,19 @@ router.post('/', protect, upload.single('audio'), async (req, res) => {
       }
     }
 
-    const dateObj = recordedAt ? new Date(recordedAt) : new Date();
-    const callDateStr = dateObj.toISOString().slice(0, 10);
-    const callTimeStr = dateObj.toTimeString().slice(0, 8);
+    // Prefer the call time in the recorder's filename: when a phone syncs a
+    // backlog, recordedAt from the app is the upload time, not the call time.
+    const fileDate = callDateFromFilename(req.file.originalname);
+    const sentDate = recordedAt ? new Date(recordedAt) : null;
+    const dateObj = fileDate
+      || (sentDate && !Number.isNaN(sentDate.getTime()) ? sentDate : new Date());
+    // callDate / callTime are stored in India time.
+    const istParts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    }).formatToParts(dateObj).reduce((acc, part) => ({ ...acc, [part.type]: part.value }), {});
+    const callDateStr = `${istParts.year}-${istParts.month}-${istParts.day}`;
+    const callTimeStr = `${istParts.hour}:${istParts.minute}:${istParts.second}`;
 
     // ─── Deduplication Check ─────────────────────────────────────────────
     // Prevent duplicate uploads on repeat folder scans (matching user + originalName)
