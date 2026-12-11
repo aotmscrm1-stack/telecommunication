@@ -38,7 +38,7 @@ const FAQS = [
   },
   {
     q: 'What does it cost and how do we start?',
-    a: 'Plans cost ₹599 (Basic), ₹799 (Standard) or ₹999 (Premium) per user per month, all inclusive of 18% GST, with a minimum of 5 users. There is no lock-in contract, and GST invoices are issued for every payment. Setup is optional: ₹15,000 + 18% GST (₹17,700), covering your data import, WhatsApp & Meta connections, users, departments and team training.',
+    a: 'Plans cost ₹599 (Basic), ₹799 (Standard) or ₹999 (Premium) per user per month, all inclusive of 18% GST, with a minimum of 5 users. There is no lock-in contract, and GST invoices are issued for every payment. Setup is optional: ₹17,700 including 18% GST, covering your data import, WhatsApp & Meta connections, users, departments and team training.',
   },
 ];
 

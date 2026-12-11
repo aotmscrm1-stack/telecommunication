@@ -210,7 +210,7 @@ const FAQS = [
     a: 'No. All user-initiated incoming messages are 100% free. Additionally, the first 1,000 eligible Service replies per business phone number every calendar month are free, and replies inside a 72-hour Click-to-WhatsApp Ad Free Entry Point Window are also free.',
   },
   {
-    q: 'What is covered in the ₹15,000 (+ 18% GST = ₹17,700) One-Time Setup Fee?',
+    q: 'What is covered in the ₹17,700 (incl. 18% GST) One-Time Setup Fee?',
     a: 'Standard setup includes company profile & branding, CRM pipeline configuration, user & department setup, WhatsApp Cloud API & Meta Lead integration assistance, Google Sheets sync, initial automation & AI Calling configuration, and 2 live team training sessions.',
   },
   {
@@ -251,15 +251,9 @@ function StatusPill({ value }) {
 }
 
 function PlanCard({ plan, users, onGetStarted }) {
-  // baseRate is the GST-INCLUSIVE per-user price; derive the pre-GST base + tax.
-  const inclusivePerUser = plan.baseRate;
-  const basePerUser = Math.round((inclusivePerUser / (1 + GST_RATE)) * 100) / 100;
-  const gstPerUser = Math.round((inclusivePerUser - basePerUser) * 100) / 100;
-  const finalPerUser = inclusivePerUser;
-
-  const monthlyBase = Math.round(basePerUser * users * 100) / 100;
-  const monthlyGst = Math.round(gstPerUser * users * 100) / 100;
-  const monthlyTotal = Math.round((monthlyBase + monthlyGst) * 100) / 100;
+  // baseRate is the GST-INCLUSIVE per-user price; team total = rate × seats.
+  const finalPerUser = plan.baseRate;
+  const monthlyTotal = Math.round(finalPerUser * users * 100) / 100;
 
   return (
     <SpotlightCard
@@ -277,7 +271,7 @@ function PlanCard({ plan, users, onGetStarted }) {
         <h3 className="hs-price__name">{plan.name}</h3>
         <p className="hs-price__headline">{plan.headline}</p>
 
-        {/* GST-Inclusive Price Prominent + Exact Base & Tax Breakdown */}
+        {/* GST-inclusive per-user price + single team total */}
         <div className="hs-price__figures">
           <div className="hs-price__amount-row">
             <span className="hs-price__currency">₹</span>
@@ -289,16 +283,8 @@ function PlanCard({ plan, users, onGetStarted }) {
           </div>
 
           <div className="hs-price__team-box">
-            <div className="hs-price__team-row">
-              <span>{users} Users Base</span>
-              <strong>₹{fmtDec(monthlyBase)}</strong>
-            </div>
-            <div className="hs-price__team-row">
-              <span>18% GST</span>
-              <span>₹{fmtDec(monthlyGst)}</span>
-            </div>
             <div className="hs-price__team-row hs-price__team-row--total">
-              <span>Total Payable / mo</span>
+              <span>{users} Users Base · Total Payable (incl. GST)</span>
               <strong>₹{fmtDec(monthlyTotal)}</strong>
             </div>
           </div>
@@ -558,7 +544,7 @@ export const PricingSection = () => {
               <span className="hs-setup__currency">₹</span>
               <span className="hs-setup__amount">17,700</span>
             </div>
-            <span className="hs-setup__unit">Base ₹15,000 + 18% GST (₹2,700)</span>
+            <span className="hs-setup__unit">Inclusive of 18% GST</span>
             <span className="hs-setup__hosting">
               Billed once · Separate from monthly subscription
             </span>
@@ -1090,13 +1076,12 @@ export const PricingSection = () => {
           color: var(--hs-muted);
         }
         .hs-price__team-row--total {
-          padding-top: 5px;
-          margin-top: 3px;
-          border-top: 1px dashed var(--hs-line-strong);
           color: var(--hs-navy);
           font-weight: 700;
           font-size: 12.5px;
         }
+        .hs-price__team-row--total span:first-child { font-size: 12px; font-weight: 600; }
+        .hs-price__team-row--total strong { white-space: nowrap; margin-left: 10px; }
 
         .hs-price__inherits {
           display: flex;
