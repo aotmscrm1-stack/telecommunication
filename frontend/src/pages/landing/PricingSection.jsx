@@ -285,7 +285,7 @@ function PlanCard({ plan, users, onGetStarted }) {
             <span className="hs-price__unit">/ user / mo</span>
           </div>
           <div className="hs-price__gst">
-            Base ₹{fmtDec(basePerUser)} + 18% GST (₹{fmtDec(gstPerUser)}) · Incl. GST
+            Inclusive of 18% GST
           </div>
 
           <div className="hs-price__team-box">
