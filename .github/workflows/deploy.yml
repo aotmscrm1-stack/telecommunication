@@ -9,6 +9,8 @@ jobs:
   deploy-backend:
     name: Deploy Backend to Bluehost VPS
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # Only run if backend, nginx, compose, or workflows changed
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
 
@@ -18,7 +20,14 @@ jobs:
 
       - name: Execute Remote SSH Deployment
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          # The repository is private, so the VPS needs credentials to fetch.
+          # GITHUB_TOKEN is issued per run, read-only here, and expires when
+          # the job ends.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         with:
+          envs: GH_TOKEN,GH_REPO
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
@@ -32,8 +41,14 @@ jobs:
           script: |
             echo "🚀 [CI/CD] Starting automated deployment on Bluehost VPS..."
             cd /var/www/aotms/telecommunication
-            git fetch origin main
-            git reset --hard origin/main
+            # Fetch with the job token (the repo is private). If this fails the
+            # deploy stops instead of silently rebuilding the old code.
+            if ! git -c credential.helper= fetch "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" main; then
+              echo "[CI/CD] FAILED: could not fetch main from GitHub."
+              exit 1
+            fi
+            git reset --hard FETCH_HEAD
+            echo "[CI/CD] Deploying commit: $(git rev-parse --short HEAD)"
 
             # Clean up old n8n Meta Leads variables if present in backend/.env on VPS
             sed -i '/N8N_META_LEADS_WEBHOOK_URL/d' backend/.env || true
