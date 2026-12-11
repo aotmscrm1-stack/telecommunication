@@ -93,7 +93,7 @@ export default function WhatsappBlast() {
 
   const getApiBase = () => {
     if (import.meta.env.VITE_API_URL) {
-      return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
+      return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '').replace(/\/+$/, '');
     }
     if (import.meta.env.VITE_API_BASE_URL) {
       return import.meta.env.VITE_API_BASE_URL;

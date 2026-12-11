@@ -29,7 +29,7 @@ import { cn } from '@/lib/utils';
 // Axios instance with auth token
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL
-    ? import.meta.env.VITE_API_URL.replace(/\/$/, '') + '/api'
+    ? import.meta.env.VITE_API_URL.replace(/\/+$/, '').replace(/\/api$/, '').replace(/\/+$/, '') + '/api'
     : '/api',
 });
 api.interceptors.request.use((cfg) => {
