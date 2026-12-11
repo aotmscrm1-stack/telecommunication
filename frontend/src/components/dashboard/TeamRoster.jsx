@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   FaEye, FaMapLocationDot, FaCircleCheck, FaXmark, FaPhone, FaHeadset, FaClock, FaEnvelope,
+  FaBriefcase, FaMugHot,
 } from 'react-icons/fa6';
 import { reportsAPI } from '../../services/api';
+import { isCallingStaff } from '../../utils/callingTeam';
 
 /**
  * Elegant team roster for the dashboard (replaces the lanyard rail).
@@ -64,6 +66,7 @@ export default function TeamRoster({
   onReject,
 }) {
   const [calls, setCalls] = useState({});
+  const [recentCallers, setRecentCallers] = useState(() => new Set());
 
   useEffect(() => {
     let alive = true;
@@ -75,8 +78,21 @@ export default function TeamRoster({
         setCalls(map);
       })
       .catch(() => {});
+    const from = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    const to = new Date().toISOString().slice(0, 10);
+    reportsAPI.leaderboard({ period: 'custom', startDate: from, endDate: to })
+      .then((res) => {
+        if (!alive) return;
+        setRecentCallers(new Set((res.data?.leaderboard || []).filter((r) => r.totalCalls > 0).map((r) => String(r._id))));
+      })
+      .catch(() => {});
     return () => { alive = false; };
   }, []);
+
+  const callingTeam = useMemo(
+    () => employees.filter((e) => isCallingStaff(e, recentCallers)),
+    [employees, recentCallers]
+  );
 
   const summary = useMemo(() => {
     const s = { onDuty: 0, onBreak: 0, notIn: 0, calling: 0 };
@@ -85,10 +101,11 @@ export default function TeamRoster({
       if (st === 'ON_DUTY') s.onDuty += 1;
       else if (st === 'ON_BREAK') s.onBreak += 1;
       else if (st === 'NOT_STARTED') s.notIn += 1;
-      if (calls[String(e._id)]?.totalCalls) s.calling += 1;
     });
+    s.calling = callingTeam.filter((e) => calls[String(e._id)]?.totalCalls).length;
+    s.callingTeam = callingTeam.length;
     return s;
-  }, [employees, calls]);
+  }, [employees, calls, callingTeam]);
 
   return (
     <div>
@@ -97,7 +114,7 @@ export default function TeamRoster({
           ['On duty', summary.onDuty, 'bg-emerald-500'],
           ['On break', summary.onBreak, 'bg-amber-500'],
           ['Not checked in', summary.notIn, 'bg-rose-400'],
-          ['Made calls today', summary.calling, 'bg-sky-500'],
+          ['Calling team active today', `${summary.calling}/${summary.callingTeam}`, 'bg-sky-500'],
         ].map(([label, value, dot]) => (
           <span key={label} className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3 py-1.5 text-[12px] font-semibold text-slate-700 shadow-sm">
             <span className={`w-2 h-2 rounded-full ${dot}`} />
@@ -113,7 +130,9 @@ export default function TeamRoster({
           const att = ATTENDANCE[emp.todayAttendance?.status] || ATTENDANCE.NOT_STARTED;
           const c = calls[String(emp._id)];
           const isPending = emp.approvalStatus === 'pending';
-          const onCall = emp.callStatus === 'On Call';
+          const caller = isCallingStaff(emp, recentCallers);
+          const onCall = caller && emp.callStatus === 'On Call';
+          const ta = emp.todayAttendance || {};
           return (
             <motion.div
               key={emp._id || i}
@@ -137,24 +156,29 @@ export default function TeamRoster({
                       <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 truncate max-w-[140px]" title={emp.department}>
                         {emp.department || 'AOTMS'}
                       </span>
+                      {caller && (
+                        <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Calling team</span>
+                      )}
                       {emp.employeeId && <span className="text-[10.5px] font-semibold text-slate-400">{emp.employeeId}</span>}
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-4 grid grid-cols-3 gap-2">
-                  <div className="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-2">
-                    <div className="text-[10px] font-semibold text-slate-500 flex items-center gap-1"><FaPhone className="w-2.5 h-2.5" /> Calls</div>
-                    <div className="text-[15px] font-extrabold text-slate-900 tabular-nums">{c?.totalCalls ?? 0}</div>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-2">
-                    <div className="text-[10px] font-semibold text-slate-500 flex items-center gap-1"><FaHeadset className="w-2.5 h-2.5" /> Talk</div>
-                    <div className="text-[15px] font-extrabold text-slate-900 tabular-nums">{fmtMins(c?.totalDuration)}</div>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-2">
-                    <div className="text-[10px] font-semibold text-slate-500 flex items-center gap-1"><FaClock className="w-2.5 h-2.5" /> In at</div>
-                    <div className="text-[12.5px] font-extrabold text-slate-900 truncate">{emp.todayAttendance?.hasRecord ? emp.todayAttendance.startTimeFormatted : '—'}</div>
-                  </div>
+                  {(caller ? [
+                    [FaPhone, 'Calls', c?.totalCalls ?? 0],
+                    [FaHeadset, 'Talk', fmtMins(c?.totalDuration)],
+                    [FaClock, 'In at', ta.hasRecord ? ta.startTimeFormatted : '—'],
+                  ] : [
+                    [FaClock, 'In at', ta.hasRecord ? ta.startTimeFormatted : '—'],
+                    [FaBriefcase, 'Worked', ta.hasRecord ? (ta.formattedActualWork || ta.durationFormatted || '—') : '—'],
+                    [FaMugHot, 'Breaks', ta.hasRecord ? (ta.breakCount ?? 0) : '—'],
+                  ]).map(([Icon, label, value]) => (
+                    <div key={label} className="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-2 min-w-0">
+                      <div className="text-[10px] font-semibold text-slate-500 flex items-center gap-1"><Icon className="w-2.5 h-2.5" /> {label}</div>
+                      <div className="text-[13.5px] font-extrabold text-slate-900 tabular-nums truncate">{value}</div>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2">
