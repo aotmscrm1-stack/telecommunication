@@ -190,6 +190,7 @@ export const reportsAPI = {
   leaderboard: (params) => api.get('/reports/leaderboard', { params }),
   getLeaderboard: (params) => api.get('/reports/leaderboard', { params }),
   callsSummary: () => api.get('/reports/calls-summary'),
+  callsTrend: (params) => api.get('/reports/calls-trend', { params }),
   callsList: () => api.get('/reports/calls-list'),
   adminAnalysis: () => api.get('/reports/admin-analysis'),
   getAdminAnalysis: () => api.get('/reports/admin-analysis'),
