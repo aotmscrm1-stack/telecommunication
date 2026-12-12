@@ -16,8 +16,8 @@ import './EditorialLanding.css';
  * Pricing (per user per month, + 18% GST, minimum 5 users):
  *   Basic     ₹499 quarterly · ₹799 monthly
  *   Standard  ₹799 quarterly · ₹1,099 monthly · 7,000 conversations/month, then ₹1.20 each
- *   Premium   ₹1,199 quarterly · ₹1,499 monthly · AI calling from ₹6.50 down to ₹3.50/min
- * Setup: ₹2,999 / ₹7,999 / ₹11,999 + GST on monthly; Free / ₹3,999 / ₹5,999 + GST on quarterly.
+ *   Premium   ₹1,199 quarterly · ₹1,499 monthly · AI calling from ₹6.50/min, volume pricing on request
+ * One-time setup: ₹2,999 / ₹6,999 / ₹9,999 + GST, same on monthly and quarterly.
  */
 
 const GST = 0.18;
@@ -27,19 +27,19 @@ const inr = (n) => Math.round(n).toLocaleString('en-IN');
 const PLANS = [
   {
     id: 'basic', no: '01', tier: 'Basic', name: 'Essential CRM', sub: 'Manual CRM for growing teams',
-    price: { quarterly: 499, monthly: 799 }, setup: { quarterly: 0, monthly: 2999 },
+    price: { quarterly: 499, monthly: 799 }, setup: 2999,
     features: ['Manual CRM & lead entry', 'Business dashboard & CRM statistics', 'To-dos & digital calendar', 'Departments, attendance & daily schedule', 'Quotations, invoices & fee receipts', 'Mobile app call-recording sync'],
   },
   {
     id: 'standard', no: '02', tier: 'Standard', name: 'CRM + WhatsApp Automation', sub: 'Everything in Basic, plus', popular: true,
-    price: { quarterly: 799, monthly: 1099 }, setup: { quarterly: 3999, monthly: 7999 },
+    price: { quarterly: 799, monthly: 1099 }, setup: 6999,
     features: ['WhatsApp inbox, contacts & templates', '7,000 WhatsApp conversations / month included', 'WhatsApp automation workflows & bulk broadcasts', 'Meta Lead forms & Google Sheets live sync', 'Campaigns & multilingual call transcription', 'Payslips & HR letters'],
     note: 'Then ₹1.20 per conversation after 7,000 a month. Meta message charges are billed separately at cost.',
   },
   {
     id: 'premium', no: '03', tier: 'Premium', name: 'Complete CRM + AI Calling', sub: 'Everything in Standard, plus',
-    price: { quarterly: 1199, monthly: 1499 }, setup: { quarterly: 5999, monthly: 11999 },
-    features: ['AI Calling agent in Telugu, Hindi & English', 'AI Calling wallet — from ₹6.50 down to ₹3.50/min', 'Advanced multi-step WhatsApp automation', 'Performance & compliance analytics', 'Zoho CRM, 99acres, API access & webhooks', 'Priority onboarding & dedicated support'],
+    price: { quarterly: 1199, monthly: 1499 }, setup: 9999,
+    features: ['AI Calling agent in Telugu, Hindi & English', 'AI Calling wallet — from ₹6.50/min, lower with volume', 'Advanced multi-step WhatsApp automation', 'Performance & compliance analytics', 'Zoho CRM, 99acres, API access & webhooks', 'Priority onboarding & dedicated support'],
     note: 'Includes the same 7,000 conversations / month as Standard.',
   },
 ];
@@ -47,7 +47,7 @@ const PLANS = [
 const CALL_TIERS = [
   { no: '01', name: 'Pay as you go', rate: '6.50', pack: 'Recharge from 1,000 minutes', amount: '₹6,500 + GST' },
   { no: '02', name: 'Growth', rate: '5.50', pack: '5,000-minute pack', amount: '₹27,500 + GST', featured: true },
-  { no: '03', name: 'Scale', rate: '3.50', pack: '25,000-minute pack', amount: '₹87,500 + GST' },
+  { no: '03', name: 'Scale', rate: null, pack: '25,000+ minutes a month', amount: 'Custom volume rate · talk to us' },
 ];
 
 const WA_RATES = [
@@ -60,16 +60,16 @@ const WA_RATES = [
 const CHANNELS = ['WhatsApp Cloud API', 'Meta Lead Ads', 'Google Sheets', 'JustDial', 'IndiaMart', '99acres', 'MagicBricks', 'Airtel · Jio · Vi SIP', 'Razorpay', 'ZKTeco', 'n8n & Zapier'];
 
 const SETUP_ROWS = [
-  { plan: 'Basic', covers: 'Workspace, branding, pipelines, roles, lead import (up to 10,000 records), team training', monthly: 2999, quarterly: 0 },
-  { plan: 'Standard', covers: 'Basic setup + WhatsApp Cloud API & number verification, first templates, Meta Lead forms & Sheets sync', monthly: 7999, quarterly: 3999 },
-  { plan: 'Premium', covers: 'Standard setup + AI Calling agent script in your language, call-transfer rules and number connection', monthly: 11999, quarterly: 5999 },
+  { plan: 'Basic', covers: 'Workspace, branding, pipelines, roles, lead import (up to 10,000 records), team training', fee: 2999 },
+  { plan: 'Standard', covers: 'Basic setup + WhatsApp Cloud API & number verification, first templates, Meta Lead forms & Sheets sync', fee: 6999 },
+  { plan: 'Premium', covers: 'Standard setup + AI Calling agent script in your language, call-transfer rules and number connection', fee: 9999 },
 ];
 
 const FAQS = [
-  { q: 'Why is setup cheaper on quarterly plans?', a: 'A 3-month plan lets us spread the onboarding work over the subscription, so Basic setup is free and Standard and Premium setup is half price. Monthly plans pay the full one-time setup fee.' },
+  { q: 'What does the one-time setup fee cover?', a: 'We configure your workspace, pipelines and roles, import your leads (up to 10,000 records) and train your team. Standard adds WhatsApp Cloud API and Meta Lead setup; Premium adds your AI Calling agent. It is ₹2,999, ₹6,999 or ₹9,999 + GST, paid once, on both monthly and quarterly plans.' },
   { q: 'How does billing work?', a: 'Quarterly plans are billed once every 3 months; monthly plans are billed every month. All prices are per user per month, plus 18% GST shown separately on every invoice. Minimum 5 users.' },
   { q: 'What counts as a WhatsApp conversation?', a: 'One 24-hour chat window with a contact. Standard and Premium include 7,000 a month; after that each conversation is ₹1.20. Meta’s own message charges are passed through at cost with no markup.' },
-  { q: 'How is AI Calling charged?', a: 'From a prepaid wallet, per connected minute: ₹6.50 pay-as-you-go, ₹5.50 on the 5,000-minute pack and ₹3.50 on the 25,000-minute pack, plus GST. The calling phone number, rental and KYC are separate.' },
+  { q: 'How is AI Calling charged?', a: 'From a prepaid wallet, per connected minute: ₹6.50 pay-as-you-go and ₹5.50 on the 5,000-minute pack, plus GST. Teams calling 25,000+ minutes a month get a custom volume rate. The calling phone number, rental and KYC are separate.' },
   { q: 'Can we switch plans or add users?', a: 'Upgrade or add seats any time with prorated billing. Downgrades and a switch from quarterly to monthly apply from your next renewal.' },
 ];
 
@@ -159,7 +159,7 @@ export default function EditorialLanding() {
               <a href="#book-demo" className="ed-btn ed-btn--accent">Book a free demo <ArrowUpRight size={17} /></a>
               <a href="#pricing" className="ed-btn ed-btn--line">Plans from ₹499 / user</a>
             </div>
-            <p className="ed-fine">No credit card · Free setup on quarterly Basic · We import your leads for you</p>
+            <p className="ed-fine">No credit card · Setup from ₹2,999 · We import your leads for you</p>
           </div>
           <HeroVisual />
         </section>
@@ -282,7 +282,7 @@ export default function EditorialLanding() {
               const price = p.price[cycle];
               const sub = price * seats * months;
               const gst = sub * GST;
-              const setup = p.setup[cycle];
+              const setup = p.setup;
               const save = Math.round((1 - p.price.quarterly / p.price.monthly) * 100);
               return (
                 <article key={p.id} className={`ed-plan ${p.popular ? 'ed-plan--pop' : ''}`}>
@@ -305,7 +305,7 @@ export default function EditorialLanding() {
                     <div><dt>{seats} users × {months} {months === 3 ? 'months' : 'month'}</dt><dd>₹{inr(sub)}</dd></div>
                     <div><dt>18% GST</dt><dd>₹{inr(gst)}</dd></div>
                     <div className="ed-break-total"><dt>Billed {cycle === 'quarterly' ? 'every 3 months' : 'monthly'}</dt><dd>₹{inr(sub + gst)}</dd></div>
-                    <div className="ed-break-setup"><dt>One-time setup</dt><dd>{setup === 0 ? <b>Free</b> : `₹${inr(setup)} + GST`}</dd></div>
+                    <div className="ed-break-setup"><dt>One-time setup</dt><dd>₹{inr(setup)} + GST</dd></div>
                   </dl>
                   <ul className="ed-list">
                     {p.features.map((f) => <li key={f}><Tick />{f}</li>)}
@@ -320,17 +320,16 @@ export default function EditorialLanding() {
           <div className="ed-setup">
             <div className="ed-setup-head">
               <span className="ed-kicker">One-time setup &amp; onboarding</span>
-              <h3 className="ed-display ed-h3 ed-h3--lg">Live from day one — <em>half price</em> on quarterly.</h3>
+              <h3 className="ed-display ed-h3 ed-h3--lg">Your whole team <em>live from day one.</em></h3>
               <p className="ed-sub">We configure everything for your team. Migrations over 10,000 records, custom ERP work and telecom fees are quoted separately.</p>
             </div>
             <div className="ed-table" role="table" aria-label="Setup fees">
-              <div className="ed-tr ed-th" role="row"><span role="columnheader">Plan</span><span role="columnheader">What we set up</span><span role="columnheader">Monthly plan</span><span role="columnheader">Quarterly plan</span></div>
+              <div className="ed-tr ed-th" role="row"><span role="columnheader">Plan</span><span role="columnheader">What we set up</span><span role="columnheader">One-time fee</span></div>
               {SETUP_ROWS.map((r) => (
                 <div className="ed-tr" role="row" key={r.plan}>
                   <span role="cell" className="ed-display ed-tplan">{r.plan}</span>
                   <span role="cell" className="ed-tcover">{r.covers}</span>
-                  <span role="cell" className="ed-tprice"><small>Monthly</small>₹{inr(r.monthly)} + GST</span>
-                  <span role="cell" className="ed-tprice ed-tprice--q"><small>Quarterly</small>{r.quarterly === 0 ? 'Free' : `₹${inr(r.quarterly)} + GST`}</span>
+                  <span role="cell" className="ed-tprice"><small>One-time fee</small>₹{inr(r.fee)} + GST</span>
                 </div>
               ))}
             </div>
@@ -347,7 +346,7 @@ export default function EditorialLanding() {
             {CALL_TIERS.map((t) => (
               <article key={t.name} className={`ed-call ${t.featured ? 'ed-call--feat' : ''}`}>
                 <span className="ed-eyebrow">{t.no} · {t.name}</span>
-                <div className="ed-call-rate"><span className="ed-display">₹{t.rate}</span><small>/ min</small></div>
+                <div className="ed-call-rate">{t.rate ? <><span className="ed-display">₹{t.rate}</span><small>/ min</small></> : <span className="ed-display">Custom</span>}</div>
                 <span className="ed-call-pack">{t.pack}</span>
                 <span className="ed-call-amt">{t.amount}</span>
               </article>
