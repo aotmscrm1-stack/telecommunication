@@ -5,6 +5,7 @@ import {
   Phone, Lock, Sparkles, Plus,
 } from 'lucide-react';
 import BookingCard from './BookingCard';
+import aotmsLogo from '../../assets/aotms-global-logo.png';
 import './EditorialLanding.css';
 
 /*
@@ -128,8 +129,7 @@ export default function EditorialLanding() {
     <div className="ed-root">
       <header className="ed-nav">
         <a href="#top" className="ed-brand">
-          <span className="ed-logo" aria-hidden="true">&lt;/&gt;</span>
-          <span className="ed-display ed-brand-name">AOTMS<i>.</i></span>
+          <img src={aotmsLogo} alt="AOTMS" className="ed-logo-img" width="500" height="151" />
           <span className="ed-tag">CRM</span>
         </a>
         <nav className="ed-links" aria-label="Main">
@@ -404,7 +404,7 @@ export default function EditorialLanding() {
 
       <footer className="ed-wrap ed-footer">
         <div>
-          <span className="ed-display ed-brand-name">AOTMS<i>.</i> CRM</span>
+          <img src={aotmsLogo} alt="AOTMS Global Pvt. Ltd." className="ed-logo-img ed-logo-img--foot" width="500" height="151" />
           <p>Sales + operations platform, made in Vijayawada.</p>
         </div>
         <nav aria-label="Footer">
