@@ -3,10 +3,10 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { followupsAPI, notificationsAPI } from '../../../services/api';
-import leadNoteReminderService, { personDisplayName, isGlobalReminderViewer, isExecutiveOnly } from '../../../services/leadNoteReminderService';
+import leadNoteReminderService, { personDisplayName, isGlobalReminderViewer, isExecutiveOnly, normalizeCampaignName } from '../../../services/leadNoteReminderService';
 import logoImg from '../../../assets/aotms-global-logo.png';
 import useBreakpoint from '../../../hooks/useBreakpoint';
-import { ReminderBell } from '../../reminders/ReminderCenter';
+import { ReminderBell, addReminders } from '../../reminders/ReminderCenter';
 import {
   FaHouse, FaListCheck, FaUserPlus, FaUsers, FaBullhorn,
   FaWhatsapp, FaEnvelopeOpenText, FaTrophy, FaChartPie, FaFileInvoiceDollar,
@@ -310,6 +310,7 @@ export default function Navbar() {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const alertedIds = useRef(new Set());
+  const shownUpcomingIds = useRef(new Set());
 
   const bellRef = useRef(null);
   const dropRef = useRef(null);
@@ -347,15 +348,58 @@ export default function Navbar() {
       const all = res.data.followups || [];
       const now = new Date();
       const uid = String(user._id || user.id || '');
-      const due = all.filter(f => {
+      const isVisibleToMe = (f) => {
         const creatorId = String(f.createdBy?._id || f.createdBy || '');
         const assignedId = String(f.assignedTo?._id || f.assignedTo || '');
-        if (!isUserAdmin && uid && creatorId && assignedId && creatorId !== uid && assignedId !== uid) {
-          return false;
-        }
+        return !(!isUserAdmin && uid && creatorId && assignedId && creatorId !== uid && assignedId !== uid);
+      };
+      const due = all.filter(f => {
+        if (!isVisibleToMe(f)) return false;
         const t = new Date(f.scheduledAt);
         return t <= now && !alertedIds.current.has(f._id);
       });
+
+      // Upcoming call-backs (not due yet) are listed in the Reminders panel too, as
+      // "Call back scheduled". Each is added once per session; when its time comes
+      // the due alert below replaces it (same key) with "Call back due".
+      const upcoming = all.filter(f => {
+        if (!isVisibleToMe(f) || !f.scheduledAt) return false;
+        return new Date(f.scheduledAt) > now
+          && !alertedIds.current.has(f._id)
+          && !shownUpcomingIds.current.has(String(f._id));
+      });
+      if (upcoming.length > 0) {
+        addReminders(upcoming.map(f => {
+          shownUpcomingIds.current.add(String(f._id));
+          const recorded = f.counsellor && typeof f.counsellor === 'object' ? f.counsellor : null;
+          const candidate = [recorded, f.assignedTo, f.createdBy]
+            .find(u => u && typeof u === 'object' && personDisplayName(u) && !isExecutiveOnly(u)) || null;
+          const counsellorName =
+            personDisplayName(recorded) || personDisplayName(f.counsellorName) || personDisplayName(candidate);
+          const rawCampaign = f.campaign || f.lead?.campaign?.name || f.lead?.campaign || '';
+          const campaignName = normalizeCampaignName(rawCampaign);
+          const leadName = f.leadName || f.lead?.name || 'Lead';
+          return {
+            key: `call:${f._id}`,
+            kind: 'callback',
+            kindLabel: 'Call back scheduled',
+            name: leadName,
+            timeText: new Date(f.scheduledAt).toLocaleString('en-IN', {
+              day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
+            }),
+            sortAt: new Date(f.scheduledAt).getTime(),
+            statusText: '',
+            counsellorName,
+            campaignName: campaignName || 'Direct',
+            detail: {
+              leadId: String(f.metaLeadId || f.lead?._id || f.lead || ''),
+              leadName,
+              campaign: typeof rawCampaign === 'string' ? rawCampaign : campaignName,
+              isMeta: Boolean(f.metaLeadId || rawCampaign),
+            },
+          };
+        }));
+      }
       if (due.length > 0) {
         due.forEach(f => {
           alertedIds.current.add(f._id);
