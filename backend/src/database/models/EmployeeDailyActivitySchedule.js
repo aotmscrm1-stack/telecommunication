@@ -11,7 +11,7 @@ const fieldDiffSchema = new mongoose.Schema({
 const auditEntrySchema = new mongoose.Schema({
   action: {
     type: String,
-    enum: ['created', 'updated', 'published', 'archived', 'restored'],
+    enum: ['created', 'updated', 'published', 'archived', 'restored', 'confirmed'],
     required: true
   },
   performedBy: {
