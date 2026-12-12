@@ -34,8 +34,17 @@ export function addReminders(nextItems = []) {
   if (!safe.length) return;
 
   const byKey = new Map(items.map((item) => [item.key, item]));
-  safe.forEach((item) => byKey.set(item.key, item));
-  items = Array.from(byKey.values());
+  const addedAt = Date.now();
+  safe.forEach((item) => {
+    const prev = byKey.get(item.key);
+    const own = Number(item.sortAt);
+    // Sort time: the reminder's own time if it has one (a call-back's scheduled
+    // time), otherwise when it first appeared in the list.
+    const sortAt = Number.isFinite(own) && own > 0 ? own : (prev?.sortAt || addedAt);
+    byKey.set(item.key, { ...item, sortAt });
+  });
+  // Newest first.
+  items = Array.from(byKey.values()).sort((a, b) => (b.sortAt || 0) - (a.sortAt || 0));
 
   emit();
 }

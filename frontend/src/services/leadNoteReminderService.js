@@ -744,6 +744,7 @@ class LeadNoteReminderService {
         kindLabel: isDueAlert ? 'Call back due' : 'Call back scheduled',
         name: personName,
         timeText: schedStr,
+        sortAt: payload.scheduledAt ? new Date(payload.scheduledAt).getTime() : undefined,
         statusText: '',
         counsellorName,
         campaignName: campaignName || 'Direct',
